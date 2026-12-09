@@ -1,10 +1,21 @@
 [
   {
+    "slug": "datafix",
+    "title": "DataFix",
+    "type": "Tool",
+    "status": "Live",
+    "statusShape": "●",
+    "license": "Apache-2.0",
+    "version": "v0.3.0",
+    "summary": "Repairs, checks and seals book records for Indian publishing: old Hindi fonts, ISBN typos and prices fixed, five quality checks, a tamper-evident Trust Log and a DataFix Validation with QR code.",
+    "toolUrl": "/resources/datafix/"
+  },
+  {
     "slug": "open-catalog-kit",
     "title": "open-catalog-kit",
     "type": "Repo",
     "status": "Live",
-    "statusShape": "\u25cf",
+    "statusShape": "●",
     "license": "MIT",
     "version": "v1.2.0",
     "sha256": "9f8a4c21e0b7...3c1e",
@@ -17,7 +28,7 @@
     "title": "op-ed-substance-benchmark",
     "type": "Dataset",
     "status": "Archive",
-    "statusShape": "\u25e7",
+    "statusShape": "◧",
     "license": "CC-BY-4.0",
     "version": "v2.0.0",
     "sha256": "4b2d9e10c8a4...8a7f",
