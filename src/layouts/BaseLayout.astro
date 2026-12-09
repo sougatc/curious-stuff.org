@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/tokens.css';
 import '../styles/accessibility.css';
 import '../styles/global.css';
+import '../styles/motion.css';
 import site from '../../content/site.json';
 
 interface Props {
@@ -23,13 +24,29 @@ const { title, description = 'Independent research, deep-dives, and open resourc
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
     <title>{title} — curios-stuff.org</title>
+    <link rel="alternate" type="application/rss+xml" title="curios-stuff.org deep-dives" href="/rss.xml" />
+    <script is:inline>
+      // Apply saved reader-comfort settings before the page paints (no flash of the wrong theme).
+      (function () {
+        var d = document.documentElement, g = function (k) { try { return localStorage.getItem('cs-' + k); } catch (e) { return null; } };
+        d.classList.add('js');
+        var t = g('theme'); if (t) d.setAttribute('data-theme', t);
+        var s = g('size'); if (s) d.setAttribute('data-text-size', s);
+        var e = g('easy'); if (e) d.setAttribute('data-easy-read', e);
+        var m = g('motion'); if (m) d.setAttribute('data-motion', m);
+      })();
+    </script>
     <slot name="head" />
   </head>
   <body>
+    <a href="#main" class="skip-link">Skip to main content</a>
     <Header />
-    <main class="container" style="padding-top: 40px; padding-bottom: 64px; flex: 1;">
+    <main id="main" tabindex="-1" class="container" style="padding-top: 40px; padding-bottom: 64px; flex: 1;">
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/site.js';
+    </script>
   </body>
 </html>

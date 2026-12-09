@@ -3,14 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import resources from '../../../content/resources/index.json';
 ---
 <BaseLayout title="Resources">
-  <div class="meta-label" style="margin-bottom: 8px;">HOME / RESOURCES</div>
+  <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 8px;"><a href="/">Home</a> / Resources</nav>
   <h1 class="serif" style="font-size: 2.4rem; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong);">
     Open Resources, Repos & Datasets
   </h1>
 
   <div class="grid-2">
-    {resources.map((r) => (
-      <div class="card-strong">
+    {resources.map((r, i) => (
+      <div class="card-strong lift" data-reveal style={`--i:${i}`}>
         <div class="meta-label" style="display:flex; justify-content:space-between;">
           <span>{r.statusShape} {r.type} · {r.license}</span>
           <span>{r.version}</span>
@@ -18,15 +18,15 @@ import resources from '../../../content/resources/index.json';
         <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 6px;">{r.title}</h2>
         <p style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 14px;">{r.summary}</p>
         {r.toolUrl && (
-          <a href={r.toolUrl} class="btn-primary" style="margin-bottom: 12px;">Open {r.title} →</a>
+          <a href={r.toolUrl} class="btn-primary" style="margin-bottom: 12px;">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
         )}
         {r.quickstart && (
-          <div class="surface mono" style="font-size: 0.75rem; padding: 10px; margin-bottom: 12px; overflow-x: auto;">
+          <div class="surface mono" style="font-size: 0.8125rem; padding: 10px; margin-bottom: 12px; overflow-x: auto;">
             $ {r.quickstart}
           </div>
         )}
         {r.sha256 && (
-          <div class="mono" style="font-size: 0.75rem; color: var(--ink-secondary);">SHA256: {r.sha256}</div>
+          <div class="mono" style="font-size: 0.8125rem; color: var(--ink-secondary);">SHA256: {r.sha256}</div>
         )}
       </div>
     ))}
