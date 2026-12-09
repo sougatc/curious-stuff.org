@@ -13,8 +13,8 @@
     "check:md": "remark content/ --frail",
     "check:svg": "node scripts/check-svg-hygiene.mjs",
     "check:content": "npm run check:spell && npm run check:prose && npm run check:md && npm run check:svg",
-    "cf:preview": "astro build && wrangler dev",
-    "deploy": "astro build && wrangler deploy"
+    "cf:preview": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "astro": "^5.0.0",
