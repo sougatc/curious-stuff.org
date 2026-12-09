@@ -1,0 +1,29 @@
+/* Proportional Text Scaling (A / A+ / A++) */
+html[data-text-size="sm"] { --text-scale: 1; }
+html[data-text-size="md"] { --text-scale: 1.125; }
+html[data-text-size="lg"] { --text-scale: 1.25; }
+
+/* Easy-Read Override (Atkinson Hyperlegible) */
+html[data-easy-read="true"] body,
+html[data-easy-read="true"] .serif,
+html[data-easy-read="true"] .prose {
+  font-family: var(--font-easy) !important;
+  letter-spacing: 0.015em;
+}
+html[data-easy-read="true"] blockquote {
+  font-style: normal !important;
+}
+
+/* Visible High-Contrast Keyboard Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+/* Minimum 44x44px Touch Targets for All-Age Usability */
+@media (pointer: coarse) {
+  a, button, .comfort-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

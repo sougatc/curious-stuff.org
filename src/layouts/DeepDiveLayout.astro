@@ -1,0 +1,64 @@
+---
+import BaseLayout from './BaseLayout.astro';
+const { frontmatter } = Astro.props;
+---
+<BaseLayout title={frontmatter.title} description={frontmatter.summary}>
+  <div id="read-progress" style="position:fixed; top:0; left:0; height:2px; background:var(--ink-primary); width:0%; z-index:100;"></div>
+
+  <article class="reading-col">
+    <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 12px;">
+      <a href="/">Home</a> / <a href="/deep-dives">Deep-Dives</a> / <a href={`/deep-dives/${frontmatter.theme}`}>{frontmatter.theme}</a>
+    </nav>
+
+    <h1 class="serif" style="font-size: clamp(1.85rem, 4vw, 2.5rem); line-height: 1.15; margin-bottom: 10px;">
+      {frontmatter.title}
+    </h1>
+
+    <div class="meta-label" style="margin-bottom: 20px;">
+      ● Published {frontmatter.date} · {frontmatter.readingTime} · Updated {frontmatter.updated}
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid var(--border-hairline); border-bottom:1px solid var(--border-hairline); margin-bottom:28px;" class="mono">
+      <div style="display:flex; gap:16px; font-size:0.8rem;">
+        <button type="button" id="like-btn" class="comfort-btn">♡ Like (<span id="like-count">0</span>)</button>
+        <button type="button" id="share-btn" class="comfort-btn">↗ Copy Link</button>
+      </div>
+      <button type="button" id="audio-btn" class="comfort-btn">▶ Listen</button>
+    </div>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <section class="surface" style="margin-top: 48px;">
+      <div class="meta-label" style="margin-bottom: 6px;">STAY UPDATED</div>
+      <h2 style="font-size: 1.2rem; margin-bottom: 8px;">Get new Deep-Dives by email or RSS</h2>
+      <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 14px;">
+        No noise, no tracking pixels—just a note when a new investigation or dataset ships.
+      </p>
+      <a href="/rss.xml" class="btn-primary">Subscribe via RSS</a>
+    </section>
+  </article>
+
+  <script is:inline>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      const bar = document.getElementById('read-progress');
+      if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    document.getElementById('like-btn')?.addEventListener('click', () => {
+      const el = document.getElementById('like-count');
+      if (el) el.textContent = String(Number(el.textContent || 0) + 1);
+    });
+    document.getElementById('share-btn')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(window.location.href);
+    });
+    document.getElementById('audio-btn')?.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+      const text = document.querySelector('.prose')?.textContent || '';
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    });
+  </script>
+</BaseLayout>

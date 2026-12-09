@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import site from '../../../../content/site.json';
+import { getDeepDivesByTheme, statusShape } from '../../../lib/deep-dives';
+
+export function getStaticPaths() {
+  return site.themes.map((t) => ({ params: { theme: t.slug }, props: { themeObj: t } }));
+}
+const { themeObj } = Astro.props;
+const entries = getDeepDivesByTheme(themeObj.slug);
+---
+<BaseLayout title={themeObj.name}>
+  <div class="meta-label" style="margin-bottom: 8px;"><a href="/">Home</a> / <a href="/deep-dives">Deep-Dives</a> / {themeObj.name}</div>
+  <h1 class="serif" style="font-size: 2.4rem; margin-bottom: 10px;">{themeObj.name}</h1>
+  <p style="color: var(--ink-secondary); margin-bottom: 32px; max-width: 640px;">{themeObj.summary}</p>
+
+  {entries.length > 0 ? (
+    <div class="grid-2">
+      {entries.map((d) => (
+        <a href={d.href} class="card-strong no-underline">
+          <div class="meta-label">{statusShape(d.status)} {d.date}{d.readingTime ? ` · ${d.readingTime}` : ''}{d.interactive ? ' · Interactive' : ''}</div>
+          <h2 class="serif" style="font-size: 1.4rem; margin: 8px 0;">{d.title}</h2>
+          <p style="font-size: 0.92rem; color: var(--ink-secondary);">{d.summary}</p>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="surface">
+      <p class="mono" style="font-size: 0.85rem;">Drop MDX essays into <code>content/deep-dives/{themeObj.slug}/&lt;slug&gt;/index.mdx</code> to populate this theme hub automatically.</p>
+    </div>
+  )}
+</BaseLayout>

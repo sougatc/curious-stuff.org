@@ -1,0 +1,22 @@
+---
+/**
+ * Route: /deep-dives/[theme]/[slug]
+ * Renders every MDX essay in content/deep-dives/<theme>/<slug>/index.mdx with DeepDiveLayout.
+ * Interactive Deep-Dives have their own static pages (they take priority over this route).
+ */
+import DeepDiveLayout from '../../../layouts/DeepDiveLayout.astro';
+import { getMdxDeepDives } from '../../../lib/deep-dives';
+
+export function getStaticPaths() {
+  return getMdxDeepDives().map((d) => ({
+    params: { theme: d.theme, slug: d.slug },
+    props: { entry: d },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = entry;
+---
+<DeepDiveLayout frontmatter={entry.frontmatter}>
+  <Content />
+</DeepDiveLayout>

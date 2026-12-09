@@ -1,0 +1,13 @@
+field,year,big_five_share_pct,note
+NMS,1973,20,little more than 20%
+NMS,1996,30,
+NMS,2006,50,
+NMS,2013,53,
+SSH,1973,10,less than 10%
+SSH,1995,15,mid-1990s
+SSH,2013,51,more than 51%
+SSH Elsevier,2013,16.4,
+SSH Taylor & Francis,2013,12.4,
+SSH Wiley,2013,12.1,
+SSH Springer,2013,7.1,
+SSH SAGE,2013,6.4,

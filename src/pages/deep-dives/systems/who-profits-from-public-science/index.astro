@@ -1,0 +1,189 @@
+---
+/**
+ * Deep-Dive: Who Profits from Public Science?
+ * Route: /deep-dives/systems/who-profits-from-public-science
+ *
+ * An interactive data Deep-Dive, so it is an .astro page rather than an MDX essay.
+ * - Styles:  src/styles/deep-dives/who-profits.css (scoped under .wp)
+ * - Script:  src/scripts/deep-dives/who-profits.js (figures, flow diagram, calculator,
+ *            downloads, footnotes, action bar, zoom)
+ * - Listing: src/lib/deep-dives.ts (shows this page on the Public Systems hub)
+ */
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import '../../../../styles/deep-dives/who-profits.css';
+import { interactiveDeepDives } from '../../../../lib/deep-dives';
+
+const meta = interactiveDeepDives.find((d) => d.slug === 'who-profits-from-public-science')!;
+---
+<BaseLayout title={meta.title} description={meta.summary}>
+  <Fragment slot="head">
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content="Public money and unpaid academic labour feed a publishing system whose largest firms keep up to 41% of revenue as profit." />
+    <meta property="og:type" content="article" />
+  </Fragment>
+
+  <div class="wp">
+  <div id="prog" aria-hidden="true"></div>
+  <article>
+  <header class="hero"><div class="col">
+    <nav class="crumb mono" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/deep-dives">Deep-Dives</a><span aria-hidden="true">/</span><a href="/deep-dives/systems">Public Systems</a></nav>
+    <span class="status mono"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>Live · Data brief</span>
+    <h1>Who Profits from Public Science?</h1>
+    <p class="dek">Public money and unpaid academic labour feed a publishing system whose largest firms keep up to 41% of revenue: $3.7 billion in adjusted profit on $10.2 billion of revenue in their latest year.</p>
+    <div class="meta mono"><time datetime="2026-12-09">9 December 2026</time><span id="readtime">– min read</span><span>9 figures</span><span>Sources: filings, GAO, peer-reviewed studies</span></div>
+    <div class="actions" role="toolbar" aria-label="Essay actions">
+      <button id="a-like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ho" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg><span>Appreciate</span></button>
+      <button id="a-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>Discussion</button>
+      <button id="a-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>
+      <button id="a-listen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5v14l11-7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg><span>Listen</span></button>
+      <button id="a-dn" aria-label="Smaller text">A−</button><button id="a-up" aria-label="Larger text">A+</button>
+      <button id="zipall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Download all figures (4K, ZIP)</button>
+    </div>
+  </div></header>
+
+  <section class="km" aria-labelledby="kmh"><div class="wide">
+    <h2 id="kmh">Key messages</h2>
+    <div class="kms prose">
+      <div><b>$1.36B</b><p>Elsevier's adjusted operating profit in 2025, on $3.58B of revenue. <span class="tag">[RELX 2025 results; IRS 2025 FX]</span></p></div>
+      <div><b>&gt;50%</b><p>Share of all papers from five publishers by 2013, up from about a fifth in 1973. <span class="tag">[Larivière et al., 2015]</span></p></div>
+      <div><b>130.8M hrs</b><p>Unpaid peer review in 2020, worth $2.53B in the US, China and UK alone. <span class="tag">[Aczel et al., 2021]</span></p></div>
+      <div><b>×2.7</b><p>Growth in APC spending at six large publishers, $910m to $2.5B, 2019–2023. <span class="tag">[GAO, 2026]</span></p></div>
+      <div><b>$937M</b><p>Upper projection of yearly US federal publication charges, against $295m in 2024. <span class="tag">[GAO, 2026]</span></p></div>
+    </div>
+  </div></section>
+
+  <div class="col"><details class="toc"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Contents</summary><ol>
+    <li><a href="#c-flows">The public pays three times</a></li><li><a href="#c-market">A concentrated market</a></li><li><a href="#c-profit">Margins that leave the research system</a></li><li><a href="#c-oa">Open access moved the paywall</a></li><li><a href="#c-labour">The unpaid workforce</a></li><li><a href="#c-strain">Volume under strain</a></li><li><a href="#c-own">Owning the whole workflow</a></li><li><a href="#c-calc">What does it cost your institution?</a></li><li><a href="#c-reform">Policy levers</a></li><li><a href="#annex">Data annex</a></li><li><a href="#footnotes">Footnotes</a></li><li><a href="#refs">Sources and methodology</a></li><li><a href="#discussion">Subscribe and discuss</a></li>
+  </ol></details></div>
+
+  <section class="chap" id="c-flows">
+    <div class="col prose"><span class="num mono">Chapter 1</span><h2>The public pays three times</h2>
+    <p>Taxpayers fund the research. They also fund the salaries of the academics who write, review and edit it for journals without pay, and who usually sign the copyright over for free. Then universities pay again, through subscriptions, transformative agreements or article processing charges (APCs), to read or publish the result.</p>
+    <p class="hint mono">Figures are wide: scroll sideways, zoom, or download them.</p></div>
+    <div class="wide"><figure class="fc" id="fig1">
+      <div class="lay" role="group" aria-label="Diagram layers">
+        <button data-layer="all" aria-pressed="true">Both tracks</button><button data-layer="A" aria-pressed="false">Money flow</button><button data-layer="B" aria-pressed="false">Labour &amp; IP flow</button><button id="arcbtn" aria-pressed="true">Lock-in loop</button>
+      </div>
+      <div class="fv wide-fig" data-svg="1"></div>
+      <div class="fa"><span class="mono">Hover to trace a path · click a block for its dossier</span></div>
+    </figure></div>
+  </section>
+
+  <section class="chap" id="c-market">
+    <div class="col prose"><span class="num mono">Chapter 2</span><h2>A concentrated market</h2>
+    <p>Journals are about a third of a global STM information market worth $26.5B in 2020. Paid open access already carried more than 30% of articles but only about 7% of journal market value, so the subscription business still dominates revenue.</p></div>
+    <div class="wide"><figure class="fc" id="fig2"><div class="fv" data-svg="2"></div><div class="fa"></div></figure></div>
+    <div class="col prose"><p>Ownership of that output has consolidated sharply. Across 45 million Web of Science documents, the five largest publishers rose from about a fifth of papers in natural and medical sciences in 1973 to 53% in 2013; in social sciences and humanities they passed 51%.</p></div>
+    <div class="wide"><figure class="fc" id="fig3"><div class="fv" data-svg="3"></div><div class="fa"></div></figure></div>
+  </section>
+
+  <section class="chap" id="c-profit">
+    <div class="col prose"><span class="num mono">Chapter 3</span><h2>Margins that leave the research system</h2>
+    <p>In their latest reporting year the leading publishing and metrics firms earned adjusted margins between 28% and 41%. Elsevier's STM segment widened its margin again, from 37.4% in 2024 to 38.1% in 2025. Margins are shown as each company reports them: adjusted operating or adjusted EBITDA, which are not directly comparable.</p></div>
+    <div class="wide"><figure class="fc" id="fig4"><div class="fv" data-svg="4"></div><div class="fa"></div></figure></div>
+  </section>
+
+  <section class="chap" id="c-oa">
+    <div class="col prose"><span class="num mono">Chapter 4</span><h2>Open access moved the paywall</h2>
+    <p>Open access removed the reader paywall but created an author paywall. The Big Five collected $1.06B in APCs in 2015–2018. A preprint cited by the US GAO estimates that APC spending at six large publishers nearly tripled between 2019 and 2023, while list prices for gold APCs rose almost 30%.</p></div>
+    <div class="wide"><figure class="fc" id="fig5"><div class="fv" data-svg="5"></div><div class="fa"></div></figure></div>
+    <div class="col prose"><p>Governments are now exposed directly. GAO found that selected US agencies spent about $295m on publication charges in 2024, and projects $582m to $937m a year as public-access rules expand.</p></div>
+    <div class="wide"><figure class="fc" id="fig6"><div class="fv" data-svg="6"></div><div class="fa"></div></figure></div>
+  </section>
+
+  <section class="chap" id="c-labour">
+    <div class="col prose"><span class="num mono">Chapter 5</span><h2>The unpaid workforce</h2>
+    <p>Peer review is the system's quality control, and it is almost entirely donated. Researchers wrote an estimated 21.8 million reviews in 2020, about 130.8 million hours of work. Valued at academic salaries, the US, Chinese and UK shares alone come to $2.53B, and the authors consider this an underestimate.</p></div>
+    <div class="wide"><figure class="fc" id="fig7"><div class="fv" data-svg="7"></div><div class="fa"></div></figure></div>
+  </section>
+
+  <section class="chap" id="c-strain">
+    <div class="col prose"><span class="num mono">Chapter 6</span><h2>Volume under strain</h2>
+    <p>Article volume in indexed journals rose about 47% between 2016 and 2022, far faster than the researcher workforce that must review it. Some high-volume open access publishers combine special-issue models with much faster acceptance times than the rest of the industry.</p></div>
+    <div class="wide"><figure class="fc" id="fig8"><div class="fv" data-svg="8"></div><div class="fa"></div></figure></div>
+  </section>
+
+  <section class="chap" id="c-own">
+    <div class="col prose"><span class="num mono">Chapter 7</span><h2>Owning the whole workflow</h2>
+    <p>Parent groups now own tools at every stage of a paper's life: where it is written and submitted, where it is hosted, how it is found, and how its author is scored. When the same groups sell the metrics that hiring and grant panels rely on, researchers cannot simply walk away from prestige journals.</p></div>
+    <div class="wide"><figure class="fc" id="fig9"><div class="fv" data-svg="9"></div><div class="fa"></div></figure></div>
+  </section>
+
+  <section class="chap" id="c-calc"><div class="wide">
+    <div class="col prose" style="padding:0"><span class="num mono">Chapter 8</span><h2>What does it cost your institution?</h2>
+    <p>Enter your institution's yearly article output to estimate its APC exposure at average US prices, and the reviewing time its researchers donate if they review at the global average rate.</p></div>
+    <div class="calc">
+      <form id="cf" autocomplete="off">
+        <label for="c-n">Articles published per year</label><input id="c-n" type="number" min="0" step="10" value="2000" inputmode="numeric">
+        <label for="c-g">Share published gold open access (%)</label><input id="c-g" type="number" min="0" max="100" value="30" inputmode="decimal">
+        <label for="c-h">Share published hybrid open access (%)</label><input id="c-h" type="number" min="0" max="100" value="16" inputmode="decimal">
+        <label for="c-w">Hourly salary value of reviewing (US$)</label><input id="c-w" type="number" min="0" step="1" value="69" inputmode="decimal">
+        <button type="button" id="c-reset">Reset to defaults</button>
+      </form>
+      <div class="out" aria-live="polite">
+        <div><b id="o-apc">–</b><span>Yearly APC bill at today's mix</span></div>
+        <div><b id="o-all">–</b><span>If every article went pay-to-publish (gold price)</span></div>
+        <div><b id="o-hrs">–</b><span>Reviewing hours donated per year</span></div>
+        <div><b id="o-val">–</b><span>Salary value of that reviewing</span></div>
+        <p class="mono" style="margin:.5rem 0 0">Assumptions: gold APC $3,025, hybrid $4,072 (OSTP 2024, via GAO 2026); default mix from GAO's 2024 federal data; 4.64 reviews per published article and 6 hours per review (Aczel et al., 2021); default wage is their US rate ($69.25). Estimates only.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="chap" id="c-reform"><div class="col prose">
+    <span class="num mono">Chapter 9</span><h2>Policy levers</h2>
+    <p>Each lever targets one link in the loop: who owns the rights, who pays, and what evaluation rewards.</p>
+    <ul class="lev">
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg><div><b>Diamond open access</b><span>Community-owned journals with no fees to read or publish.</span></div></li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg><div><b>DORA and CoARA</b><span>Assess research on its content, not the journal's brand or Impact Factor.</span></div></li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg><div><b>Rights Retention</b><span>Authors keep a CC BY licence before submission, so no exclusive transfer.</span></div></li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg><div><b>OpenAlex</b><span>Free, open bibliographic data in place of proprietary citation indexes.</span></div></li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg><div><b>Repositories</b><span>Green open access copies held by institutions, outside any paywall.</span></div></li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg><div><b>Price caps and transparency</b><span>NIH has floated a $2,000 per-article cap; GAO asks agencies to model costs.</span></div></li>
+    </ul>
+  </div></section>
+
+  <section class="chap" id="annex"><div class="wide">
+    <h2>Data annex</h2>
+    <div class="prose" style="font-family:var(--font-sans);font-size:1rem"><p>Every number used in this brief, with its period and source. Download it as CSV for your own analysis.</p></div>
+    <p><button id="annexcsv"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Download annex (CSV)</button></p>
+    <div><table class="stack" id="annext"></table></div>
+  </div></section>
+
+  <section class="chap notes" id="footnotes"><div class="col">
+    <h2>Footnotes</h2><ol id="fnlist"></ol>
+  </div></section>
+
+  <section class="chap" id="refs"><div class="col prose">
+    <h2>Sources and methodology</h2>
+    <h3>Methodology</h3>
+    <p>Empirical figures carry a footnote and keep their study year and scope. Pound and euro amounts are converted to US dollars at IRS 2025 yearly average rates (£0.759 and €0.886 per US$); the data annex keeps the reported currency. The $3.7B combined profit adds adjusted operating profit (Elsevier, Taylor &amp; Francis, Springer Nature) and adjusted EBITDA (Wiley Research, Clarivate) and is indicative. Margins are as each company reports them; adjusted operating and adjusted EBITDA margins are labelled separately and are not like-for-like. Springer Nature's margin is calculated from its reported adjusted operating profit and revenue. In Figure 1, ribbon widths are illustrative structural weights, not dollar amounts: global sub-flows are proprietary, and the money and labour tracks use separate scales. Ownership was checked in December 2026.</p>
+    <h3>Corrections to earlier drafts</h3>
+    <p>The STM market figure is $26.5B for 2020 ($28B in 2019), not $28–30B. In 2013 the Big Five share in social sciences and humanities was "more than 51%"; we no longer use the unverified 70% figure. The fourth author of Hanson et al. (2024) is Dan Brockington. SAGE sold Talis (October 2025) and Lean Library (December 2025). Wiley acquired Emerald Publishing after its 2026 fiscal year. The cOAlition S Journal Comparison Service has been discontinued.</p>
+    <h3>Disclaimer</h3>
+    <p>This brief was built with AI assistance. Every figure is cited, but please check numbers against the original reports before relying on them.</p>
+    <h3>References</h3>
+    <ol id="reflist"></ol>
+  </div></section>
+
+  <section class="sub" id="discussion"><div class="col"><div class="g">
+    <div><h2>Subscribe</h2><p>New Deep-Dives, datasets and corrections, delivered to your feed reader.</p>
+      <div class="row"><a class="btn" href="/rss.xml"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/></svg>RSS feed</a></div></div>
+    <div><h2>Reader discussion</h2><p>Spotted an error, or have a better source? Share this Deep-Dive and start the conversation where your colleagues are.</p>
+      <div class="row"><button id="d-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg><span>Copy link</span></button></div></div>
+  </div></div></section>
+  </article>
+  <div id="tip" role="tooltip"></div>
+  <aside id="drw" aria-label="Dossier"><button class="x" id="dx"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>Close</button><div id="dbody"></div></aside>
+  <div id="mod" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box"><div class="mh"><strong id="mt"></strong><button id="mclose">Close ✕</button></div><div id="mb"></div></div></div>
+  <div id="lb" role="dialog" aria-modal="true" aria-label="Figure"><div class="box"><div class="mh"><strong id="lbt"></strong><button id="lbclose">Close ✕</button></div><div class="lbv" id="lbv"></div></div></div>
+  <div id="fnpop" role="dialog" aria-label="Footnote"><div id="fntext"></div><div class="r"><a href="#footnotes" id="fnjump" class="mono">Jump to all footnotes ↓</a><button id="fnclose">Close ✕</button></div></div>
+  <div id="toast" role="status"></div>
+  </div>
+
+  <!-- JSZip powers "Download all figures (ZIP)". Loaded from cdnjs and pinned to 3.10.1. -->
+  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    import '../../../../scripts/deep-dives/who-profits.js';
+  </script>
+</BaseLayout>

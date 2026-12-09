@@ -1,0 +1,523 @@
+{
+  "page": "http://localhost:4321/deep-dives/systems/who-profits-from-public-science/",
+  "passed": 86,
+  "total": 86,
+  "results": [
+    {
+      "group": "0 Runtime",
+      "rule": "No JavaScript errors on load",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "1 Colour & polarity",
+      "rule": "Six core tokens resolve correctly in light mode",
+      "pass": true,
+      "detail": "{'--bg-canvas': '#FFFFFF', '--bg-surface': '#F7F7F7', '--ink-primary': '#0A0A0A', '--ink-secondary': '#525252', '--border-hairline': '#E5E5E5', '--border-strong': '#0A0A0A'}"
+    },
+    {
+      "group": "1 Colour & polarity",
+      "rule": "UI chrome uses only monochrome tokens (light); colour confined to figures",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "1 Colour & polarity",
+      "rule": "Six core tokens resolve correctly in dark mode",
+      "pass": true,
+      "detail": "{'--bg-canvas': '#0A0A0A', '--bg-surface': '#161616', '--ink-primary': '#FAFAFA', '--ink-secondary': '#A3A3A3', '--border-hairline': '#262626', '--border-strong': '#FAFAFA'}"
+    },
+    {
+      "group": "1 Colour & polarity",
+      "rule": "UI chrome uses only monochrome tokens (dark); colour confined to figures",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "1 Colour & polarity",
+      "rule": "Dark mode driven by <html data-theme> token swap (no hard-coded per-component colours)",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "1 Colour & polarity",
+      "rule": "Status shown by geometric shape (● Live) with monospace label",
+      "pass": true,
+      "detail": "{'shape': True, 'mono': '\"JetBrains Mono\", ui-monospace, monospace'}"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "Newsreader for prose and titles",
+      "pass": true,
+      "detail": "{'prose': 'Newsreader, Georgia, serif', 'h1': 'Newsreader, Georgia, serif', 'ui': '\"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', 'btn': '\"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', 'mono': '\"JetBrains Mono\", ui-monospace, monospace', 'crumb': '\"JetBrains Mono\", ui-monospace, monospace', 'comfort': '\"JetBrains Mono\", ui-monospace, monospace'}"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "Plus Jakarta Sans for navigation, buttons and UI",
+      "pass": true,
+      "detail": "{'prose': 'Newsreader, Georgia, serif', 'h1': 'Newsreader, Georgia, serif', 'ui': '\"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', 'btn': '\"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', 'mono': '\"JetBrains Mono\", ui-monospace, monospace', 'crumb': '\"JetBrains Mono\", ui-monospace, monospace', 'comfort': '\"JetBrains Mono\", ui-monospace, monospace'}"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "JetBrains Mono for dates, reading time, breadcrumbs and the comfort bar",
+      "pass": true,
+      "detail": "{'prose': 'Newsreader, Georgia, serif', 'h1': 'Newsreader, Georgia, serif', 'ui': '\"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', 'btn': '\"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', 'mono': '\"JetBrains Mono\", ui-monospace, monospace', 'crumb': '\"JetBrains Mono\", ui-monospace, monospace', 'comfort': '\"JetBrains Mono\", ui-monospace, monospace'}"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "Easy-read overrides serif and sans with Atkinson Hyperlegible",
+      "pass": true,
+      "detail": "['\"Atkinson Hyperlegible\", \"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', '\"Atkinson Hyperlegible\", \"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif', '\"Atkinson Hyperlegible\", \"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif']"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "A / A+ / A++ scale root font 16 → 18 → 20px",
+      "pass": true,
+      "detail": "['16px', '18px', '20px']"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "No fixed pixel heights on text containers or buttons (min-height used)",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "Body prose capped at 680px column (19px serif)",
+      "pass": true,
+      "detail": "{'p': 680, 'fig': 840, 'fs': '19px'}"
+    },
+    {
+      "group": "2 Typography",
+      "rule": "Wide figures break out no further than 840px",
+      "pass": true,
+      "detail": "{'p': 680, 'fig': 840, 'fs': '19px'}"
+    },
+    {
+      "group": "3 Layout & elevation",
+      "rule": "No drop shadows anywhere",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "3 Layout & elevation",
+      "rule": "All Deep-Dive spacing on the 8px scale (8, 16, 24, 32, 48, 64)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "3 Layout & elevation",
+      "rule": "Overlays use 1.5px solid strong border (+ scrim for modals)",
+      "pass": true,
+      "detail": "['.wp #tip:1.5px solid var(--border-strong)', '.wp #drw:1.5px solid var(--border-strong)', '.wp #mod .box:1.5px solid var(--border-strong)', '.wp #lb .box:1.5px solid var(--border-strong)', '.wp #fnpop:1.5px solid var(--border-strong)'] scrim rgba(10, 10, 10, 0.55)"
+    },
+    {
+      "group": "3 Layout & elevation",
+      "rule": "Sticky site header (64px desktop per site design; 56px on mobile, checked below)",
+      "pass": true,
+      "detail": "{'h': 65, 'pos': 'sticky'}"
+    },
+    {
+      "group": "3 Layout & elevation",
+      "rule": "Hub container max-width 1160px on desktop",
+      "pass": true,
+      "detail": "1160"
+    },
+    {
+      "group": "4 Navigation",
+      "rule": "Header locked to exactly Home, Deep-Dives, Resources, About",
+      "pass": true,
+      "detail": "[['Home', '/'], ['Deep-Dives', '/deep-dives'], ['Resources', '/resources'], ['About', '/about']]"
+    },
+    {
+      "group": "4 Navigation",
+      "rule": "Breadcrumb Home / Deep-Dives / [Theme] follows routing hierarchy",
+      "pass": true,
+      "detail": "[['Home', '/'], ['Deep-Dives', '/deep-dives'], ['Public Systems', '/deep-dives/systems']]"
+    },
+    {
+      "group": "4 Navigation",
+      "rule": "Performance budget: HTML+CSS+JS < 100KB gzipped",
+      "pass": true,
+      "detail": "page assets 31.5KB + JSZip 27.0KB = 58.5KB (3 files)"
+    },
+    {
+      "group": "4 Navigation",
+      "rule": "No heavy client-side frameworks or animation libraries",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Sticky 2px reading progress bar that advances on scroll",
+      "pass": true,
+      "detail": "{'h': '2px', 'pos': 'fixed', 'top': '0px', 'w': 295.578}"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Action bar: Like, Discussion, Share, Listen, A− / A+",
+      "pass": true,
+      "detail": "[True, True, True, True, True, True]"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Like / Appreciate toggles state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "A+ in action bar scales text",
+      "pass": true,
+      "detail": "18px"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Collapsible table of contents built on <details> (zero JS)",
+      "pass": true,
+      "detail": "13 entries"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Every figure has a click-to-zoom control",
+      "pass": true,
+      "detail": "[9, 9]"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Zoom controls are compact (44–48px) and never overlap figure content",
+      "pass": true,
+      "detail": "[[44, 44, False], [44, 44, False], [44, 44, False]]"
+    },
+    {
+      "group": "6 Logo & assets",
+      "rule": "UI icons render at their specified sizes (no icon wider than 64px)",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Zoom opens a monochrome lightbox with the figure",
+      "pass": true,
+      "detail": "{'on': True, 'svg': True, 'border': 'solid'}"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Footnote [n] opens bottom-anchored popover with Close ✕ and Jump link",
+      "pass": true,
+      "detail": "5 triggers; {'on': True, 'bottomGap': 16, 'close': True, 'jump': True, 'text': 34}"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Full numbered footnotes rendered at the end of the essay",
+      "pass": true,
+      "detail": "4 notes"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "External links use target=_blank rel=noopener noreferrer",
+      "pass": true,
+      "detail": "0 violations"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "External links: 1px underline, 3px offset, trailing ↗",
+      "pass": true,
+      "detail": "{'line': 'underline', 'off': '3px', 'arrow': '\" ↗\"'}"
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "External links invert on hover/focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "5 Editorial",
+      "rule": "Subscribe & Reader Discussion block at end of essay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "6 Logo & assets",
+      "rule": "Brand slot: 28px tall, ≤180px wide, alt text, logo SVG uses currentColor with no hex fills",
+      "pass": true,
+      "detail": "{'h': 28, 'w': 148, 'alt': 'curios-stuff.org', 'src': '/images/brand/logo-lockup.svg'}"
+    },
+    {
+      "group": "6 Logo & assets",
+      "rule": "UI SVGs: viewBox, currentColor only, stroke ≥1.5, aria-hidden or <title>, no background",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "1 Colour & polarity",
+      "rule": "Secondary ink meets WCAG AA (≥4.5:1) on canvas and surface, both modes",
+      "pass": true,
+      "detail": "lowest 7.17:1"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · light: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · light: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · light: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · light: monochrome UI chrome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "4 Navigation",
+      "rule": "Mobile 390px: 56px header, nav collapses to a working full-screen drawer (Esc closes)",
+      "pass": true,
+      "detail": "{'nav': 'none', 'menu': 'flex', 'h': 57} {'w': 390, 'h': 900, 'links': 4} closed=True"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · dark: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · dark: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · dark: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · dark: monochrome UI chrome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · a++: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · a++: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · a++: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · easy-read: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · easy-read: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "mobile-390 · easy-read: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · light: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · light: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · light: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · light: monochrome UI chrome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "4 Navigation",
+      "rule": "iPad 768px: full inline nav bar on one row (no menu button)",
+      "pass": true,
+      "detail": "{'visible': True, 'oneRow': True, 'menu': 'none'}"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · dark: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · dark: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · dark: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · dark: monochrome UI chrome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · a++: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · a++: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · a++: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · easy-read: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · easy-read: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "ipad-768 · easy-read: touch targets ≥ 44×44px (site chrome + Deep-Dive)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · light: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · light: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · light: touch targets ≥ 44×44px (Deep-Dive; site enforces 44px on touch only)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · light: monochrome UI chrome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · dark: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · dark: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · dark: touch targets ≥ 44×44px (Deep-Dive; site enforces 44px on touch only)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · dark: monochrome UI chrome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · a++: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · a++: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · a++: touch targets ≥ 44×44px (Deep-Dive; site enforces 44px on touch only)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · easy-read: zero horizontal page scroll",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · easy-read: no clipped button text",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "group": "7 Viewports × modes",
+      "rule": "desktop-1440 · easy-read: touch targets ≥ 44×44px (Deep-Dive; site enforces 44px on touch only)",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

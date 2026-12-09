@@ -1,0 +1,98 @@
+---
+import site from '../../content/site.json';
+const currentPath = Astro.url.pathname;
+---
+<div class="comfort-bar">
+  <div class="container comfort-inner mono">
+    <span>READER COMFORT · ALL-AGE ACCESSIBLE</span>
+    <div class="comfort-actions">
+      <button type="button" class="comfort-btn" data-size="sm">A</button>
+      <button type="button" class="comfort-btn" data-size="md">A+</button>
+      <button type="button" class="comfort-btn" data-size="lg">A++</button>
+      <button type="button" class="comfort-btn" id="toggle-easy-read">Easy-Read</button>
+      <button type="button" class="comfort-btn" id="toggle-theme">Invert Polarity</button>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand no-underline" aria-label="curios-stuff.org home">
+      <img src="/images/brand/logo-lockup.svg" alt="curios-stuff.org" height="28" width="148" class="brand-img" />
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      {site.nav.map((item) => {
+        const isActive = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+        return (
+          <a href={item.href} class:list={['nav-link no-underline', { active: isActive }]}>
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+    <button type="button" class="mobile-menu-btn mono" id="open-mobile-menu" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">☰ MENU</button>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="container drawer-top">
+    <span class="meta-label">Menu</span>
+    <button type="button" class="mobile-menu-btn mono" id="close-mobile-menu" aria-label="Close menu">✕ CLOSE</button>
+  </div>
+  <nav class="container drawer-nav" aria-label="Primary mobile">
+    {site.nav.map((item) => (
+      <a href={item.href} class="no-underline">{item.label}</a>
+    ))}
+  </nav>
+</div>
+
+<style>
+  .comfort-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); font-size: 0.72rem; color: var(--ink-secondary); }
+  .comfort-inner { display: flex; justify-content: space-between; align-items: center; padding: 6px 24px; gap: 12px; flex-wrap: wrap; }
+  .comfort-actions { display: flex; gap: 6px; align-items: center; }
+  .comfort-btn { background: var(--bg-canvas); color: var(--ink-primary); border: 1px solid var(--border-hairline); padding: 2px 8px; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; }
+  .site-header { border-bottom: 1px solid var(--border-strong); background: var(--bg-canvas); position: sticky; top: 0; z-index: 40; }
+  .header-inner { height: 64px; display: flex; justify-content: space-between; align-items: center; }
+  .primary-nav { display: flex; gap: 28px; }
+  .nav-link { font-size: 0.95rem; color: var(--ink-secondary); padding-bottom: 4px; }
+  .nav-link.active { color: var(--ink-primary); font-weight: 600; border-bottom: 2px solid var(--border-strong); }
+  .mobile-menu-btn { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--ink-primary); padding: 6px 10px; font-size: 0.75rem; cursor: pointer; }
+  [data-theme="dark"] .brand-img { filter: invert(1); }
+  .mobile-drawer { position: fixed; inset: 0; z-index: 60; background: var(--bg-canvas); overflow-y: auto; }
+  .mobile-drawer[hidden] { display: none; }
+  .drawer-top { height: 56px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-strong); }
+  .drawer-nav { display: flex; flex-direction: column; }
+  .drawer-nav a { display: flex; align-items: center; min-height: 56px; font-size: 1.5rem; font-weight: 600; color: var(--ink-primary); border-bottom: 1px solid var(--border-hairline); }
+  @media (max-width: 767px) {
+    .header-inner { height: 56px; }
+    .primary-nav { display: none; }
+    .mobile-menu-btn { display: inline-flex; align-items: center; }
+  }
+</style>
+
+<script is:inline>
+  document.querySelectorAll('[data-size]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.documentElement.setAttribute('data-text-size', btn.dataset.size);
+    });
+  });
+  document.getElementById('toggle-easy-read')?.addEventListener('click', () => {
+    const curr = document.documentElement.getAttribute('data-easy-read') === 'true';
+    document.documentElement.setAttribute('data-easy-read', String(!curr));
+  });
+  const drawer = document.getElementById('mobile-drawer');
+  const openBtn = document.getElementById('open-mobile-menu');
+  const closeDrawer = () => { if (drawer) drawer.hidden = true; openBtn?.setAttribute('aria-expanded', 'false'); };
+  openBtn?.addEventListener('click', () => {
+    if (!drawer) return;
+    drawer.hidden = false; openBtn.setAttribute('aria-expanded', 'true');
+    document.getElementById('close-mobile-menu')?.focus();
+  });
+  document.getElementById('close-mobile-menu')?.addEventListener('click', () => { closeDrawer(); openBtn?.focus(); });
+  drawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer && !drawer.hidden) { closeDrawer(); openBtn?.focus(); } });
+  document.getElementById('toggle-theme')?.addEventListener('click', () => {
+    const curr = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', curr ? 'light' : 'dark');
+  });
+</script>

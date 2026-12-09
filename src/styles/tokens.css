@@ -1,0 +1,29 @@
+:root {
+  /* Strict White & Black Monochrome Palette */
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F7F7F7;
+  --ink-primary: #0A0A0A;
+  --ink-secondary: #525252;
+  --border-hairline: #E5E5E5;
+  --border-strong: #0A0A0A;
+
+  /* Typography Families */
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-easy: 'Atkinson Hyperlegible', var(--font-sans);
+
+  /* Layout & 8px Spacing Scale */
+  --max-hub: 1160px;
+  --max-read: 680px;
+  --text-scale: 1;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0A0A0A;
+  --bg-surface: #161616;
+  --ink-primary: #FAFAFA;
+  --ink-secondary: #A3A3A3;
+  --border-hairline: #262626;
+  --border-strong: #FAFAFA;
+}

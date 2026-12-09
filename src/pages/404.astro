@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page not found">
+  <div class="reading-col">
+    <div class="meta-label" style="margin-bottom: 8px;">404 · NOT FOUND</div>
+    <h1 class="serif" style="font-size: 2.5rem; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong);">
+      This page doesn't exist.
+    </h1>
+    <p style="color: var(--ink-secondary); margin-bottom: 24px;">It may have moved, or the link may be mistyped.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a href="/" class="btn-primary">Go to Home</a>
+      <a href="/deep-dives" class="btn-secondary">Browse Deep-Dives</a>
+    </div>
+  </div>
+</BaseLayout>

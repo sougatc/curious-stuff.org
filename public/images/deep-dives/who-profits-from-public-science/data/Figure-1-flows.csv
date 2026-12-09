@@ -1,0 +1,33 @@
+source,target,track,weight,label,evidence
+Research councils,Universities,A,60,Competitive research grants,Illustrative structural flow
+Ministries,Universities,A,30,Block grants that pay academic salaries,Illustrative structural flow
+Philanthropies,Universities,A,10,"Philanthropic grants (Wellcome, Gates)",Illustrative structural flow
+Universities,Big Five,A,18,Big Deal subscriptions & Read-and-Publish fees,Illustrative structural flow
+Universities,Big Five,A,6,Hybrid & gold APCs,"Big Five APC revenue $1.06B, 2015–2018 ($612.5m gold, $447.5m hybrid) [Butler et al., 2023]"
+Universities,MDPI · Frontiers,A,6,Gold APCs to high-volume OA publishers,Illustrative structural flow
+Universities,Societies · Diamond,A,4,Society subscriptions & Diamond OA support,Illustrative structural flow
+Universities,Metrics & analytics,A,4,"Indexing, analytics & research-information licences",Illustrative structural flow
+Universities,Research itself,A,40,"Salaries, labs, equipment (compressed, not to scale)",Illustrative structural flow
+Big Five,Shareholders,A,9,Adjusted operating profit,"Elsevier STM: £1,035m on £2,714m revenue, 38.1% margin, 2025 [RELX 2025 results]"
+Big Five,Operating costs,A,15,"Editorial staff, platforms, production",Illustrative structural flow
+MDPI · Frontiers,Shareholders,A,2,Surplus to private owners,Illustrative structural flow
+MDPI · Frontiers,Operating costs,A,4,Operating costs,Illustrative structural flow
+Societies · Diamond,Reinvested,A,4,Surplus reinvested in the discipline,Illustrative structural flow
+Metrics & analytics,Shareholders,A,1.5,Analytics profit,"Clarivate adjusted EBITDA margin 40.8% (company-wide), 2025 [Clarivate 2025 Form 10-K]"
+Academics,Manuscripts,B,12,Writing manuscripts on salaried time,Illustrative structural flow
+Academics,Peer review,B,10,Reviewing for free,"21.8m reviews, 130.8m hours in 2020 [Aczel et al., 2021]"
+Academics,Editorial labour,B,4,Unpaid or low-paid editing and board work,Illustrative structural flow
+Manuscripts,Rights retained,B,2,Published under CC BY with rights kept,Illustrative structural flow
+Manuscripts,Copyright transfer,B,10,Copyright or exclusive licence signed over for free,Illustrative structural flow
+Peer review,Rights retained,B,1,Review for Diamond OA journals,Illustrative structural flow
+Peer review,Copyright transfer,B,9,Review value captured by the journal brand,Illustrative structural flow
+Editorial labour,Rights retained,B,1,Editing community-owned journals,Illustrative structural flow
+Editorial labour,Copyright transfer,B,3,Editing commercially owned journals,Illustrative structural flow
+Rights retained,Free to read,B,4,"Open to everyone, no fees",Illustrative structural flow
+Copyright transfer,Big Deal paywall,B,10,Locked behind subscription bundles,Illustrative structural flow
+Copyright transfer,Read & Publish,B,6,Bundled into transformative agreements,Illustrative structural flow
+Copyright transfer,APC gate,B,6,Opened only after an APC is paid,"Average APC: $3,025 gold, $4,072 hybrid (2024) [GAO, 2026]"
+Free to read,Citation indexes,B,1,Citations feed open indexes,Illustrative structural flow
+Big Deal paywall,Citation indexes,B,3,Citations become proprietary metrics,Illustrative structural flow
+Read & Publish,Citation indexes,B,2,Citations become proprietary metrics,Illustrative structural flow
+APC gate,Citation indexes,B,2,Citations become proprietary metrics,Illustrative structural flow

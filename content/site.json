@@ -1,0 +1,43 @@
+{
+  "version": "v1.3.0",
+  "buildDate": "09-12-2026",
+  "buildTime": "19:10 IST",
+  "siteTitle": "curios-stuff.org",
+  "tagline": "Deep-dives, open prototypes, and verifiable research across systems, culture, and technology.",
+  "subTagline": "A lightweight, distraction-free editorial workshop built in India, looking everywhere.",
+  "nav": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Deep-Dives",
+      "href": "/deep-dives"
+    },
+    {
+      "label": "Resources",
+      "href": "/resources"
+    },
+    {
+      "label": "About",
+      "href": "/about"
+    }
+  ],
+  "themes": [
+    {
+      "slug": "systems",
+      "name": "Public Systems",
+      "summary": "Digital public infrastructure, municipal governance, open standards, and institutional scale."
+    },
+    {
+      "slug": "culture",
+      "name": "Culture & Media",
+      "summary": "Global narratives, publishing ecosystems, media framing, and shifting social authority."
+    },
+    {
+      "slug": "technology",
+      "name": "Technology",
+      "summary": "Post-quantum security, open-source AI benchmarks, and verifiable computing workflows."
+    }
+  ]
+}

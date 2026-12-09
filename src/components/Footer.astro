@@ -1,0 +1,14 @@
+---
+import site from '../../content/site.json';
+---
+<footer class="site-footer">
+  <div class="container footer-inner mono">
+    <div>curios-stuff.org · Built in India, looking everywhere · MIT / CC-BY-4.0</div>
+    <div>Build {site.version} · {site.buildDate} · {site.buildTime}</div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: auto; border-top: 1px solid var(--border-hairline); padding: 24px 0; font-size: 0.75rem; color: var(--ink-secondary); }
+  .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>

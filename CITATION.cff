@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you reference essays, rubrics, or tools from curios-stuff.org, please cite this repository."
+title: "curios-stuff.org — Independent Research Lab & Deep-Dives"
+version: "v1.2.0"
+date-released: "2026-12-09"
+url: "https://www.curios-stuff.org/"
+authors:
+  - name: "curios-stuff.org Research Lab"
+    country: "IN"
+license: "MIT"

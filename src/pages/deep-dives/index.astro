@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import site from '../../../content/site.json';
+---
+<BaseLayout title="Deep-Dives">
+  <div class="meta-label" style="margin-bottom: 8px;">HOME / DEEP-DIVES</div>
+  <h1 class="serif" style="font-size: 2.4rem; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong);">
+    Deep-Dives & Theme Hubs
+  </h1>
+
+  <div class="grid-3">
+    {site.themes.map((t) => (
+      <a href={`/deep-dives/${t.slug}`} class="card-strong no-underline">
+        <div class="meta-label">/deep-dives/{t.slug}</div>
+        <h2 class="serif" style="font-size: 1.4rem; margin: 8px 0;">{t.name}</h2>
+        <p style="font-size: 0.92rem; color: var(--ink-secondary);">{t.summary}</p>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

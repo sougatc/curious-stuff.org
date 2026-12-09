@@ -1,0 +1,15 @@
+// Cloudflare Workers (static assets) deployment for curios-stuff.org.
+// The site is fully static: `astro build` writes HTML/CSS/JS to ./dist and Cloudflare serves it.
+// Deploy:  npm run deploy      Local preview on the Workers runtime:  npm run cf:preview
+// Using Cloudflare Pages instead? You don't need this file: set build command `npm run build`
+// and output directory `dist` in the Pages dashboard (see README §6).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "curios-stuff-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
