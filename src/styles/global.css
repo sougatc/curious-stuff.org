@@ -76,3 +76,7 @@ main:focus { outline: none; }
 /* Section heads with a small label and a "see all" link */
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .see-all { font-family: var(--font-mono); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* "Coming Soon..." labels styled as buttons but not clickable */
+.btn-soon { cursor: default; }
+.btn-soon:hover { transform: none; }

@@ -5,6 +5,7 @@ import site from '../../../content/site.json';
 import { getAllDeepDives, getDeepDivesByTheme, statusShape, formatDate } from '../../lib/deep-dives';
 
 const all = getAllDeepDives();
+const comingSoon = ['culture', 'technology'];
 const themeName = (slug: string) => site.themes.find((t) => t.slug === slug)?.name ?? slug;
 ---
 <BaseLayout title="Deep-Dives">
@@ -15,12 +16,21 @@ const themeName = (slug: string) => site.themes.find((t) => t.slug === slug)?.na
 
   <div class="grid-3" style="margin-bottom: 48px;">
     {site.themes.map((t, i) => (
-      <a href={`/deep-dives/${t.slug}`} class="card-strong no-underline lift theme-card" data-reveal style={`--i:${i}`}>
-        <ThemeGlyph slug={t.slug} />
-        <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 8px;">{t.name}</h2>
-        <p style="font-size: 0.92rem; color: var(--ink-secondary);">{t.summary}</p>
-        <span class="mono read-link">{getDeepDivesByTheme(t.slug).length} {getDeepDivesByTheme(t.slug).length === 1 ? 'deep-dive' : 'deep-dives'} <span class="arrow" aria-hidden="true">→</span></span>
-      </a>
+      comingSoon.includes(t.slug) ? (
+        <div class="card-strong theme-card" data-reveal style={`--i:${i}`}>
+          <ThemeGlyph slug={t.slug} />
+          <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 8px;">{t.name}</h2>
+          <p style="font-size: 0.92rem; color: var(--ink-secondary);">{t.summary}</p>
+          <span class="mono read-link">Coming Soon...</span>
+        </div>
+      ) : (
+        <a href={`/deep-dives/${t.slug}`} class="card-strong no-underline lift theme-card" data-reveal style={`--i:${i}`}>
+          <ThemeGlyph slug={t.slug} />
+          <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 8px;">{t.name}</h2>
+          <p style="font-size: 0.92rem; color: var(--ink-secondary);">{t.summary}</p>
+          <span class="mono read-link">{getDeepDivesByTheme(t.slug).length} {getDeepDivesByTheme(t.slug).length === 1 ? 'deep-dive' : 'deep-dives'} <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      )
     ))}
   </div>
 

@@ -19,7 +19,7 @@ import resources from '../../../content/resources/index.json';
         <p style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 14px;">{r.summary}</p>
         {r.toolUrl && (
           r.slug === 'datafix'
-            ? <a href="/404" class="btn-primary" style="margin-bottom: 12px;">Coming Soon...</a>
+            ? <span class="btn-primary btn-soon" aria-disabled="true" style="margin-bottom: 12px;">Coming Soon...</span>
             : <a href={r.toolUrl} class="btn-primary" style="margin-bottom: 12px;">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
         )}
         {r.quickstart && (
