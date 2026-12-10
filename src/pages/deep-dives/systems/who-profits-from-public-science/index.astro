@@ -34,7 +34,11 @@ const meta = interactiveDeepDives.find((d) => d.slug === 'who-profits-from-publi
         if (h) root.style.setProperty('--hdr', h.offsetHeight + 'px');
         if (b) root.style.setProperty('--bar', b.offsetHeight + 'px');
       }
-      fit(); addEventListener('resize', fit, { passive: true });
+      // Measure after the first frame is drawn, never while the page is still painting (avoids a forced reflow).
+      var queued = false;
+      function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; fit(); }); }
+      if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+      addEventListener('resize', later, { passive: true });
     })();
   </script>
 </BaseLayout>
