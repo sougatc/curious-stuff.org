@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/accessibility.css';
 import '../styles/global.css';
@@ -24,12 +25,9 @@ const { title, description = 'Independent research, deep-dives, and open resourc
     <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png" />
     <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Fonts load without holding up the first paint: text shows at once in a system font, then swaps. -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" /></noscript>
+    <!-- Fonts are served from this site (src/styles/fonts.css). The two used above the fold load first. -->
+    <link rel="preload" as="font" type="font/woff" href="/fonts/newsreader-display.woff" crossorigin />
+    <link rel="preload" as="font" type="font/woff" href="/fonts/plus-jakarta-sans.woff" crossorigin />
     <title>{title} · curios-stuff.org</title>
     <link rel="alternate" type="application/rss+xml" title="curios-stuff.org deep-dives" href="/rss.xml" />
     <script is:inline>
