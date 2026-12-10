@@ -24,5 +24,17 @@ const meta = interactiveDeepDives.find((d) => d.slug === 'who-profits-from-publi
     <meta property="og:type" content="article" />
   </Fragment>
   <div class="wp" set:html={html} />
-  <script is:inline set:html={script} />
+  <script is:inline set:html={script}></script>
+  <script is:inline>
+    // The pinned diagram sits below the site header and the reading bar, whatever their height on this screen.
+    (function () {
+      var root = document.documentElement;
+      function fit() {
+        var h = document.querySelector('header'), b = document.querySelector('.wp .top');
+        if (h) root.style.setProperty('--hdr', h.offsetHeight + 'px');
+        if (b) root.style.setProperty('--bar', b.offsetHeight + 'px');
+      }
+      fit(); addEventListener('resize', fit, { passive: true });
+    })();
+  </script>
 </BaseLayout>
