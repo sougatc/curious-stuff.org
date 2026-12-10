@@ -1,0 +1,65 @@
+# Port the curios-deep-dive pilot (single HTML file) into the Astro route.
+import re, json, sys
+P, REPO = sys.argv[1], sys.argv[2]
+s = open(P, encoding='utf-8').read()
+css = re.search(r'<style>(.*?)</style>', s, re.S).group(1)
+js = re.search(r'<script>(.*?)</script>', s, re.S).group(1)
+body = re.search(r'<body[^>]*>(.*?)<script>', s, re.S).group(1)
+
+# ---- scope CSS under .wp ----
+css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+S = '.wp'
+def scope_sel(sel):
+    sel = sel.strip()
+    if not sel: return sel
+    if sel.startswith(':root[data-theme='): return sel + ' ' + S
+    if sel in (':root', 'html', 'body'): return S
+    m = re.match(r'^(html|body)((?:\.[\w-]+|\[[^\]]+\])+)\s*(.*)$', sel)   # body.skim .x
+    if m: return f'{m.group(1)}{m.group(2)} {S}' + (' ' + m.group(3) if m.group(3) else '')
+    m = re.match(r'^(html|body)\s+(.*)$', sel)
+    if m: return S + ' ' + m.group(2)
+    if sel.startswith('*'): return S + ' ' + sel
+    return S + ' ' + sel
+def scope_block(c):
+    out, i = [], 0
+    while i < len(c):
+        if c[i].isspace(): out.append(c[i]); i += 1; continue
+        if c.startswith('@media', i) or c.startswith('@supports', i):
+            j = c.index('{', i); depth, k = 1, j + 1
+            while depth:
+                depth += {'{': 1, '}': -1}.get(c[k], 0); k += 1
+            out.append(c[i:j+1] + scope_block(c[j+1:k-1]) + '}'); i = k; continue
+        if c.startswith('@keyframes', i) or c.startswith('@font-face', i):
+            j = c.index('{', i); depth, k = 1, j + 1
+            while depth:
+                depth += {'{': 1, '}': -1}.get(c[k], 0); k += 1
+            out.append(c[i:k]); i = k; continue
+        j = c.index('{', i); k = c.index('}', j)
+        sels = ','.join(scope_sel(x) for x in c[i:j].split(','))
+        out.append(sels + c[j:k+1]); i = k + 1
+    return ''.join(out)
+scoped = scope_block(css)
+# the theme follows the site's toggle, not the OS
+scoped = scoped.replace('.wp{color-scheme:light dark;', '.wp{', 1)
+scoped = scoped.replace('--t-micro:12px', '--t-micro:13px', 1)   # site minimum text size
+scoped = scoped.replace('.wp{scroll-padding-top:72px;-webkit-text-size-adjust:100%}', '')
+extra = '''
+/* ---- fitting the pilot into the site layout ---- */
+html{scroll-padding-top:128px}
+.wp{display:block}
+.wp .top{top:65px}
+.wp .top .brand,.wp .top .nav{display:none}
+'''
+open(f'{REPO}/src/styles/deep-dives/who-profits.css', 'w').write(
+    '/* Who profits from public science? — curios-deep-dive pilot 1.2, built to Deep-Dive standard 1.1.\n'
+    '   Generated from the pilot by scripts/port-deep-dive (scoped under .wp). Edit the pilot, then re-port. */\n'
+    + scoped + extra)
+
+# ---- body: drop the pilot's own site branding, make links relative ----
+body = body.replace('https://curios-stuff.org/', '/')
+body = re.sub(r'\s*<footer class="foot">', '\n<footer class="foot">', body)
+open(f'{REPO}/src/pages/deep-dives/systems/who-profits-from-public-science/_content.ts', 'w').write(
+    '// Generated from the curios-deep-dive pilot 1.2. Do not edit by hand.\n'
+    f'export const html = {json.dumps(body, ensure_ascii=False)};\n'
+    f'export const script = {json.dumps(js, ensure_ascii=False)};\n')
+print('css', len(scoped), 'body', len(body), 'js', len(js))

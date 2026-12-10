@@ -10,8 +10,10 @@ import site from '../../content/site.json';
 interface Props {
   title: string;
   description?: string;
+  /** Full-bleed pages (interactive deep-dives) manage their own width and spacing. */
+  bleed?: boolean;
 }
-const { title, description = 'Independent research, deep-dives, and open resources. Built in India, looking everywhere.' } = Astro.props;
+const { title, description = 'Independent research, deep-dives, and open resources. Built in India, looking everywhere.', bleed = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en" data-theme="light" data-text-size="sm" data-easy-read="false">
@@ -22,7 +24,7 @@ const { title, description = 'Independent research, deep-dives, and open resourc
     <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
     <title>{title} — curios-stuff.org</title>
     <link rel="alternate" type="application/rss+xml" title="curios-stuff.org deep-dives" href="/rss.xml" />
     <script is:inline>
@@ -41,7 +43,7 @@ const { title, description = 'Independent research, deep-dives, and open resourc
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
     <Header />
-    <main id="main" tabindex="-1" class="container" style="padding-top: 40px; padding-bottom: 64px; flex: 1;">
+    <main id="main" tabindex="-1" class={bleed ? undefined : 'container'} style={bleed ? 'flex: 1;' : 'padding-top: 40px; padding-bottom: 64px; flex: 1;'}>
       <slot />
     </main>
     <Footer />

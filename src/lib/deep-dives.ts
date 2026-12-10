@@ -56,11 +56,11 @@ export function getMdxDeepDives() {
 
 export const interactiveDeepDives: DeepDiveCard[] = [
   {
-    title: 'Who Profits from Public Science?',
+    title: 'Who profits from public science?',
     theme: 'systems',
     slug: 'who-profits-from-public-science',
     date: '09-12-2026',
-    readingTime: '5 min · 9 figures',
+    readingTime: '10 min · 10 exhibits',
     summary:
       'Public money and unpaid academic labour feed a publishing system whose largest firms keep up to 41% of revenue: $3.7 billion in adjusted profit on $10.2 billion of revenue in their latest year.',
     status: 'live',
