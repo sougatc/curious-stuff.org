@@ -47,8 +47,20 @@ extra = '''
 /* ---- fitting the pilot into the site layout ---- */
 html{scroll-padding-top:128px}
 .wp{display:block}
-.wp .top{top:65px}
 .wp .top .brand,.wp .top .nav{display:none}
+
+/* ---- phones and touch screens (site layer, kept by the port script) ---- */
+.wp .top{top:var(--hdr,65px)}
+.wp .sc-g{top:calc(var(--hdr,65px) + var(--bar,57px) + 8px);height:calc(100vh - var(--hdr,65px) - var(--bar,57px) - 24px);height:calc(100dvh - var(--hdr,65px) - var(--bar,57px) - 24px)}
+@media(max-width:900px){.wp .sc-g{top:calc(var(--hdr,57px) + var(--bar,57px));height:58vh;height:58svh}}
+.wp .mlab .fl{font-size:max(12px, calc(12*var(--u)))}
+@media(pointer:coarse){
+ .wp button,.wp .btn,.wp .dl,.wp .hero .btn.dl{min-height:44px}
+ .wp sup{font-size:13px}
+ .wp .fld input[type=range]{min-height:44px}
+ .wp sup a{display:inline-block;padding:8px 3px;margin:-8px 0;font-size:13px}
+}
+@media(hover:none){.wp .qs a:hover{transform:none}}
 '''
 open(f'{REPO}/src/styles/deep-dives/who-profits.css', 'w').write(
     '/* Who profits from public science? curios-deep-dive pilot 1.2, built to Deep-Dive standard 1.1.\n'

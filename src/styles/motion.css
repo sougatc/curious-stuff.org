@@ -25,8 +25,8 @@ main > *:nth-child(n+4) { animation-delay: 160ms; }
 
 /* Cards lift a little and their arrow moves on hover or keyboard focus */
 .lift { transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), border-color var(--t-fast); }
-.lift:hover, .lift:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .35); }
-[data-theme="dark"] .lift:hover, [data-theme="dark"] .lift:focus-visible { box-shadow: 0 10px 24px -14px rgba(255, 255, 255, .25); }
+.lift:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .35); }
+[data-theme="dark"] .lift:focus-visible { box-shadow: 0 10px 24px -14px rgba(255, 255, 255, .25); }
 .lift:active { transform: translateY(-1px); }
 .arrow { display: inline-block; margin-left: .35em; transition: transform var(--t-fast) var(--ease-out); }
 .lift:hover .arrow, .lift:focus-visible .arrow, .btn-primary:hover .arrow, .btn-secondary:hover .arrow { transform: translateX(4px); }
@@ -71,3 +71,11 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 html[data-motion="off"] [data-reveal] { opacity: 1 !important; transform: none !important; }
 html[data-motion="off"] .motif .edge { stroke-dashoffset: 0 !important; }
 html[data-motion="off"]::view-transition-old(root), html[data-motion="off"]::view-transition-new(root) { animation: none; }
+
+/* Hover effects only on devices that can hover, so a tapped card doesn't stay lifted on a phone */
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .35); }
+  [data-theme="dark"] .lift:hover { box-shadow: 0 10px 24px -14px rgba(255, 255, 255, .25); }
+}
+/* Looping animations pause while off screen (site.js adds .is-offscreen), saving battery on phones */
+.is-offscreen, .is-offscreen * { animation-play-state: paused !important; }
