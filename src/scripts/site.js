@@ -40,6 +40,10 @@ function revealAll() { document.querySelectorAll('[data-reveal]').forEach((el) =
 const items = [...document.querySelectorAll('[data-reveal]')];
 if (!('IntersectionObserver' in window) || motionOff()) revealAll();
 else {
+  // Items already on screen show at once; only items further down wait to fade in.
+  // Until this script has run, nothing is hidden, so a slow phone still sees the page straight away.
+  items.forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('is-in'); });
+  document.documentElement.classList.add('reveal-ready');
   const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   items.forEach((el) => io.observe(el));
 }

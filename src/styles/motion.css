@@ -11,7 +11,7 @@
 /* First paint: the page settles in. Fill mode "backwards" (not "both") so nothing stays applied after the
    animation ends: a lingering transform would trap fixed-position children such as drawers.
    Interactive deep-dives (.wp) have their own motion and are left alone. */
-@keyframes cs-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes cs-rise { from { transform: translateY(10px); } to { transform: none; } }
 main > :not(.wp) { animation: cs-rise var(--t-mid) var(--ease-out) backwards; }
 main > *:nth-child(2) { animation-delay: 60ms; }
 main > *:nth-child(3) { animation-delay: 120ms; }
@@ -19,8 +19,9 @@ main > *:nth-child(n+4) { animation-delay: 160ms; }
 
 /* Scroll reveal: [data-reveal] items fade up when they enter the screen (site.js adds .is-in).
    Without JavaScript nothing is hidden. */
-.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
-.js [data-reveal].is-in { opacity: 1; transform: none; }
+.reveal-ready [data-reveal] { transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+.reveal-ready [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(18px); }
+.reveal-ready [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* Cards lift a little and their arrow moves on hover or keyboard focus */
 .lift { transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), border-color var(--t-fast); }
