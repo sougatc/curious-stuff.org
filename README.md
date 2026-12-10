@@ -16,7 +16,7 @@ This repository is engineered to be **ultra-lightweight (<100KB initial payload)
 | Layer | Technology | Why It Was Chosen |
 | :--- | :--- | :--- |
 | **Core Framework** | **Astro 5 (Static Site Generator)** | Zero-JS by default; compiles Markdown/MDX essays into pure, instant-loading HTML/CSS. |
-| **Content Format** | **MDX + JSON (`content/`)** | 100% separation of content and code. Adding a Deep-Dive requires dropping one folder—zero layout edits. |
+| **Content Format** | **MDX + JSON (`content/`)** | 100% separation of content and code. Adding a Deep-Dive requires dropping one folder, with zero layout edits. |
 | **Styling & Tokens** | **Vanilla CSS Custom Properties** | Strict monochrome tokens (`tokens.css`) and accessibility overrides (`accessibility.css`) without heavy runtime CSS frameworks. |
 | **Typography** | **Newsreader + Plus Jakarta Sans + JetBrains Mono + Atkinson Hyperlegible** | Publication-grade serif reading, crisp geometric UI, tabular monospace metadata, and low-vision Easy-Read override. |
 | **Editorial QA** | **cSpell + Vale + remark-lint** | Automated code-level spell checking, grammar/house-style linting, and Markdown hierarchy verification in CI. |
@@ -134,7 +134,7 @@ npm run build
 
 The site is **fully static** (`output: 'static'`): `astro build` writes plain HTML, CSS and JS to `dist/`, so no Cloudflare adapter or server code is needed. Choose one of two routes.
 
-### Option A — Cloudflare Workers (static assets) — recommended
+### Option A: Cloudflare Workers (static assets), recommended
 
 `wrangler.jsonc` is already configured to serve `./dist`, use `404.html` for missing pages, and handle trailing slashes.
 
@@ -147,7 +147,7 @@ npm run cf:preview          # optional: preview locally on the Workers runtime
 
 For automatic deploys on every push to `main`, add two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. `.github/workflows/deploy.yml` then builds and deploys with `cloudflare/wrangler-action`.
 
-### Option B — Cloudflare Pages (Git integration)
+### Option B: Cloudflare Pages (Git integration)
 
 In the Cloudflare dashboard, go to **Workers & Pages → Create → Pages → Connect to Git**, then set:
 

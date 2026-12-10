@@ -1,4 +1,4 @@
-# Changelog — curios-stuff.org
+# Changelog: curios-stuff.org
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 

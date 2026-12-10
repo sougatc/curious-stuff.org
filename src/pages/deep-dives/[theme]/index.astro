@@ -20,7 +20,7 @@ const others = site.themes.filter((t) => t.slug !== themeObj.slug);
   <p style="color: var(--ink-secondary); margin-bottom: 32px; max-width: 640px;">{themeObj.summary}</p>
 
   {entries.length > 0 ? (
-    <div class="grid-2">
+    <div class={entries.length === 1 ? 'single-entry' : 'grid-2'}>
       {entries.map((d, i) => (
         <a href={d.href} class="card-strong no-underline lift dd-card" data-reveal style={`--i:${i}`}>
           <div class="meta-label">{statusShape(d.status)} {formatDate(d.date)}{d.readingTime ? ` · ${d.readingTime}` : ''}{d.interactive ? ' · Interactive' : ''}</div>
@@ -50,6 +50,7 @@ const others = site.themes.filter((t) => t.slug !== themeObj.slug);
 
 <style>
   .dd-card { display: flex; flex-direction: column; }
+  .single-entry { max-width: 760px; }
   .read-link { margin-top: auto; padding-top: 14px; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; }
   .other-theme { display: flex; align-items: center; gap: 14px; }
 </style>

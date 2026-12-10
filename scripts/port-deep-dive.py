@@ -51,7 +51,7 @@ html{scroll-padding-top:128px}
 .wp .top .brand,.wp .top .nav{display:none}
 '''
 open(f'{REPO}/src/styles/deep-dives/who-profits.css', 'w').write(
-    '/* Who profits from public science? — curios-deep-dive pilot 1.2, built to Deep-Dive standard 1.1.\n'
+    '/* Who profits from public science? curios-deep-dive pilot 1.2, built to Deep-Dive standard 1.1.\n'
     '   Generated from the pilot by scripts/port-deep-dive (scoped under .wp). Edit the pilot, then re-port. */\n'
     + scoped + extra)
 

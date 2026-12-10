@@ -6,20 +6,21 @@ import site from '../../content/site.json';
 import resources from '../../content/resources/index.json';
 import { getAllDeepDives, getDeepDivesByTheme, statusShape, formatDate } from '../lib/deep-dives';
 
-const latest = getAllDeepDives().slice(0, 3);
+const hiddenFromHome = ['the-guru-is-dead', 'open-metadata-tier2-libraries', 'op-ed-analytical-substance'];
+const latest = getAllDeepDives().slice(0, 3).filter((d) => !hiddenFromHome.includes(d.slug));
 const all = getAllDeepDives();
 const themeCount = (slug: string) => getDeepDivesByTheme(slug).length;
+// Home page only: capitalise the first letter of every word (also after a hyphen).
+const titleCase = (s: string) => s.replace(/(^|[\s-])([a-z])/g, (_m, p, c) => p + c.toUpperCase());
+const comingSoon = ['culture', 'technology'];
 ---
 <BaseLayout title="Home">
   <section class="home-hero">
     <div>
       <div class="meta-label" style="margin-bottom: 12px;">INDEPENDENT RESEARCH LAB · BUILT IN INDIA, LOOKING EVERYWHERE</div>
-      <h1 class="serif" style="font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; max-width: 820px; margin-bottom: 16px;">
-        {site.tagline}
+      <h1 class="serif" style="font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; max-width: 820px; margin-bottom: 28px;">
+        {titleCase(site.tagline).replace(/\.$/, '')}
       </h1>
-      <p style="font-size: 1.05rem; color: var(--ink-secondary); max-width: 660px; margin-bottom: 24px;">
-        {site.subTagline}
-      </p>
       <div style="display:flex; gap:12px; flex-wrap:wrap;">
         <a href="/deep-dives" class="btn-primary">Explore Deep-Dives <span class="arrow" aria-hidden="true">→</span></a>
         <a href="/resources" class="btn-secondary">Browse Resources</a>
@@ -50,11 +51,13 @@ const themeCount = (slug: string) => getDeepDivesByTheme(slug).length;
     <div class="section-head"><div class="meta-label">CURATED THEMES</div></div>
     <div class="grid-3">
       {site.themes.map((t, i) => (
-        <a href={`/deep-dives/${t.slug}`} class="card-strong no-underline lift theme-card" data-reveal style={`--i:${i}`}>
+        <a href={comingSoon.includes(t.slug) ? '/404' : `/deep-dives/${t.slug}`} class="card-strong no-underline lift theme-card" data-reveal style={`--i:${i}`}>
           <ThemeGlyph slug={t.slug} />
           <h2 class="serif" style="font-size: 1.35rem; margin: 10px 0 8px;">{t.name}</h2>
-          <p style="font-size: 0.9rem; color: var(--ink-secondary);">{t.summary}</p>
-          <span class="mono read-link">{themeCount(t.slug)} {themeCount(t.slug) === 1 ? 'deep-dive' : 'deep-dives'} <span class="arrow" aria-hidden="true">→</span></span>
+          <p style="font-size: 0.9rem; color: var(--ink-secondary);">{titleCase(t.summary)}</p>
+          {comingSoon.includes(t.slug)
+            ? <span class="mono read-link">Coming Soon...</span>
+            : <span class="mono read-link">{themeCount(t.slug)} {themeCount(t.slug) === 1 ? 'deep-dive' : 'deep-dives'} <span class="arrow" aria-hidden="true">→</span></span>}
         </a>
       ))}
     </div>
@@ -71,7 +74,9 @@ const themeCount = (slug: string) => getDeepDivesByTheme(slug).length;
           <div class="meta-label">{r.statusShape} {r.type} · {r.license} · {r.version}</div>
           <h3 class="serif" style="font-size: 1.3rem; margin: 8px 0 6px;">{r.title}</h3>
           <p style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 12px;">{r.summary}</p>
-          {r.toolUrl
+          {r.slug === 'datafix'
+            ? <a href="/404" class="btn-primary">Coming Soon...</a>
+            : r.toolUrl
             ? <a href={r.toolUrl} class="btn-primary">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
             : <a href="/resources" class="btn-secondary">Details <span class="arrow" aria-hidden="true">→</span></a>}
         </div>
