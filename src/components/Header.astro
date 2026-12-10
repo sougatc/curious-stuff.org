@@ -4,8 +4,7 @@ const currentPath = Astro.url.pathname;
 ---
 <div class="comfort-bar">
   <div class="container comfort-inner mono">
-    <span class="comfort-label">READER COMFORT · ALL-AGE ACCESSIBLE</span>
-    <div class="comfort-actions">
+    <div class="comfort-actions" role="group" aria-label="Reading settings">
       <button type="button" class="comfort-btn" data-size="sm" aria-pressed="true" aria-label="Normal text size">A</button>
       <button type="button" class="comfort-btn" data-size="md" aria-pressed="false" aria-label="Larger text">A+</button>
       <button type="button" class="comfort-btn" data-size="lg" aria-pressed="false" aria-label="Largest text">A++</button>
@@ -49,7 +48,7 @@ const currentPath = Astro.url.pathname;
 
 <style>
   .comfort-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); font-size: 0.8125rem; color: var(--ink-secondary); }
-  .comfort-inner { display: flex; justify-content: space-between; align-items: center; padding: 6px 24px; gap: 12px; flex-wrap: wrap; }
+  .comfort-inner { display: flex; justify-content: flex-end; align-items: center; padding: 6px 24px; gap: 12px; flex-wrap: wrap; }
   .comfort-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .comfort-btn { background: var(--bg-canvas); color: var(--ink-primary); border: 1px solid var(--border-hairline); padding: 4px 10px; min-height: 30px; font-family: var(--font-mono); font-size: 0.8125rem; cursor: pointer; transition: background-color .15s, color .15s; }
   .comfort-btn[aria-pressed="true"] { background: var(--ink-primary); color: var(--bg-canvas); border-color: var(--ink-primary); }
@@ -73,7 +72,6 @@ const currentPath = Astro.url.pathname;
   .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(3) { animation-delay: .1s; }
   .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(4) { animation-delay: .15s; }
   @media (max-width: 767px) {
-    .comfort-label { display: none; }
     .comfort-inner { padding: 6px 16px; }
     .comfort-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
     .comfort-btn { flex: 0 0 auto; }
