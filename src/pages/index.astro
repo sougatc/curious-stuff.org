@@ -31,7 +31,7 @@ const themeCount = (slug: string) => getDeepDivesByTheme(slug).length;
   <section class="glance" aria-label="At a glance" data-reveal>
     <div><span class="count serif" data-to={all.length}>{all.length}</span><span class="meta-label">Deep-dives</span></div>
     <div><span class="count serif" data-to={site.themes.length}>{site.themes.length}</span><span class="meta-label">Themes</span></div>
-    <div><span class="count serif" data-to={resources.length}>{resources.length}</span><span class="meta-label">Open resources</span></div>
+    <div><span class="count serif" data-to={resources.length}>{resources.length}</span><span class="meta-label">{resources.length === 1 ? "Open resource" : "Open resources"}</span></div>
   </section>
 
   <section style="margin-bottom: 48px;">

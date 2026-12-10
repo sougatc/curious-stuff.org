@@ -9,31 +9,5 @@
     "version": "v0.4.0",
     "summary": "Repairs, checks and seals book records for Indian publishing: Indian regional language text turned into Unicode, ISBNs and prices fixed, five quality checks, a tamper-evident Trust Log, a DataFix Validation with QR code and an AI connector (MCP).",
     "toolUrl": "/resources/datafix/"
-  },
-  {
-    "slug": "open-catalog-kit",
-    "title": "open-catalog-kit",
-    "type": "Repo",
-    "status": "Live",
-    "statusShape": "●",
-    "license": "MIT",
-    "version": "v1.2.0",
-    "sha256": "9f8a4c21e0b7...3c1e",
-    "summary": "UPI-inspired book cataloging & cryptographic QR verification prototype built with React, Tailwind, and DuckDB for Tier-2/3 libraries.",
-    "repoUrl": "https://github.com/curios-stuff/open-catalog-kit",
-    "quickstart": "git clone https://github.com/curios-stuff/open-catalog-kit.git && cd open-catalog-kit && npm install"
-  },
-  {
-    "slug": "op-ed-substance-benchmark",
-    "title": "op-ed-substance-benchmark",
-    "type": "Dataset",
-    "status": "Archive",
-    "statusShape": "◧",
-    "license": "CC-BY-4.0",
-    "version": "v2.0.0",
-    "sha256": "4b2d9e10c8a4...8a7f",
-    "summary": "Open-source rubric and annotated corpus measuring Analytical-to-Affective Ratio across Indian and Western newspaper opinion columns.",
-    "repoUrl": "https://github.com/curios-stuff/op-ed-substance-benchmark",
-    "quickstart": "git clone https://github.com/curios-stuff/op-ed-substance-benchmark.git && python evaluate.py --sample"
   }
 ]
