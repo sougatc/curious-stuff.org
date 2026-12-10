@@ -18,7 +18,8 @@ const currentPath = Astro.url.pathname;
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="brand no-underline" aria-label="curios-stuff.org home" style="display:inline-flex; align-items:center; min-height:44px;">
-      <img src="/images/brand/logo-lockup-black.svg" alt="curios-stuff.org" height="28" width="158" class="brand-img" />
+      <img src="/images/brand/logo-lockup-black.svg" alt="curios-stuff.org" height="28" width="158" class="brand-img brand-light" />
+      <img src="/images/brand/logo-lockup-white.svg" alt="" aria-hidden="true" height="28" width="158" class="brand-img brand-dark" />
     </a>
     <nav class="primary-nav" aria-label="Primary">
       {site.nav.map((item) => {
@@ -61,7 +62,11 @@ const currentPath = Astro.url.pathname;
   .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
   .nav-link.active { color: var(--ink-primary); font-weight: 600; }
   .mobile-menu-btn { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--ink-primary); padding: 6px 12px; min-height: 44px; font-size: 0.8125rem; cursor: pointer; }
-  [data-theme="dark"] .brand-img { filter: invert(1); }
+  /* Black logo in light mode, white logo in dark mode. :global() because the theme attribute sits on <html>,
+     outside this component, and Astro would otherwise scope it away. */
+  .brand-dark { display: none; }
+  :global([data-theme="dark"]) .brand-light { display: none; }
+  :global([data-theme="dark"]) .brand-dark { display: block; }
   .mobile-drawer { position: fixed; inset: 0; z-index: 60; background: var(--bg-canvas); overflow-y: auto; }
   .mobile-drawer[hidden] { display: none; }
   .drawer-top { height: 56px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-strong); }
