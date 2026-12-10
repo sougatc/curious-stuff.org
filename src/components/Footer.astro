@@ -1,9 +1,15 @@
 ---
 import site from '../../content/site.json';
+const isHome = Astro.url.pathname === '/';
 ---
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div class="footer-brand mono">curios-stuff.org · Built in India, looking everywhere</div>
+    <div class="footer-brand mono">
+      <div>curios-stuff.org · Built in India, looking everywhere</div>
+      {isHome && (
+        <div class="footer-credit">Curated by <a href="https://x.com/sougat18" target="_blank" rel="noopener noreferrer">Sougat Chakraborty<span class="sr-only"> (opens X in a new tab)</span></a></div>
+      )}
+    </div>
     <nav class="footer-nav mono" aria-label="Footer">
       {site.nav.filter((n) => n.href !== '/').map((n) => <a href={n.href} class="no-underline draw-line">{n.label}</a>)}
       <a href="/rss.xml" class="no-underline draw-line">RSS</a>
@@ -15,6 +21,7 @@ import site from '../../content/site.json';
 <style>
   .site-footer { margin-top: auto; border-top: 1px solid var(--border-hairline); padding: 24px 0; font-size: 0.8125rem; color: var(--ink-secondary); }
   .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+  .footer-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-primary); }
   .footer-nav { display: flex; gap: 4px 20px; flex-wrap: wrap; }
   .footer-nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; color: var(--ink-primary); }
 </style>
