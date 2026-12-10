@@ -72,7 +72,7 @@ export const interactiveDeepDives: DeepDiveCard[] = [
 /** Every Deep-Dive card for a theme hub, newest first (dates are DD-MM-YYYY). */
 export function getDeepDivesByTheme(theme: string): DeepDiveCard[] {
   const essays: DeepDiveCard[] = getMdxDeepDives()
-    .filter((d) => d.theme === theme && d.frontmatter.status !== 'draft')
+    .filter((d) => d.theme === theme && d.frontmatter.status !== 'draft' && d.frontmatter.published !== false)
     .map((d) => ({
       title: d.frontmatter.title,
       theme: d.theme,
