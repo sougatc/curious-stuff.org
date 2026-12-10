@@ -89,3 +89,19 @@ export function getDeepDivesByTheme(theme: string): DeepDiveCard[] {
     key(b.date).localeCompare(key(a.date)),
   );
 }
+
+/** Every published Deep-Dive across all themes, newest first. */
+export function getAllDeepDives(): DeepDiveCard[] {
+  const themes = [...new Set([...interactiveDeepDives.map((d) => d.theme), ...getMdxDeepDives().map((d) => d.theme)])];
+  const key = (date: string) => date.split('-').reverse().join('');
+  return themes.flatMap((t) => getDeepDivesByTheme(t)).sort((a, b) => key(b.date).localeCompare(key(a.date)));
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "09-12-2026" (DD-MM-YYYY, as stored) → "9 Dec 2026", which reads the same everywhere. */
+export function formatDate(date?: string): string {
+  if (!date) return '';
+  const [d, m, y] = date.split(' ')[0].split('-');
+  const month = MONTHS[Number(m) - 1];
+  return month ? `${Number(d)} ${month} ${y}` : date;
+}

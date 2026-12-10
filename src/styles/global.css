@@ -38,7 +38,7 @@ a.no-underline { text-decoration: none; }
 .surface { background: var(--bg-surface); border: 1px solid var(--border-hairline); padding: 20px; }
 
 .meta-label {
-  font-family: var(--font-mono); font-size: 0.75rem;
+  font-family: var(--font-mono); font-size: 0.8125rem;
   text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary);
 }
 
@@ -59,3 +59,20 @@ a.no-underline { text-decoration: none; }
 @media (max-width: 820px) {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
+
+/* Skip link: hidden until a keyboard user tabs to it */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink-primary); color: var(--bg-canvas); padding: 12px 16px; font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+
+/* Back to top / Jump to bottom (added by src/scripts/site.js) */
+.scroll-jump { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; display: flex; flex-direction: column; gap: 10px; }
+.scroll-jump button { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: var(--ink-primary); color: var(--bg-canvas); border: 1px solid var(--bg-canvas); cursor: pointer; box-shadow: 0 6px 16px -8px rgba(0,0,0,.45); transition: transform .16s cubic-bezier(.2,.7,.2,1); }
+.scroll-jump button:hover { transform: translateY(-2px); }
+.scroll-jump button[hidden] { display: none; }
+.scroll-jump svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media print { .scroll-jump, .skip-link, .comfort-bar { display: none !important; } }
+
+/* Section heads with a small label and a "see all" link */
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.see-all { font-family: var(--font-mono); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; display: inline-flex; align-items: center; min-height: 44px; }

@@ -1,13 +1,16 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import site from '../../content/site.json';
+import { formatDate } from '../lib/deep-dives';
 const { frontmatter } = Astro.props;
+const themeName = site.themes.find((t) => t.slug === frontmatter.theme)?.name ?? frontmatter.theme;
 ---
 <BaseLayout title={frontmatter.title} description={frontmatter.summary}>
   <div id="read-progress" style="position:fixed; top:0; left:0; height:2px; background:var(--ink-primary); width:0%; z-index:100;"></div>
 
   <article class="reading-col">
     <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 12px;">
-      <a href="/">Home</a> / <a href="/deep-dives">Deep-Dives</a> / <a href={`/deep-dives/${frontmatter.theme}`}>{frontmatter.theme}</a>
+      <a href="/">Home</a> / <a href="/deep-dives">Deep-Dives</a> / <a href={`/deep-dives/${frontmatter.theme}`}>{themeName}</a>
     </nav>
 
     <h1 class="serif" style="font-size: clamp(1.85rem, 4vw, 2.5rem); line-height: 1.15; margin-bottom: 10px;">
@@ -15,15 +18,14 @@ const { frontmatter } = Astro.props;
     </h1>
 
     <div class="meta-label" style="margin-bottom: 20px;">
-      ● Published {frontmatter.date} · {frontmatter.readingTime} · Updated {frontmatter.updated}
+      ● Published {formatDate(frontmatter.date)}{frontmatter.readingTime ? ` · ${frontmatter.readingTime}` : ''}{frontmatter.updated ? ` · Updated ${formatDate(frontmatter.updated)}` : ''}
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid var(--border-hairline); border-bottom:1px solid var(--border-hairline); margin-bottom:28px;" class="mono">
-      <div style="display:flex; gap:16px; font-size:0.8rem;">
-        <button type="button" id="like-btn" class="comfort-btn">♡ Like (<span id="like-count">0</span>)</button>
-        <button type="button" id="share-btn" class="comfort-btn">↗ Copy Link</button>
+      <div style="display:flex; gap:10px; font-size:0.8rem;">
+        <button type="button" id="share-btn" class="comfort-btn essay-btn">↗ Copy link</button>
       </div>
-      <button type="button" id="audio-btn" class="comfort-btn">▶ Listen</button>
+      <button type="button" id="audio-btn" class="comfort-btn essay-btn" aria-pressed="false">▶ Listen</button>
     </div>
 
     <div class="prose">
@@ -47,18 +49,25 @@ const { frontmatter } = Astro.props;
       const bar = document.getElementById('read-progress');
       if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
     });
-    document.getElementById('like-btn')?.addEventListener('click', () => {
-      const el = document.getElementById('like-count');
-      if (el) el.textContent = String(Number(el.textContent || 0) + 1);
+    const shareBtn = document.getElementById('share-btn');
+    shareBtn?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(window.location.href); shareBtn.textContent = '✓ Link copied'; }
+      catch { shareBtn.textContent = 'Copy blocked'; }
+      setTimeout(() => { shareBtn.textContent = '↗ Copy link'; }, 1800);
     });
-    document.getElementById('share-btn')?.addEventListener('click', () => {
-      navigator.clipboard?.writeText(window.location.href);
+    const audioBtn = document.getElementById('audio-btn');
+    if (!('speechSynthesis' in window)) audioBtn?.setAttribute('hidden', '');
+    const setAudio = (on) => { if (!audioBtn) return; audioBtn.textContent = on ? '■ Stop' : '▶ Listen'; audioBtn.setAttribute('aria-pressed', String(on)); };
+    audioBtn?.addEventListener('click', () => {
+      if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); setAudio(false); return; }
+      const u = new SpeechSynthesisUtterance(document.querySelector('.prose')?.textContent || '');
+      u.onend = () => setAudio(false);
+      window.speechSynthesis.speak(u); setAudio(true);
     });
-    document.getElementById('audio-btn')?.addEventListener('click', () => {
-      if (!('speechSynthesis' in window)) return;
-      if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
-      const text = document.querySelector('.prose')?.textContent || '';
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-    });
+    addEventListener('pagehide', () => window.speechSynthesis?.cancel());
   </script>
 </BaseLayout>
+
+<style>
+  .essay-btn { min-height: 44px; padding: 6px 14px; }
+</style>

@@ -1,19 +1,49 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ThemeGlyph from '../../components/ThemeGlyph.astro';
 import site from '../../../content/site.json';
+import { getAllDeepDives, getDeepDivesByTheme, statusShape, formatDate } from '../../lib/deep-dives';
+
+const all = getAllDeepDives();
+const themeName = (slug: string) => site.themes.find((t) => t.slug === slug)?.name ?? slug;
 ---
 <BaseLayout title="Deep-Dives">
-  <div class="meta-label" style="margin-bottom: 8px;">HOME / DEEP-DIVES</div>
+  <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 8px;"><a href="/">Home</a> / Deep-Dives</nav>
   <h1 class="serif" style="font-size: 2.4rem; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong);">
     Deep-Dives & Theme Hubs
   </h1>
 
-  <div class="grid-3">
-    {site.themes.map((t) => (
-      <a href={`/deep-dives/${t.slug}`} class="card-strong no-underline">
-        <h2 class="serif" style="font-size: 1.4rem; margin: 8px 0;">{t.name}</h2>
+  <div class="grid-3" style="margin-bottom: 48px;">
+    {site.themes.map((t, i) => (
+      <a href={`/deep-dives/${t.slug}`} class="card-strong no-underline lift theme-card" data-reveal style={`--i:${i}`}>
+        <ThemeGlyph slug={t.slug} />
+        <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 8px;">{t.name}</h2>
         <p style="font-size: 0.92rem; color: var(--ink-secondary);">{t.summary}</p>
+        <span class="mono read-link">{getDeepDivesByTheme(t.slug).length} {getDeepDivesByTheme(t.slug).length === 1 ? 'deep-dive' : 'deep-dives'} <span class="arrow" aria-hidden="true">→</span></span>
       </a>
     ))}
   </div>
+
+  <div class="section-head"><h2 class="meta-label" style="font-weight: 400;">All deep-dives, newest first</h2></div>
+  <ol class="dd-list">
+    {all.map((d, i) => (
+      <li data-reveal style={`--i:${Math.min(i, 6)}`}>
+        <a href={d.href} class="no-underline dd-row lift">
+          <span class="meta-label">{statusShape(d.status)} {formatDate(d.date)} · {themeName(d.theme)}{d.interactive ? ' · Interactive' : ''}</span>
+          <span class="serif dd-title">{d.title}</span>
+          <span class="dd-summary">{d.summary}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
 </BaseLayout>
+
+<style>
+  .theme-card { display: flex; flex-direction: column; }
+  .read-link { margin-top: auto; padding-top: 14px; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .dd-list { list-style: none; border-top: 1px solid var(--border-strong); }
+  .dd-row { display: grid; gap: 4px; padding: 18px 4px; border-bottom: 1px solid var(--border-hairline); }
+  .dd-row:hover .dd-title { text-decoration: underline; text-underline-offset: 4px; }
+  .dd-title { font-size: 1.3rem; line-height: 1.3; }
+  .dd-summary { font-size: 0.92rem; color: var(--ink-secondary); max-width: 760px; }
+</style>

@@ -4,27 +4,27 @@ const currentPath = Astro.url.pathname;
 ---
 <div class="comfort-bar">
   <div class="container comfort-inner mono">
-    <span>READER COMFORT · ALL-AGE ACCESSIBLE</span>
-    <div class="comfort-actions">
-      <button type="button" class="comfort-btn" data-size="sm">A</button>
-      <button type="button" class="comfort-btn" data-size="md">A+</button>
-      <button type="button" class="comfort-btn" data-size="lg">A++</button>
-      <button type="button" class="comfort-btn" id="toggle-easy-read">Read Mode</button>
-      <button type="button" class="comfort-btn" id="toggle-theme">Dark Mode</button>
+    <div class="comfort-actions" role="group" aria-label="Reading settings">
+      <button type="button" class="comfort-btn" data-size="sm" aria-pressed="true" aria-label="Normal text size">A</button>
+      <button type="button" class="comfort-btn" data-size="md" aria-pressed="false" aria-label="Larger text">A+</button>
+      <button type="button" class="comfort-btn" data-size="lg" aria-pressed="false" aria-label="Largest text">A++</button>
+      <button type="button" class="comfort-btn" id="toggle-easy-read" aria-pressed="false">Read mode</button>
+      <button type="button" class="comfort-btn" id="toggle-theme" aria-pressed="false">Dark mode</button>
+      <button type="button" class="comfort-btn" id="toggle-motion" aria-pressed="true">Motion: on</button>
     </div>
   </div>
 </div>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href="/" class="brand no-underline" aria-label="curios-stuff.org home">
+    <a href="/" class="brand no-underline" aria-label="curios-stuff.org home" style="display:inline-flex; align-items:center; min-height:44px;">
       <img src="/images/brand/logo-lockup.svg" alt="curios-stuff.org" height="28" width="148" class="brand-img" />
     </a>
     <nav class="primary-nav" aria-label="Primary">
       {site.nav.map((item) => {
         const isActive = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
         return (
-          <a href={item.href} class:list={['nav-link no-underline', { active: isActive }]}>
+          <a href={item.href} class:list={['nav-link no-underline', { active: isActive }]} aria-current={isActive ? 'page' : undefined}>
             {item.label}
           </a>
         );
@@ -47,23 +47,34 @@ const currentPath = Astro.url.pathname;
 </div>
 
 <style>
-  .comfort-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); font-size: 0.72rem; color: var(--ink-secondary); }
-  .comfort-inner { display: flex; justify-content: space-between; align-items: center; padding: 6px 24px; gap: 12px; flex-wrap: wrap; }
-  .comfort-actions { display: flex; gap: 6px; align-items: center; }
-  .comfort-btn { background: var(--bg-canvas); color: var(--ink-primary); border: 1px solid var(--border-hairline); padding: 2px 8px; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; }
+  .comfort-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); font-size: 0.8125rem; color: var(--ink-secondary); }
+  .comfort-inner { display: flex; justify-content: flex-end; align-items: center; padding: 6px 24px; gap: 12px; flex-wrap: wrap; }
+  .comfort-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .comfort-btn { background: var(--bg-canvas); color: var(--ink-primary); border: 1px solid var(--border-hairline); padding: 4px 10px; min-height: 30px; font-family: var(--font-mono); font-size: 0.8125rem; cursor: pointer; transition: background-color .15s, color .15s; }
+  .comfort-btn[aria-pressed="true"] { background: var(--ink-primary); color: var(--bg-canvas); border-color: var(--ink-primary); }
   .site-header { border-bottom: 1px solid var(--border-strong); background: var(--bg-canvas); position: sticky; top: 0; z-index: 40; }
   .header-inner { height: 64px; display: flex; justify-content: space-between; align-items: center; }
-  .primary-nav { display: flex; gap: 28px; }
-  .nav-link { font-size: 0.95rem; color: var(--ink-secondary); padding-bottom: 4px; }
-  .nav-link.active { color: var(--ink-primary); font-weight: 600; border-bottom: 2px solid var(--border-strong); }
-  .mobile-menu-btn { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--ink-primary); padding: 6px 10px; font-size: 0.75rem; cursor: pointer; }
+  .primary-nav { display: flex; gap: 20px; align-items: center; height: 100%; }
+  .nav-link { position: relative; font-size: 0.95rem; color: var(--ink-secondary); padding: 12px 4px; transition: color .15s; }
+  .nav-link::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 6px; height: 2px; background: var(--border-strong); transform: scaleX(0); transform-origin: left; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+  .nav-link:hover { color: var(--ink-primary); }
+  .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+  .nav-link.active { color: var(--ink-primary); font-weight: 600; }
+  .mobile-menu-btn { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--ink-primary); padding: 6px 12px; min-height: 44px; font-size: 0.8125rem; cursor: pointer; }
   [data-theme="dark"] .brand-img { filter: invert(1); }
   .mobile-drawer { position: fixed; inset: 0; z-index: 60; background: var(--bg-canvas); overflow-y: auto; }
   .mobile-drawer[hidden] { display: none; }
   .drawer-top { height: 56px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-strong); }
   .drawer-nav { display: flex; flex-direction: column; }
   .drawer-nav a { display: flex; align-items: center; min-height: 56px; font-size: 1.5rem; font-weight: 600; color: var(--ink-primary); border-bottom: 1px solid var(--border-hairline); }
+  .mobile-drawer:not([hidden]) .drawer-nav a { animation: cs-rise .35s cubic-bezier(.2,.7,.2,1) both; }
+  .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(2) { animation-delay: .05s; }
+  .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(3) { animation-delay: .1s; }
+  .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(4) { animation-delay: .15s; }
   @media (max-width: 767px) {
+    .comfort-inner { padding: 6px 16px; }
+    .comfort-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+    .comfort-btn { flex: 0 0 auto; }
     .header-inner { height: 56px; }
     .primary-nav { display: none; }
     .mobile-menu-btn { display: inline-flex; align-items: center; }
@@ -71,15 +82,7 @@ const currentPath = Astro.url.pathname;
 </style>
 
 <script is:inline>
-  document.querySelectorAll('[data-size]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.documentElement.setAttribute('data-text-size', btn.dataset.size);
-    });
-  });
-  document.getElementById('toggle-easy-read')?.addEventListener('click', () => {
-    const curr = document.documentElement.getAttribute('data-easy-read') === 'true';
-    document.documentElement.setAttribute('data-easy-read', String(!curr));
-  });
+  // Text size, read mode, dark mode and motion are handled in src/scripts/site.js (and remembered).
   const drawer = document.getElementById('mobile-drawer');
   const openBtn = document.getElementById('open-mobile-menu');
   const closeDrawer = () => { if (drawer) drawer.hidden = true; openBtn?.setAttribute('aria-expanded', 'false'); };
@@ -91,8 +94,4 @@ const currentPath = Astro.url.pathname;
   document.getElementById('close-mobile-menu')?.addEventListener('click', () => { closeDrawer(); openBtn?.focus(); });
   drawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer && !drawer.hidden) { closeDrawer(); openBtn?.focus(); } });
-  document.getElementById('toggle-theme')?.addEventListener('click', () => {
-    const curr = document.documentElement.getAttribute('data-theme') === 'dark';
-    document.documentElement.setAttribute('data-theme', curr ? 'light' : 'dark');
-  });
 </script>
