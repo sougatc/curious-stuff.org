@@ -5,7 +5,6 @@ import site from '../../../content/site.json';
 import { getAllDeepDives, getDeepDivesByTheme, statusShape, formatDate } from '../../lib/deep-dives';
 
 const all = getAllDeepDives();
-const comingSoon = ['culture', 'technology'];
 const themeName = (slug: string) => site.themes.find((t) => t.slug === slug)?.name ?? slug;
 ---
 <BaseLayout title="Deep-Dives">
@@ -16,7 +15,7 @@ const themeName = (slug: string) => site.themes.find((t) => t.slug === slug)?.na
 
   <div class="grid-3" style="margin-bottom: 48px;">
     {site.themes.map((t, i) => (
-      comingSoon.includes(t.slug) ? (
+      t.comingSoon ? (
         <div class="card-strong theme-card" data-reveal style={`--i:${i}`}>
           <ThemeGlyph slug={t.slug} />
           <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 8px;">{t.name}</h2>

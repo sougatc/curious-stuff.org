@@ -10,7 +10,6 @@ export function getStaticPaths() {
 const { themeObj } = Astro.props;
 const entries = getDeepDivesByTheme(themeObj.slug);
 const others = site.themes.filter((t) => t.slug !== themeObj.slug);
-const comingSoon = ['culture', 'technology'];
 ---
 <BaseLayout title={themeObj.name} description={themeObj.summary}>
   <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 8px;"><a href="/">Home</a> / <a href="/deep-dives">Deep-Dives</a> / {themeObj.name}</nav>
@@ -40,7 +39,7 @@ const comingSoon = ['culture', 'technology'];
   <div class="section-head" style="margin-top: 48px;"><div class="meta-label">OTHER THEMES</div></div>
   <div class="grid-2">
     {others.map((t, i) => (
-      comingSoon.includes(t.slug) ? (
+      t.comingSoon ? (
         <div class="card other-theme" data-reveal style={`--i:${i}`}>
           <ThemeGlyph slug={t.slug} />
           <span><span class="serif" style="font-size: 1.15rem; display:block;">{t.name}</span><span style="font-size: 0.88rem; color: var(--ink-secondary);">Coming Soon...</span></span>

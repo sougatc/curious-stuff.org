@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "curios-stuff-web",
   "compatibility_date": "2026-12-01",
+  // Pull request branches get their own preview link (Workers Builds runs `wrangler preview`).
+  "previews": {},
   "build": {
     "command": "npm run build"
   },

@@ -61,6 +61,10 @@ html{scroll-padding-top:128px}
  .wp sup a{display:inline-block;padding:8px 3px;margin:-8px 0;font-size:13px}
 }
 @media(hover:none){.wp .qs a:hover{transform:none}}
+/* ---- contrast (WCAG AA for small text) ---- */
+.wp{--lock-ink:light-dark(#8A5F00,#E8A822)}
+.wp .mlab .fl[style*="--lock"]{color:var(--lock-ink)!important}
+.wp .hero-tile sup a{color:#E5E5E5}
 '''
 open(f'{REPO}/src/styles/deep-dives/who-profits.css', 'w').write(
     '/* Who profits from public science? curios-deep-dive pilot 1.2, built to Deep-Dive standard 1.1.\n'

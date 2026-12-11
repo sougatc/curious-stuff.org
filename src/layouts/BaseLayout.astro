@@ -13,8 +13,29 @@ interface Props {
   description?: string;
   /** Full-bleed pages (interactive deep-dives) manage their own width and spacing. */
   bleed?: boolean;
+  /** Share image (1200×630) under public/; defaults to the site card. */
+  image?: string;
+  imageAlt?: string;
+  /** "article" for deep-dives, "website" for everything else. */
+  type?: 'website' | 'article';
+  /** Keep a page out of search results (the 404 page). */
+  noindex?: boolean;
 }
-const { title, description = 'Independent research, deep-dives, and open resources. Built in India, looking everywhere.', bleed = false } = Astro.props;
+const {
+  title,
+  description = 'Independent research, deep-dives, and open resources. Built in India, looking everywhere.',
+  bleed = false,
+  image = '/images/og/curios-stuff.jpg',
+  imageAlt = 'curios-stuff.org: independent deep-dives, free to read',
+  type = 'website',
+  noindex = false,
+} = Astro.props;
+// One canonical host (www redirects here) and trailing-slash URLs, as Cloudflare serves them.
+const SITE = 'https://curios-stuff.org';
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = new URL(path, SITE).href;
+const fullTitle = path === '/' ? 'curios-stuff.org' : `${title} · curios-stuff.org`;
+const imageUrl = new URL(image, SITE).href;
 ---
 <!doctype html>
 <html lang="en" data-theme="light" data-text-size="sm" data-easy-read="false">
@@ -29,6 +50,23 @@ const { title, description = 'Independent research, deep-dives, and open resourc
     <link rel="preload" as="font" type="font/woff" href="/fonts/newsreader-display.woff" crossorigin />
     <link rel="preload" as="font" type="font/woff" href="/fonts/plus-jakarta-sans.woff" crossorigin />
     <title>{title} · curios-stuff.org</title>
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <!-- Link previews on X, LinkedIn, WhatsApp, Telegram and others -->
+    <meta property="og:site_name" content="curios-stuff.org" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="alternate" type="application/rss+xml" title="curios-stuff.org deep-dives" href="/rss.xml" />
     <script is:inline>
       // Apply saved reader-comfort settings before the page paints (no flash of the wrong theme).

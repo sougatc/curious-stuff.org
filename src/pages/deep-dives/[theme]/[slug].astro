@@ -8,8 +8,8 @@ import DeepDiveLayout from '../../../layouts/DeepDiveLayout.astro';
 import { getMdxDeepDives } from '../../../lib/deep-dives';
 
 export function getStaticPaths() {
-  // Essays with `published: false` keep their content but get no page.
-  return getMdxDeepDives().filter((d) => d.frontmatter.published !== false).map((d) => ({
+  // Drafts and essays with `published: false` keep their content but get no page.
+  return getMdxDeepDives().filter((d) => d.frontmatter.published !== false && d.frontmatter.status !== 'draft').map((d) => ({
     params: { theme: d.theme, slug: d.slug },
     props: { entry: d },
   }));

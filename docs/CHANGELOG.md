@@ -2,6 +2,18 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.5.0 | 11-12-2026 | 12:44 IST`
+- **Rules written down:** `CLAUDE.md` (how changes ship, design and writing rules, publishing states) and `docs/STYLE_GUIDE.md` v2.0.0 (supersedes `DESIGN_SYSTEM_v1.2.0.md`).
+- **Pull request checks:** `.github/workflows/checks.yml` runs `scripts/check-house-style.mjs` (em dashes, font CDNs, text under 13px, Coming Soon... wording, safe new-tab links, deep-dive standard stamp), the build, and `scripts/check-links.mjs` (internal links resolve, unpublished pages not built). `npm run check` runs all three.
+- **Coming Soon... is now a content flag:** `comingSoon` on themes (`content/site.json`) and resources (`content/resources/index.json`) replaces five hard-coded checks. Pages look the same.
+- **Drafts get no page:** `status: "draft"` now works like `published: false` (Open Metadata is no longer reachable by direct link).
+- **Link previews:** canonical URL, Open Graph and X card tags on every page; share images in `public/images/og/` (site card and the Who profits card); the 404 page is `noindex`.
+- **One host:** sitemap and citation use `https://curios-stuff.org` (www redirects there); added `robots.txt` with the sitemap.
+- **Contrast (deep-dive):** the prestige labels use a darker amber for text and the hero's source link is light on the dark tile (both in the port script's site layer).
+
+## `v1.4.0 | 10-12-2026 | public launch`
+- Public launch. Restore point: commit `030098a`, branch `baseline/v1.4.0-launch`. Home, Deep-Dives, Resources and About live; Who profits from public science? (standard 1.1, pilot 1.2); Culture & Media, Technology and DataFix Coming Soon...; self-hosted fonts; PageSpeed mobile 100.
+
 ## `v1.3.0 | 09-12-2026 | 19:10 IST`
 - Added interactive Deep-Dive **Who Profits from Public Science?** at `/deep-dives/systems/who-profits-from-public-science` (9 figures, flow diagram, calculator, 4K/SVG/CSV/ZIP downloads, footnote popovers, zoom lightbox).
 - Added `/deep-dives/[theme]/[slug]` route: MDX essays in `content/deep-dives/` now render with `DeepDiveLayout`.

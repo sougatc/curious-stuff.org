@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://curios-stuff.org/sitemap-index.xml

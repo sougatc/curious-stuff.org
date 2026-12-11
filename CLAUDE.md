@@ -1,0 +1,67 @@
+# CLAUDE.md: rules for curios-stuff.org
+
+Read this before changing anything. It applies to people and to AI assistants (Claude, Claude Code) alike. The detail behind each rule is in `docs/STYLE_GUIDE.md`.
+
+## What this repo is
+**curios-stuff.org** publishes independent deep-dives and open resources. It is an **Astro 5** static site (MDX + JSON content) served by the Cloudflare Worker `curious-stuff-org` (static assets, Workers Builds). **DataFix** lives in its own repo (`sougatc/datafix`) and Worker, mounted at `/resources/datafix`; its own `CLAUDE.md` governs it.
+
+## How changes ship
+1. `main` is protected (GitHub rulesets): every change goes through a **branch + pull request**. Never push to `main`.
+2. **The owner approves every change** before it is committed for deployment, and merges the pull request. Merging deploys within about a minute.
+3. Each pull request gets a Cloudflare preview link (posted on the pull request) and must pass **Site checks** (`.github/workflows/checks.yml`): house style, build, links, unpublished pages. Run `npm run check` locally first.
+4. Every release gets a `docs/CHANGELOG.md` entry, a version bump in `content/site.json` and `package.json`, and a git tag (`vX.Y.Z`). Semantic versions: **major** = redesign or new section, **minor** = new deep-dive, theme or tool, **patch** = fixes and wording.
+5. **Restore points:** the public launch is `v1.4.0` (commit `030098a`, branch `baseline/v1.4.0-launch`). Roll back code with git; roll back the live site in Cloudflare › Workers & Pages › curious-stuff-org › Deployments.
+
+## Non-negotiable design rules
+- **Monochrome.** Only the tokens in `src/styles/tokens.css` (`--bg-canvas`, `--bg-surface`, `--ink-primary`, `--ink-secondary`, `--border-hairline`, `--border-strong`), inverted in dark mode. Colour appears only inside deep-dive exhibits, from that deep-dive's own palette.
+- **Fonts are self-hosted** (`public/fonts`, `src/styles/fonts.css`): Newsreader (headlines, reading), Plus Jakarta Sans (interface), JetBrains Mono (labels, numbers), Atkinson Hyperlegible (easy-read). **No Google Fonts or any font CDN.** New weights: subset with fontTools and add an `@font-face`.
+- **Logo:** Classic Aperture, `public/images/brand/`. Black lockup in light mode, white in dark mode (both images in the header, swapped with `:global([data-theme="dark"])`). Don't redraw, recolour or stretch it.
+- **Phones first:** check at 390px and 360px wide. No text under **13px**, inputs 16px, tap targets at least **44px**, nothing scrolls sideways, hover effects only inside `@media (hover:hover)`.
+- **Motion:** transform and opacity only; content already on screen never animates in; loops pause off screen; everything respects reduced motion (`src/styles/motion.css`, `src/scripts/site.js`).
+- **Performance budget:** PageSpeed mobile 95 or more on Home and every deep-dive (launch: 100). No new third-party scripts or render-blocking requests.
+- **Contrast:** WCAG AA at least (4.5:1 for small text, 3:1 for large), in light and dark mode.
+
+## Writing rules
+- **Capitalisation:**
+  - Home page title, home theme descriptions and theme names: **Title Case** (the home page applies `titleCase()`; theme names are written in Title Case in `site.json`: "Public Systems", "Culture & Media", "Technology").
+  - Small labels and kickers (`.meta-label`, `.see-all`): monospace, upper case (`LATEST DEEP-DIVES`).
+  - Deep-dive titles, exhibit headings, buttons and body copy: **sentence case** ("Who profits from public science?", "Download PNG").
+  - Product and section names keep their capitals: curios-stuff.org (always lower case), Deep-Dives, Resources, About, DataFix.
+- **No em dashes** anywhere. Use a colon, comma, brackets or a new sentence. (CI fails on one.)
+- Indian (British) English spelling: labour, organisation, catalogue. Straight quotes. Numbers: `$3.7B`, `$910m`, `47%`.
+- Dates are stored `DD-MM-YYYY` and shown as `9 Dec 2026` (`formatDate()`). Times are IST.
+- Status shapes: `●` live, `○` in progress, `◧` archive or dataset.
+- Name no single Indian language when describing tools; say "Indian regional languages".
+
+## Publishing states (no code changes needed)
+| State | How | Result |
+|---|---|---|
+| Live | default | listed and routed |
+| **Coming Soon...** (theme) | `"comingSoon": true` on the theme in `content/site.json` | tile shown, not clickable, no hub link |
+| **Coming Soon...** (tool) | `"comingSoon": true` on the resource in `content/resources/index.json` | button shown as an unclickable `<span class="btn-primary btn-soon" aria-disabled="true">` |
+| Draft | `status: "draft"` in front matter | content kept, not listed, **no page** |
+| Unpublished | `published: false` in front matter | content kept, not listed, **no page** |
+| Hidden from home only | add the slug to `hiddenFromHome` in `src/pages/index.astro` | still listed on Deep-Dives |
+
+The label is always exactly `Coming Soon...` and it is never a link.
+
+## Adding a deep-dive
+- Build it with the **curios-deep-dive** skill (current standard 1.2). It produces the pilot HTML and passes its own gates first.
+- **Interactive deep-dive:** port with `python scripts/port-deep-dive.py` (scopes the CSS under `.wp`, adds the site's phone, touch and contrast layer, writes `_content.ts`). Register it in `interactiveDeepDives` in `src/lib/deep-dives.ts`. Its page passes `type="article"` and a 1200×630 share image to `BaseLayout`, and keeps `<meta name="deep-dive-standard">`.
+- **Essay:** add `content/deep-dives/<theme>/<slug>/index.mdx` with the front matter fields in `DeepDiveFrontmatter`.
+- Share image: 1200×630 JPEG in `public/images/og/<slug>.jpg`, dark card in the site style (see `docs/STYLE_GUIDE.md`).
+- Never edit the generated CSS (`src/styles/deep-dives/*.css`) or `_content.ts` by hand: change the pilot or the port script's `extra` layer, then re-port.
+
+## Adding a resource or tool
+Add an entry to `content/resources/index.json` (`slug`, `title`, `type`, `status`, `statusShape`, `license`, `version`, `summary`, optional `toolUrl`, `quickstart`, `comingSoon`). A tool with its own app (like DataFix) runs as a separate Worker on a route under `/resources/<slug>`; keep its look in line with this guide.
+
+## Single sources of truth
+- Navigation, themes, tagline, version: `content/site.json`
+- Resources: `content/resources/index.json`
+- Deep-dive list: `src/lib/deep-dives.ts` + `content/deep-dives/`
+- Tokens: `src/styles/tokens.css`; fonts: `src/styles/fonts.css`; motion: `src/styles/motion.css`
+- Page head (title, canonical, link previews): `src/layouts/BaseLayout.astro`. The canonical host is `https://curios-stuff.org` (www redirects to it).
+
+## Commands
+- `npm run dev` · `npm run build`
+- `npm run check` (house style, build, links) · `npm run check:style` · `npm run check:links`
