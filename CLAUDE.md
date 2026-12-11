@@ -8,7 +8,7 @@ Read this before changing anything. It applies to people and to AI assistants (C
 ## How changes ship
 1. `main` is protected (GitHub rulesets): every change goes through a **branch + pull request**. Never push to `main`.
 2. **The owner approves every change** before it is committed for deployment, and merges the pull request. Merging deploys within about a minute.
-3. Each pull request must pass **Site checks** (`.github/workflows/checks.yml`): house style, build, links, unpublished pages. Run `npm run check` locally first.
+3. Each pull request gets a Cloudflare preview link (posted on the pull request) and must pass **Site checks** (`.github/workflows/checks.yml`): house style, build, links, unpublished pages. Run `npm run check` locally first.
 4. Every release gets a `docs/CHANGELOG.md` entry, a version bump in `content/site.json` and `package.json`, and a git tag (`vX.Y.Z`). Semantic versions: **major** = redesign or new section, **minor** = new deep-dive, theme or tool, **patch** = fixes and wording.
 5. **Restore points:** the public launch is `v1.4.0` (commit `030098a`, branch `baseline/v1.4.0-launch`). Roll back code with git; roll back the live site in Cloudflare › Workers & Pages › curious-stuff-org › Deployments.
 
