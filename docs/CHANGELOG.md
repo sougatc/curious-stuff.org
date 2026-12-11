@@ -2,6 +2,10 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.5.1 | 11-12-2026 | 13:50 IST`
+- **Funding and Independence:** the Who profits deep-dive's Proof section now states that the investigation is self-funded and that no company, funder or organisation named in it paid for it, reviewed it or saw it before publication (re-ported from pilot 1.3, Deep-Dive standard 1.5).
+- **Standards in `CLAUDE.md`:** AI use, editorial and legal check, Funding and Independence, stop rules, corrections, accounts; kept in step with the operating manual and the curios-deep-dive skill.
+
 ## `v1.5.0 | 11-12-2026 | 12:44 IST`
 - **Rules written down:** `CLAUDE.md` (how changes ship, design and writing rules, publishing states) and `docs/STYLE_GUIDE.md` v2.0.0 (supersedes `DESIGN_SYSTEM_v1.2.0.md`).
 - **Pull request checks:** `.github/workflows/checks.yml` runs `scripts/check-house-style.mjs` (em dashes, font CDNs, text under 13px, Coming Soon... wording, safe new-tab links, deep-dive standard stamp), the build, and `scripts/check-links.mjs` (internal links resolve, unpublished pages not built). `npm run check` runs all three.
