@@ -52,6 +52,15 @@ The label is always exactly `Coming Soon...` and it is never a link.
 - Share image: 1200×630 JPEG in `public/images/og/<slug>.jpg`, dark card in the site style (see `docs/STYLE_GUIDE.md`).
 - Never edit the generated CSS (`src/styles/deep-dives/*.css`) or `_content.ts` by hand: change the pilot or the port script's `extra` layer, then re-port.
 
+## Standards for every publication
+The full version is in the curios-stuff.org operating manual (Standards for every deep-dive) and the curios-deep-dive skill (references/18). Keep all three in step: change them in the same sitting and log it in each one's version log with the IST time.
+- **AI:** cite only sources opened and archived; a person does one pass of the triple-pass number check for every headline number; no invented quotes, images or data; disclose AI use in Proof.
+- **Editorial and legal check** before publishing: defamation, right of reply, copyright, personal data (Digital Personal Data Protection Act, 2023), sensitive topics, neutral language. Allegations of wrongdoing get a legal read.
+- **Funding and Independence:** every deep-dive's Proof section carries a "Funding and Independence" note (who funded it; nobody named saw it before publication).
+- **Stop rules:** park a piece when the lead angle can't reach 75, the central claim has no primary source, the Arc Score stays under 85 after three rounds, or a legal read advises against it.
+- **Corrections** within 48 hours, logged on the page with the date; never silent. A substantial update is a new version of the piece.
+- **Accounts:** two-factor sign-in on every account; recovery codes offline; monthly backups.
+
 ## Adding a resource or tool
 Add an entry to `content/resources/index.json` (`slug`, `title`, `type`, `status`, `statusShape`, `license`, `version`, `summary`, optional `toolUrl`, `quickstart`, `comingSoon`). A tool with its own app (like DataFix) runs as a separate Worker on a route under `/resources/<slug>`; keep its look in line with this guide.
 

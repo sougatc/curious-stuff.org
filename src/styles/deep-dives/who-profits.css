@@ -289,6 +289,10 @@ body.skim .wp .ex{padding-top:40px}
 .wp .x-strip b{color:var(--ink);font-weight:700}
 .wp .exporting [data-noexport]{visibility:hidden!important}
 
+.wp{--lock-ink:light-dark(#8A5F00,#E8A822)}
+.wp .mlab .fl[style*="--lock"]{color:var(--lock-ink)!important}
+.wp .hero-tile sup a{color:#E5E5E5}
+
 /* ---- fitting the pilot into the site layout ---- */
 html{scroll-padding-top:128px}
 .wp{display:block}
