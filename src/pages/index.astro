@@ -12,7 +12,6 @@ const all = getAllDeepDives();
 const themeCount = (slug: string) => getDeepDivesByTheme(slug).length;
 // Home page only: capitalise the first letter of every word (also after a hyphen).
 const titleCase = (s: string) => s.replace(/(^|[\s-])([a-z])/g, (_m, p, c) => p + c.toUpperCase());
-const comingSoon = ['culture', 'technology'];
 ---
 <BaseLayout title="Home">
   <section class="home-hero">
@@ -51,7 +50,7 @@ const comingSoon = ['culture', 'technology'];
     <div class="section-head"><div class="meta-label">CURATED THEMES</div></div>
     <div class="grid-3">
       {site.themes.map((t, i) => (
-        comingSoon.includes(t.slug) ? (
+        t.comingSoon ? (
           <div class="card-strong theme-card" data-reveal style={`--i:${i}`}>
             <ThemeGlyph slug={t.slug} />
             <h2 class="serif" style="font-size: 1.35rem; margin: 10px 0 8px;">{t.name}</h2>
@@ -81,7 +80,7 @@ const comingSoon = ['culture', 'technology'];
           <div class="meta-label">{r.statusShape} {r.type} · {r.license} · {r.version}</div>
           <h3 class="serif" style="font-size: 1.3rem; margin: 8px 0 6px;">{r.title}</h3>
           <p style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 12px;">{r.summary}</p>
-          {r.slug === 'datafix'
+          {r.comingSoon
             ? <span class="btn-primary btn-soon" aria-disabled="true">Coming Soon...</span>
             : r.toolUrl
             ? <a href={r.toolUrl} class="btn-primary">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>

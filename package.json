@@ -1,6 +1,6 @@
 {
   "name": "curios-stuff-web",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "curios-stuff.org: Independent research lab, deep-dives, and open resources.",
   "private": true,
   "type": "module",
@@ -14,7 +14,10 @@
     "check:svg": "node scripts/check-svg-hygiene.mjs",
     "check:content": "npm run check:spell && npm run check:prose && npm run check:md && npm run check:svg",
     "cf:preview": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "check:style": "node scripts/check-house-style.mjs",
+    "check:links": "node scripts/check-links.mjs dist",
+    "check": "npm run check:style && npm run build && npm run check:links"
   },
   "dependencies": {
     "astro": "^5.0.0",

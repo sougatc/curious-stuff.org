@@ -15,13 +15,10 @@ import { html, script } from './_content';
 
 const meta = interactiveDeepDives.find((d) => d.slug === 'who-profits-from-public-science')!;
 ---
-<BaseLayout title={meta.title} description={meta.summary} bleed>
+<BaseLayout title={meta.title} description={meta.summary} bleed type="article" image="/images/og/who-profits-from-public-science.jpg" imageAlt="Who profits from public science? $3.7B adjusted profit on $10.2B revenue at five publishers">
   <Fragment slot="head">
     <meta name="deep-dive-standard" content="1.1" />
     <meta name="deep-dive-build" content="pilot 1.2" />
-    <meta property="og:title" content={meta.title} />
-    <meta property="og:description" content="Public money and unpaid academic labour feed a publishing system whose largest firms keep up to 41% of revenue as profit." />
-    <meta property="og:type" content="article" />
   </Fragment>
   <div class="wp" set:html={html} />
   <script is:inline set:html={script}></script>

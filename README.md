@@ -2,10 +2,11 @@
 
 > **Independent research, deep-dives, and open resources. Built in India, looking everywhere.**
 
-- **Build Version:** `v1.3.0 | 09-12-2026 | 19:10 IST`
+- **Build Version:** `v1.5.0 | 11-12-2026 | 12:44 IST`
+- **Rules:** read `CLAUDE.md` and `docs/STYLE_GUIDE.md` before changing anything.
 - **Design Language:** Strict White & Black Monochrome (Swiss Editorial × Open Research Lab)
 - **Accessibility:** WCAG AAA contrast, all-age Reader Comfort Bar (`A` / `A+` / `A++`, `Atkinson Hyperlegible` Easy-Read toggle, Invert Polarity Dark Mode, `44px+` touch targets)
-- **Live Domain:** `https://www.curios-stuff.org/`
+- **Live Domain:** `https://curios-stuff.org/` (www redirects here)
 
 ---
 

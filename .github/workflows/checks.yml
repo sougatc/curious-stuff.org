@@ -1,0 +1,30 @@
+# Runs on every pull request to main (and on main itself).
+# Cloudflare Workers Builds deploys main; these checks stop problems before they get there.
+name: Site checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: House style (em dashes, fonts, 13px minimum, Coming Soon...)
+        run: node scripts/check-house-style.mjs
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Build
+        run: npm run build
+      - name: Links and unpublished pages
+        run: node scripts/check-links.mjs dist

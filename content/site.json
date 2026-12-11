@@ -1,7 +1,7 @@
 {
-  "version": "v1.4.0",
-  "buildDate": "09-12-2026",
-  "buildTime": "19:30 IST",
+  "version": "v1.5.0",
+  "buildDate": "11-12-2026",
+  "buildTime": "12:41 IST",
   "siteTitle": "curios-stuff.org",
   "tagline": "Deep-dives, open prototypes, and verifiable research across systems, culture, and technology.",
   "subTagline": "A lightweight, distraction-free editorial workshop built in India, looking everywhere.",
@@ -27,17 +27,20 @@
     {
       "slug": "systems",
       "name": "Public Systems",
-      "summary": "Digital public infrastructure, municipal governance, open standards, and institutional scale."
+      "summary": "Digital public infrastructure, municipal governance, open standards, and institutional scale.",
+      "comingSoon": false
     },
     {
       "slug": "culture",
       "name": "Culture & Media",
-      "summary": "Global narratives, publishing ecosystems, media framing, and shifting social authority."
+      "summary": "Global narratives, publishing ecosystems, media framing, and shifting social authority.",
+      "comingSoon": true
     },
     {
       "slug": "technology",
       "name": "Technology",
-      "summary": "Post-quantum security, open-source AI benchmarks, and verifiable computing workflows."
+      "summary": "Post-quantum security, open-source AI benchmarks, and verifiable computing workflows.",
+      "comingSoon": true
     }
   ]
 }

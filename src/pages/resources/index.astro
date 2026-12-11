@@ -18,7 +18,7 @@ import resources from '../../../content/resources/index.json';
         <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 6px;">{r.title}</h2>
         <p style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 14px;">{r.summary}</p>
         {r.toolUrl && (
-          r.slug === 'datafix'
+          r.comingSoon
             ? <span class="btn-primary btn-soon" aria-disabled="true" style="margin-bottom: 12px;">Coming Soon...</span>
             : <a href={r.toolUrl} class="btn-primary" style="margin-bottom: 12px;">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
         )}

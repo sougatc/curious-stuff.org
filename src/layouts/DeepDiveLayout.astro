@@ -5,7 +5,7 @@ import { formatDate } from '../lib/deep-dives';
 const { frontmatter } = Astro.props;
 const themeName = site.themes.find((t) => t.slug === frontmatter.theme)?.name ?? frontmatter.theme;
 ---
-<BaseLayout title={frontmatter.title} description={frontmatter.summary}>
+<BaseLayout title={frontmatter.title} description={frontmatter.summary} type="article">
   <div id="read-progress" style="position:fixed; top:0; left:0; height:2px; background:var(--ink-primary); width:0%; z-index:100;"></div>
 
   <article class="reading-col">
