@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.7.0 | 12-12-2026 | 17:49 IST`
+- **Header, top right:** links to Instagram (@curios.stuff) and X (@sougat18) and a "Buy me a coffee" pill (buymeacoffee.com/sougatc91), in site tokens with 44px targets. Phones: in the menu. Tablets: the pill only. No third-party script.
+- **Analytics:** `social_click` (platform, link location) and `support_click` (link location) events.
+- **Consent notice:** link text "More" is now "How we use analytics" (the only failed PageSpeed SEO check).
+- **About:** the analytics section now mentions clicks on social and support links.
+
 ## `v1.6.0 | 12-12-2026 | 12:11 IST`
 - **Google Analytics 4** (`src/components/Analytics.astro`, in `BaseLayout`): property "curios-stuff.org", measurement ID `G-YE2FNHTKR3`. Loads only on `curios-stuff.org` (not localhost or preview links), after the page has loaded and the browser is idle, so it adds no render-blocking request.
 - **Reader-engagement events:** `chapter_view` (each act reached, from the existing `data-act` hooks), `tile_download` (each graphic download, from the existing `data-dl` buttons), `read_progress` (25/50/75/100%). Page views carry a content group (home, deep-dives, resources, about). No change to generated deep-dive files.

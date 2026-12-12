@@ -1,6 +1,13 @@
 ---
 import site from '../../content/site.json';
 const currentPath = Astro.url.pathname;
+// Social profiles and the support link (top right on desktop, inside the menu on phones).
+// data-ga-social / data-ga-support are counted by Analytics.astro as social_click / support_click.
+const social = [
+  { label: 'Instagram', href: 'https://www.instagram.com/curios.stuff', handle: '@curios.stuff' },
+  { label: 'X', href: 'https://x.com/sougat18', handle: '@sougat18' },
+];
+const support = { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/sougatc91' };
 ---
 <div class="comfort-bar">
   <div class="container comfort-inner mono">
@@ -31,6 +38,17 @@ const currentPath = Astro.url.pathname;
         );
       })}
     </nav>
+    <div class="header-actions">
+      {social.map((sl) => (
+        <a href={sl.href} class="social-link no-underline mono" target="_blank" rel="noopener noreferrer me" data-ga-social={sl.label}>
+          {sl.label}<span class="sr-only"> {sl.handle} (opens in a new tab)</span>
+        </a>
+      ))}
+      <a href={support.href} class="support-pill no-underline" target="_blank" rel="noopener noreferrer" data-ga-support="header">
+        <svg class="cup" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M7 3.5c0 1 1 1.5 1 2.5 M11 3.5c0 1 1 1.5 1 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>{support.label}</span><span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
     <button type="button" class="mobile-menu-btn mono" id="open-mobile-menu" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">☰ MENU</button>
   </div>
 </header>
@@ -45,6 +63,19 @@ const currentPath = Astro.url.pathname;
       <a href={item.href} class="no-underline">{item.label}</a>
     ))}
   </nav>
+  <div class="container drawer-extra">
+    <a href={support.href} class="support-pill no-underline" target="_blank" rel="noopener noreferrer" data-ga-support="menu">
+      <svg class="cup" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M7 3.5c0 1 1 1.5 1 2.5 M11 3.5c0 1 1 1.5 1 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>{support.label}</span><span class="sr-only"> (opens in a new tab)</span>
+    </a>
+    <div class="drawer-social">
+      {social.map((sl) => (
+        <a href={sl.href} class="social-link no-underline mono" target="_blank" rel="noopener noreferrer me" data-ga-social={sl.label}>
+          {sl.label} <span aria-hidden="true">{sl.handle}</span><span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      ))}
+    </div>
+  </div>
 </div>
 
 <style>
@@ -61,6 +92,19 @@ const currentPath = Astro.url.pathname;
   .nav-link:hover { color: var(--ink-primary); }
   .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
   .nav-link.active { color: var(--ink-primary); font-weight: 600; }
+  .header-actions { display: flex; align-items: center; gap: 4px; }
+  .social-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 0.8125rem; letter-spacing: 0.02em; color: var(--ink-secondary); transition: color .15s; }
+  .support-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; margin-left: 8px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-canvas); color: var(--ink-primary); font-size: 0.875rem; font-weight: 600; white-space: nowrap; transition: background-color .15s, color .15s; }
+  .support-pill .cup { flex: 0 0 auto; }
+  @media (hover: hover) {
+    .social-link:hover { color: var(--ink-primary); }
+    .support-pill:hover { background: var(--ink-primary); color: var(--bg-canvas); }
+  }
+  .social-link:focus-visible, .support-pill:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+  .drawer-extra { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; padding-bottom: 32px; }
+  .drawer-extra .support-pill { margin-left: 0; align-self: flex-start; }
+  .drawer-social { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .drawer-social .social-link { padding: 0; font-size: 0.875rem; }
   .mobile-menu-btn { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--ink-primary); padding: 6px 12px; min-height: 44px; font-size: 0.8125rem; cursor: pointer; }
   /* Black logo in light mode, white logo in dark mode. :global() because the theme attribute sits on <html>,
      outside this component, and Astro would otherwise scope it away. */
@@ -76,12 +120,17 @@ const currentPath = Astro.url.pathname;
   .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(2) { animation-delay: .05s; }
   .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(3) { animation-delay: .1s; }
   .mobile-drawer:not([hidden]) .drawer-nav a:nth-child(4) { animation-delay: .15s; }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .primary-nav { gap: 12px; }
+    .header-actions .social-link { display: none; }
+  }
   @media (max-width: 767px) {
     .comfort-inner { padding: 6px 16px; }
     .comfort-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
     .comfort-btn { flex: 0 0 auto; }
     .header-inner { height: 56px; }
     .primary-nav { display: none; }
+    .header-actions { display: none; }
     .mobile-menu-btn { display: inline-flex; align-items: center; }
   }
 </style>

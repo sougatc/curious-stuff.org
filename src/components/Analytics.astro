@@ -17,6 +17,8 @@
  *                  deep-dives (name from data-title), or any element with data-ga-chapter="name".
  *   tile_download  click on a tile download button: [data-dl] (interactive deep-dives) or [data-ga-tile].
  *   read_progress  25, 50, 75 and 100 per cent of the page read.
+ *   social_click   click on a social profile link in the header or menu ([data-ga-social], param platform).
+ *   support_click  click on "Buy me a coffee" ([data-ga-support], param link_location).
  * Page views carry a content group from the first path segment (home, deep-dives, resources, about).
  */
 const GA_ID = 'G-YE2FNHTKR3';
@@ -72,6 +74,10 @@ const HOST = 'curios-stuff.org';
       document.addEventListener('click', function (ev) {
         var b = ev.target.closest && ev.target.closest('[data-dl], [data-ga-tile]');
         if (b) send('tile_download', { tile_name: b.getAttribute('data-ga-tile') || b.getAttribute('data-dl') });
+        var so = ev.target.closest && ev.target.closest('[data-ga-social]');
+        if (so) send('social_click', { platform: so.getAttribute('data-ga-social'), link_location: so.closest('#mobile-drawer') ? 'menu' : 'header' });
+        var su = ev.target.closest && ev.target.closest('[data-ga-support]');
+        if (su) send('support_click', { link_location: su.getAttribute('data-ga-support') });
       }, true);
       var marks = [25, 50, 75, 100], hit = {}, queued = false;
       function check() {
