@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.8.0 | 12-12-2026 | 23:16 IST`
+- **Visiting card page** at `/card/`: the card in its print colours (Smoke), which turns over when tapped, then the same details at reading size. "Save contact" adds Sougat Chakraborty to the phone's contacts (`public/card/sougat-chakraborty.vcf`), plus email, share, Instagram, X, Buy me a coffee and the latest deep-dive (picked automatically).
+- **Short addresses** for the QR codes and NFC tag (`public/_redirects`): `/c/p` printed card, `/c/d` PDF card, `/c/n` NFC tag. Each lands on `/card/` with its own campaign tag (`visiting-card`).
+- **Analytics:** `save_contact` and `share_card` events; card-page social and support clicks carry `link_location: card`.
+- **About:** the analytics section mentions the visiting card.
+
 ## `v1.7.0 | 12-12-2026 | 17:49 IST`
 - **Header, top right:** links to Instagram (@curios.stuff) and X (@sougat18) and a "Buy me a coffee" pill (buymeacoffee.com/sougatc91), in site tokens with 44px targets. Phones: in the menu. Tablets: the pill only. No third-party script.
 - **Analytics:** `social_click` (platform, link location) and `support_click` (link location) events.
