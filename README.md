@@ -74,7 +74,7 @@ curios-stuff-web/
 ├── astro.config.mjs
 ├── wrangler.jsonc                # Cloudflare Workers static-assets config
 ├── CITATION.cff                  # Enables GitHub's native "Cite this repository" button
-├── LICENSE                       # MIT (code) / CC-BY-4.0 (content)
+├── LICENSE                       # MIT (code) / CC-BY-ND-4.0 (content from 12-12-2026; earlier content CC-BY-4.0)
 └── package.json
 ```
 
