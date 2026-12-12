@@ -2,6 +2,13 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.8.0 | 12-12-2026 | 22:59 IST`
+- **Licence:** new deep-dives, graphics and essays are licensed under Creative Commons Attribution-NoDerivatives 4.0 (CC BY-ND 4.0). Work published before 12-12-2026, including "Who profits from public science?", stays under CC BY 4.0 (Creative Commons licences cannot be withdrawn). Code stays MIT; DataFix stays Apache-2.0.
+- **About:** new section "05. Licence and reuse" (`/about#licence`): what readers may do, how to credit, what is not covered (name, logo, source data, code) and how to ask permission.
+- **Footer:** "Content CC BY-ND 4.0 · Code MIT", linking to the licence section, on every page.
+- **LICENSE and README:** updated to match.
+- **Rules:** `CLAUDE.md` standards and `docs/STYLE_GUIDE.md` checklist add the licence and the two-layer attribution check.
+
 ## `v1.7.0 | 12-12-2026 | 17:49 IST`
 - **Header, top right:** links to Instagram (@curios.stuff) and X (@sougat18) and a "Buy me a coffee" pill (buymeacoffee.com/sougatc91), in site tokens with 44px targets. Phones: in the menu. Tablets: the pill only. No third-party script.
 - **Analytics:** `social_click` (platform, link location) and `support_click` (link location) events.
