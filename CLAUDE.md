@@ -59,6 +59,7 @@ The full version is in the curios-stuff.org operating manual (Standards for ever
 - **Editorial and legal check** before publishing: defamation, right of reply, copyright, personal data (Digital Personal Data Protection Act, 2023), sensitive topics, neutral language. Allegations of wrongdoing get a legal read.
 - **Funding and Independence:** every deep-dive's Proof section carries a "Funding and Independence" note (who funded it; nobody named saw it before publication).
 - **Stop rules:** park a piece when the lead angle can't reach 75, the central claim has no primary source, the Arc Score stays under 85 after three rounds, or a legal read advises against it.
+- **Licence:** new deep-dives, graphics and essays are CC BY-ND 4.0 (work published before 12-12-2026 stays CC BY 4.0). The name and logo are excluded; source data stays under each source's terms; code is MIT (site) or the tool's own licence. Every exported graphic carries the credit strip (logo, title, publication date, licence, link) and PNG metadata. Before publishing, run a two-layer attribution check: read each source's own licence or terms, then confirm the page, references and exported graphics meet it; record it in the Proof note "Licences and data credits". Never host a source's PDF or copy its charts or text.
 - **Corrections** within 48 hours, logged on the page with the date; never silent. A substantial update is a new version of the piece.
 - **Accounts:** two-factor sign-in on every account; recovery codes offline; monthly backups.
 

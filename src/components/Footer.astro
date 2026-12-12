@@ -14,7 +14,7 @@ const isHome = Astro.url.pathname === '/';
       {site.nav.filter((n) => n.href !== '/').map((n) => <a href={n.href} class="no-underline draw-line">{n.label}</a>)}
       <a href="/rss.xml" class="no-underline draw-line">RSS</a>
     </nav>
-    <div class="mono footer-license">MIT / CC-BY-4.0</div>
+    <a href="/about#licence" class="mono footer-license no-underline draw-line">Content CC BY-ND 4.0 · Code MIT</a>
   </div>
 </footer>
 
@@ -23,5 +23,6 @@ const isHome = Astro.url.pathname === '/';
   .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
   .footer-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-primary); }
   .footer-nav { display: flex; gap: 4px 20px; flex-wrap: wrap; }
+  .footer-license { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-primary); }
   .footer-nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; color: var(--ink-primary); }
 </style>

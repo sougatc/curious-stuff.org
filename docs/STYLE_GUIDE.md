@@ -72,6 +72,7 @@ Nothing renders below 13px. Numbers in tables and labels use tabular figures (`.
 1. Built to the current curios-deep-dive standard; its validator is clean.
 2. Content flags set (`comingSoon`, `status`, `published`) and nothing else hard-coded.
 3. Share image added and passed to the layout.
+3a. Licence: graphics carry the credit strip and CC BY-ND 4.0; Proof has "Licences and data credits" after the two-layer attribution check.
 4. `npm run check` passes (house style, build, links).
 5. Checked at 390px and 360px, light and dark, with reduced motion on.
 6. PageSpeed mobile 95+ after deploy; contrast AA.
