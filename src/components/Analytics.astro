@@ -1,0 +1,88 @@
+---
+/**
+ * Google Analytics 4 (property "curios-stuff.org", stream "curios-stuff.org web").
+ * Included once, in the <head> of BaseLayout.
+ *
+ * Performance: the only approved third-party script (see CLAUDE.md). gtag.js is requested after the
+ * page has loaded and the browser is idle, so it never blocks rendering or the first paint.
+ * Only the live host loads it: localhost, Cloudflare preview links and pull request builds send nothing.
+ *
+ * Privacy: Consent Mode v2. Analytics storage is denied by default in the EU, EEA, UK and Switzerland
+ * until the reader accepts (ConsentNotice.astro); granted elsewhere. Ad storage, ad user data and ad
+ * personalisation are always denied: the site runs no ads. Choice is kept in localStorage
+ * "cs-analytics-consent", like the reader-comfort settings.
+ *
+ * Reader-engagement events (no changes needed in generated deep-dive files):
+ *   chapter_view   once per chapter per visit. Chapters are section.act[data-act] in interactive
+ *                  deep-dives (name from data-title), or any element with data-ga-chapter="name".
+ *   tile_download  click on a tile download button: [data-dl] (interactive deep-dives) or [data-ga-tile].
+ *   read_progress  25, 50, 75 and 100 per cent of the page read.
+ * Page views carry a content group from the first path segment (home, deep-dives, resources, about).
+ */
+const GA_ID = 'G-YE2FNHTKR3';
+const HOST = 'curios-stuff.org';
+---
+<script is:inline define:vars={{ GA_ID, HOST }}>
+  (function () {
+    if (location.hostname !== HOST) return;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    window.gtag = gtag;
+
+    var EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+    gtag('consent', 'default', { analytics_storage: 'denied', region: EU, wait_for_update: 500 });
+    try {
+      var saved = localStorage.getItem('cs-analytics-consent');
+      if (saved === 'granted' || saved === 'denied') gtag('consent', 'update', { analytics_storage: saved });
+    } catch (e) {}
+
+    gtag('js', new Date());
+    gtag('config', GA_ID, { content_group: location.pathname.split('/').filter(Boolean)[0] || 'home' });
+
+    // Load gtag.js only after the page has loaded and the browser is idle.
+    function load() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+      document.head.appendChild(s);
+    }
+    function whenIdle() { ('requestIdleCallback' in window) ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 1500); }
+    if (document.readyState === 'complete') whenIdle(); else addEventListener('load', whenIdle, { once: true });
+
+    // Reader-engagement events. gtag queues them in dataLayer until gtag.js arrives.
+    function send(name, params) { gtag('event', name, params); }
+    function init() {
+      var chapters = document.querySelectorAll('[data-ga-chapter], section.act[data-act]');
+      if (chapters.length && 'IntersectionObserver' in window) {
+        var seen = {};
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            var el = en.target;
+            var name = el.getAttribute('data-ga-chapter') || el.getAttribute('data-title') || el.getAttribute('data-act') || el.id;
+            if (seen[name]) return;
+            seen[name] = true;
+            send('chapter_view', { chapter_name: name, chapter_index: Array.prototype.indexOf.call(chapters, el) + 1, chapters_total: chapters.length });
+            io.unobserve(el);
+          });
+        }, { threshold: 0.25 });
+        chapters.forEach(function (c) { io.observe(c); });
+      }
+      document.addEventListener('click', function (ev) {
+        var b = ev.target.closest && ev.target.closest('[data-dl], [data-ga-tile]');
+        if (b) send('tile_download', { tile_name: b.getAttribute('data-ga-tile') || b.getAttribute('data-dl') });
+      }, true);
+      var marks = [25, 50, 75, 100], hit = {}, queued = false;
+      function check() {
+        queued = false;
+        var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+        if (max <= 0) return;
+        var pct = (h.scrollTop / max) * 100;
+        marks.forEach(function (m) { if (pct >= m - 1 && !hit[m]) { hit[m] = true; send('read_progress', { percent: m }); } });
+      }
+      addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  })();
+</script>

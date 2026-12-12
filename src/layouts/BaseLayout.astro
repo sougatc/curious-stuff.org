@@ -1,6 +1,8 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import ConsentNotice from '../components/ConsentNotice.astro';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/accessibility.css';
@@ -79,6 +81,7 @@ const imageUrl = new URL(image, SITE).href;
         var m = g('motion'); if (m) d.setAttribute('data-motion', m);
       })();
     </script>
+    <Analytics />
     <slot name="head" />
   </head>
   <body>
@@ -88,6 +91,7 @@ const imageUrl = new URL(image, SITE).href;
       <slot />
     </main>
     <Footer />
+    <ConsentNotice />
     <script>
       import '../scripts/site.js';
     </script>

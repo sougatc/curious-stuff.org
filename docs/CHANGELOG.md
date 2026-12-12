@@ -2,6 +2,13 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.6.0 | 12-12-2026 | 12:11 IST`
+- **Google Analytics 4** (`src/components/Analytics.astro`, in `BaseLayout`): property "curios-stuff.org", measurement ID `G-YE2FNHTKR3`. Loads only on `curios-stuff.org` (not localhost or preview links), after the page has loaded and the browser is idle, so it adds no render-blocking request.
+- **Reader-engagement events:** `chapter_view` (each act reached, from the existing `data-act` hooks), `tile_download` (each graphic download, from the existing `data-dl` buttons), `read_progress` (25/50/75/100%). Page views carry a content group (home, deep-dives, resources, about). No change to generated deep-dive files.
+- **Consent:** Consent Mode v2, analytics denied by default in the EU, EEA, UK and Switzerland; a notice (`src/components/ConsentNotice.astro`, site tokens, 44px buttons) asks readers in European time zones. Advertising storage and personalisation always denied.
+- **About:** new section "04. Analytics and privacy" (`/about#analytics`).
+- **Rules:** `CLAUDE.md` performance budget names GA4 as the one approved third-party script and records the analytics setup.
+
 ## `v1.5.1 | 11-12-2026 | 13:50 IST`
 - **Funding and Independence:** the Who profits deep-dive's Proof section now states that the investigation is self-funded and that no company, funder or organisation named in it paid for it, reviewed it or saw it before publication (re-ported from pilot 1.3, Deep-Dive standard 1.5).
 - **Standards in `CLAUDE.md`:** AI use, editorial and legal check, Funding and Independence, stop rules, corrections, accounts; kept in step with the operating manual and the curios-deep-dive skill.
