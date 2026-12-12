@@ -18,7 +18,8 @@ Read this before changing anything. It applies to people and to AI assistants (C
 - **Logo:** Classic Aperture, `public/images/brand/`. Black lockup in light mode, white in dark mode (both images in the header, swapped with `:global([data-theme="dark"])`). Don't redraw, recolour or stretch it.
 - **Phones first:** check at 390px and 360px wide. No text under **13px**, inputs 16px, tap targets at least **44px**, nothing scrolls sideways, hover effects only inside `@media (hover:hover)`.
 - **Motion:** transform and opacity only; content already on screen never animates in; loops pause off screen; everything respects reduced motion (`src/styles/motion.css`, `src/scripts/site.js`).
-- **Performance budget:** PageSpeed mobile 95 or more on Home and every deep-dive (launch: 100). No new third-party scripts or render-blocking requests.
+- **Performance budget:** PageSpeed mobile 95 or more on Home and every deep-dive (launch: 100). No new third-party scripts or render-blocking requests. The one approved exception is Google Analytics 4 (`src/components/Analytics.astro`), which loads only on the live host, after the page has loaded and the browser is idle.
+- **Analytics and privacy:** GA4 property "curios-stuff.org", measurement ID `G-YE2FNHTKR3`. Consent Mode v2: denied by default in the EU, EEA, UK and Switzerland until the reader accepts (`ConsentNotice.astro`); advertising features always off. Engagement events: `chapter_view` (`section.act[data-act]` or `data-ga-chapter`), `tile_download` (`[data-dl]` or `data-ga-tile`), `read_progress` (25/50/75/100). New deep-dives get these for free if they keep the port's `data-act` and `data-dl` hooks. The About page's "Analytics and privacy" section must stay true to what is collected.
 - **Contrast:** WCAG AA at least (4.5:1 for small text, 3:1 for large), in light and dark mode.
 
 ## Writing rules

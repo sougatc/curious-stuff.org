@@ -1,0 +1,48 @@
+---
+/**
+ * Analytics notice for readers in Europe (EU, EEA, UK, Switzerland), where consent is required.
+ * Shown only on the live host, only to readers whose time zone is Europe/*, and only until they choose.
+ * The choice is stored in localStorage "cs-analytics-consent" and applied by Analytics.astro.
+ * Site tokens only, phones first (44px buttons, 13px minimum), no animation.
+ */
+---
+<div id="cs-consent" class="cs-consent" role="region" aria-label="Analytics cookies" hidden>
+  <p class="cs-consent__text">We use Google Analytics to see which stories readers find useful. No ads, no selling of data. <a href="/about#analytics">More</a></p>
+  <div class="cs-consent__actions">
+    <button type="button" class="btn-secondary cs-consent__btn" data-choice="denied">Decline</button>
+    <button type="button" class="btn-primary cs-consent__btn" data-choice="granted">Accept</button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById('cs-consent');
+    if (!box || location.hostname !== 'curios-stuff.org') return;
+    var saved = null, tz = '';
+    try { saved = localStorage.getItem('cs-analytics-consent'); } catch (e) {}
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (saved || tz.indexOf('Europe/') !== 0) return;
+    box.hidden = false;
+    box.addEventListener('click', function (ev) {
+      var choice = ev.target.getAttribute && ev.target.getAttribute('data-choice');
+      if (!choice) return;
+      try { localStorage.setItem('cs-analytics-consent', choice); } catch (e) {}
+      if (window.gtag) window.gtag('consent', 'update', { analytics_storage: choice });
+      box.hidden = true;
+    });
+  })();
+</script>
+
+<style>
+  .cs-consent {
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 200;
+    max-width: 560px; margin: 0 auto; padding: 16px;
+    background: var(--bg-canvas); color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+  }
+  .cs-consent[hidden] { display: none; }
+  .cs-consent__text { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.5; }
+  .cs-consent__text a { color: var(--ink-primary); text-decoration: underline; }
+  .cs-consent__actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .cs-consent__btn { min-height: 44px; min-width: 96px; font-size: 0.9375rem; }
+</style>
