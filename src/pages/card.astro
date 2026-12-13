@@ -1,0 +1,205 @@
+---
+/**
+ * Visiting card: curios-stuff.org/card/
+ * The printed card, the PDF card and the NFC tag all open this page (through the short
+ * addresses in public/_redirects), so the details here are the ones that count.
+ * The card picture is drawn in its print colours (Smoke); the page around it keeps the site tokens.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllDeepDives, formatDate } from '../lib/deep-dives';
+
+const person = {
+  name: 'Sougat Chakraborty',
+  role: 'Founder and Curator',
+  email: 'help@curios-stuff.org',
+};
+const links = [
+  { label: 'Instagram', handle: '@curios.stuff', href: 'https://www.instagram.com/curios.stuff', ga: 'Instagram' },
+  { label: 'X', handle: '@sougat18', href: 'https://x.com/sougat18', ga: 'X' },
+];
+const support = { label: 'Buy me a coffee', handle: 'buymeacoffee.com/sougatc91', href: 'https://buymeacoffee.com/sougatc91' };
+const latest = getAllDeepDives()[0];
+---
+<BaseLayout
+  title="Sougat Chakraborty, visiting card"
+  description="Sougat Chakraborty, Founder and Curator of curios-stuff.org. Save the contact, follow on Instagram and X, or read the latest deep-dive."
+>
+  <div class="card-page">
+    <div class="meta-label">VISITING CARD</div>
+
+    <div class="card-stage">
+      <button type="button" class="vcard" id="vcard" aria-pressed="false" aria-describedby="vcard-hint">
+        <span class="sr-only">Visiting card. Press to turn it over.</span>
+        <span class="vcard-inner" aria-hidden="true">
+          <span class="vcard-face vcard-front">
+            <img src="/images/brand/logo-mark-black.svg" alt="" class="vc-mark" width="44" height="44" />
+            <img src="/images/brand/logo-lockup-black.svg" alt="" class="vc-lockup" width="152" height="27" />
+            <span class="vc-tag">BUILT IN INDIA, LOOKING EVERYWHERE</span>
+          </span>
+          <span class="vcard-face vcard-back">
+            <span class="vc-col">
+              <span class="vc-id">
+                <span class="vc-name">{person.name}</span>
+                <span class="vc-label">FOUNDER AND CURATOR</span>
+              </span>
+              <span class="vc-rows">
+                <span class="vc-row"><span class="vc-label">EMAIL</span><span>{person.email}</span></span>
+                <span class="vc-row"><span class="vc-label">INSTAGRAM</span><span>@curios.stuff</span></span>
+                <span class="vc-row"><span class="vc-label">X</span><span>@sougat18</span></span>
+                <span class="vc-row"><span class="vc-label">SUPPORT</span><span>{support.handle}</span></span>
+              </span>
+            </span>
+            <span class="vc-qr">
+              <span class="vc-frame">
+                <img src="/images/card/qr-card.svg" alt="" width="80" height="80" />
+              </span>
+              <span class="vc-label vc-center">SCAN OR TAP</span>
+            </span>
+          </span>
+        </span>
+      </button>
+      <p class="hint" id="vcard-hint">Tap the card to turn it over. The back has a QR code someone can scan from your screen.</p>
+    </div>
+
+    <h1 class="serif name">{person.name}</h1>
+    <p class="role">{person.role}, <a href="/">curios-stuff.org</a></p>
+
+    <div class="actions">
+      <a href="/card/sougat-chakraborty.vcf" class="btn-primary" data-ga-card="save_contact">Save contact</a>
+      <a href={`mailto:${person.email}`} class="btn-secondary">Email {person.email}</a>
+      <button type="button" class="btn-secondary" id="share-card" data-ga-card="share_card">Share this card</button>
+    </div>
+    <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+
+    <ul class="link-list" role="list">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} target="_blank" rel="noopener noreferrer me" class="link-row no-underline" data-ga-social={l.ga} data-ga-location="card">
+            <span class="link-label">{l.label}</span>
+            <span class="link-handle">{l.handle}<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={support.href} target="_blank" rel="noopener noreferrer" class="link-row no-underline" data-ga-support="card">
+          <span class="link-label">{support.label}</span>
+          <span class="link-handle">{support.handle}<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></span>
+        </a>
+      </li>
+    </ul>
+
+    {latest && (
+      <section class="latest" aria-labelledby="latest-head">
+        <div class="meta-label" id="latest-head">LATEST DEEP-DIVE</div>
+        <a href={latest.href} class="card-strong no-underline lift latest-card">
+          <span class="meta-label">{formatDate(latest.date)}{latest.readingTime ? ` · ${latest.readingTime}` : ''}</span>
+          <span class="serif latest-title">{latest.title}</span>
+          <span class="latest-summary">{latest.summary}</span>
+          <span class="latest-cta">Read it <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  // Turn the card over. The page works without this: every detail is also written out below the card.
+  const card = document.getElementById('vcard');
+  card?.addEventListener('click', () => {
+    const flipped = card.getAttribute('aria-pressed') === 'true';
+    card.setAttribute('aria-pressed', String(!flipped));
+  });
+
+  // Share: the phone's own share sheet where there is one, otherwise copy the link.
+  const shareBtn = document.getElementById('share-card');
+  const status = document.getElementById('share-status');
+  const url = 'https://curios-stuff.org/card/';
+  shareBtn?.addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Sougat Chakraborty, curios-stuff.org', url }); } catch { /* closed by the reader */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      if (status) status.textContent = 'Link copied: curios-stuff.org/card';
+    } catch {
+      if (status) status.textContent = 'Copy this link: curios-stuff.org/card';
+    }
+  });
+</script>
+
+<style>
+  .card-page { width: 100%; max-width: 520px; margin: 0 auto; padding-bottom: 32px; }
+
+  /* The card picture: print colours (Smoke), drawn to scale and sized from its own width. */
+  .card-stage { margin: 16px 0 28px; }
+  .vcard {
+    display: block; width: 100%; aspect-ratio: 85 / 55; padding: 0; border: 0; background: none; cursor: pointer;
+    perspective: 1400px; container-type: inline-size; border-radius: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vcard:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 4px; }
+  .vcard-inner {
+    position: relative; display: block; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform 600ms var(--ease-out);
+  }
+  .vcard[aria-pressed='true'] .vcard-inner { transform: rotateY(180deg); }
+  .vcard-face {
+    position: absolute; inset: 0; border-radius: 10px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 14px 30px -18px rgba(0, 0, 0, .45);
+    color: #0A0A0A; text-align: left;
+  }
+  .vcard-front {
+    background: #D6D7D4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4.4cqw;
+  }
+  .vc-mark { width: 13.7cqw; height: auto; }
+  .vc-lockup { width: 47.4cqw; height: auto; }
+  .vc-tag, .vc-label, .vc-row { font-family: var(--font-mono); letter-spacing: .1em; }
+  .vc-tag { font-size: 2.5cqw; color: #41423E; }
+  .vcard-back {
+    background: #F3F3F2; transform: rotateY(180deg); display: flex; gap: 5cqw; padding: 5.6cqw;
+  }
+  .vc-col { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .vc-id { display: flex; flex-direction: column; gap: 1.2cqw; }
+  .vc-name { font-family: var(--font-serif); font-weight: 600; font-size: 5.7cqw; line-height: 1.05; white-space: nowrap; }
+  .vc-label { font-size: 2.35cqw; color: #5B5D56; }
+  .vc-rows { display: flex; flex-direction: column; gap: 1.6cqw; }
+  .vc-row { display: flex; flex-direction: column; gap: .3cqw; font-size: 2.65cqw; letter-spacing: 0; }
+  .vc-row .vc-label { letter-spacing: .08em; }
+  .vc-qr { flex: 0 0 27.4cqw; display: flex; flex-direction: column; justify-content: center; gap: 2.5cqw; }
+  .vc-frame { position: relative; display: block; padding: 1.25cqw; background:
+      linear-gradient(#0A0A0A, #0A0A0A) top left / 3.7cqw 1.5px, linear-gradient(#0A0A0A, #0A0A0A) top left / 1.5px 3.7cqw,
+      linear-gradient(#0A0A0A, #0A0A0A) top right / 3.7cqw 1.5px, linear-gradient(#0A0A0A, #0A0A0A) top right / 1.5px 3.7cqw,
+      linear-gradient(#0A0A0A, #0A0A0A) bottom left / 3.7cqw 1.5px, linear-gradient(#0A0A0A, #0A0A0A) bottom left / 1.5px 3.7cqw,
+      linear-gradient(#0A0A0A, #0A0A0A) bottom right / 3.7cqw 1.5px, linear-gradient(#0A0A0A, #0A0A0A) bottom right / 1.5px 3.7cqw;
+    background-repeat: no-repeat; }
+  .vc-frame img { display: block; width: 100%; height: auto; }
+  .vc-center { text-align: center; }
+  @media (hover: hover) {
+    .vcard:hover .vcard-inner { transform: rotateY(-6deg); }
+    .vcard[aria-pressed='true']:hover .vcard-inner { transform: rotateY(186deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .vcard-inner { transition: none; } }
+  :global(html[data-motion='off']) .vcard-inner { transition: none; }
+
+  .hint { margin: 12px 0 0; font-size: 0.875rem; color: var(--ink-secondary); text-align: center; }
+
+  /* Everything on the card, written out at reading size. */
+  .name { font-size: clamp(2rem, 7vw, 2.5rem); line-height: 1.1; margin: 0 0 6px; }
+  .role { margin: 0 0 24px; color: var(--ink-secondary); font-size: 1rem; }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .actions > * { min-height: 48px; justify-content: center; text-align: center; font: inherit; font-weight: 600; cursor: pointer; }
+  .share-status { min-height: 1.4em; margin: 8px 0 16px; font-size: 0.875rem; color: var(--ink-secondary); }
+
+  .link-list { list-style: none; margin: 0 0 36px; padding: 0; border-top: 1px solid var(--border-strong); }
+  .link-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 0 2px; border-bottom: 1px solid var(--border-hairline); color: var(--ink-primary); }
+  .link-label { font-weight: 600; }
+  .link-handle { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-secondary); overflow-wrap: anywhere; text-align: right; }
+  @media (hover: hover) { .link-row:hover .link-handle { color: var(--ink-primary); } }
+
+  .latest .meta-label:first-child { margin-bottom: 10px; }
+  .latest-card { display: flex; flex-direction: column; gap: 8px; color: var(--ink-primary); }
+  .latest-title { font-size: 1.375rem; line-height: 1.2; font-weight: 600; }
+  .latest-summary { color: var(--ink-secondary); font-size: 0.9375rem; line-height: 1.5; }
+  .latest-cta { font-weight: 600; font-size: 0.9375rem; }
+</style>

@@ -2,6 +2,13 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.9.0 | 12-12-2026 | 23:21 IST`
+- **Visiting card page** at `/card/`: the card in its print colours (Smoke), which turns over when tapped, then the same details at reading size. "Save contact" adds Sougat Chakraborty to the phone's contacts (`public/card/sougat-chakraborty.vcf`), plus email, share, Instagram, X, Buy me a coffee and the latest deep-dive (picked automatically).
+- **Short addresses** for the QR codes and NFC tag (`public/_redirects`): `/c/p` printed card, `/c/d` PDF card, `/c/n` NFC tag. Each lands on `/card/` with its own campaign tag (`visiting-card`).
+- **Analytics:** `save_contact` and `share_card` events; card-page social and support clicks carry `link_location: card`.
+- **Analytics fix:** `read_progress` (and so the `deep_read` key event at 75%) now counts on deep-dive pages only. It also fired on short pages such as Home, where 75% is reached at once, which overstated deep reads.
+- **About:** new section "06. Contact and visiting card" (`/about#contact`) with a link to the card (a small picture of it beside the name); the analytics section mentions the visiting card. Not linked from Home.
+
 ## `v1.8.0 | 12-12-2026 | 22:59 IST`
 - **Licence:** new deep-dives, graphics and essays are licensed under Creative Commons Attribution-NoDerivatives 4.0 (CC BY-ND 4.0). Work published before 12-12-2026, including "Who profits from public science?", stays under CC BY 4.0 (Creative Commons licences cannot be withdrawn). Code stays MIT; DataFix stays Apache-2.0.
 - **About:** new section "05. Licence and reuse" (`/about#licence`): what readers may do, how to credit, what is not covered (name, logo, source data, code) and how to ask permission.

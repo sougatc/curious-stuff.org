@@ -21,7 +21,7 @@ import site from '../../content/site.json';
       3. <strong>Zero bloat:</strong> Static HTML/CSS built to load fast on any connection.</p>
 
       <h2 id="analytics">04. Analytics and privacy</h2>
-      <p>We use Google Analytics to understand how readers find and read the site: which pages are visited, how far a deep-dive is read, which chapters are reached, which graphics are downloaded, and clicks on our social and support links. It loads after the page, so it never slows reading.</p>
+      <p>We use Google Analytics to understand how readers find and read the site: which pages are visited, how far a deep-dive is read, which chapters are reached, which graphics are downloaded, clicks on our social and support links, and when the visiting card is saved or shared. It loads after the page, so it never slows reading.</p>
       <p>No ads run on curios-stuff.org and no data is sold. Google's advertising features are switched off. Readers in the European Union, the UK and Switzerland are not counted unless they accept the notice. To change your choice, clear this site's data in your browser. How Google uses this data: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com</a>.</p>
       <h2 id="licence">05. Licence and reuse</h2>
       <p>Deep-dives, graphics and essays first published on or after 12 Dec 2026 are licensed under <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="license noopener noreferrer">Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)</a>. You may copy and share them in any medium, including for commercial use, as long as you credit curios-stuff.org, link to the original page and the licence, and do not share altered versions. Cropping, editing or translating a graphic counts as altering it.</p>
@@ -29,6 +29,35 @@ import site from '../../content/site.json';
       <p>How to credit: every graphic's Download button gives a ready-made credit. A short form is: "Source: curios-stuff.org, title of the deep-dive, link to the page. Licensed under CC BY-ND 4.0."</p>
       <p>The licence does not cover the curios-stuff.org name or the Classic Aperture logo, which may not be used to suggest that we endorse you or your work. It does not cover data from other organisations either: that stays under each source's own terms, listed in each deep-dive's Proof section. Code is open source under its own licence: MIT for this site and Apache-2.0 for DataFix.</p>
       <p>To ask permission to adapt or translate our work, write to <a href="mailto:help@curios-stuff.org">help@curios-stuff.org</a>.</p>
+
+      <h2 id="contact">06. Contact and visiting card</h2>
+      <p>Write to <a href="mailto:help@curios-stuff.org">help@curios-stuff.org</a>, or open the visiting card to save Sougat Chakraborty's contact to your phone, share it, or find curios-stuff.org on Instagram and X.</p>
     </div>
+    <a href="/card/" class="card-strong no-underline lift about-card">
+      <span class="about-card-thumb" aria-hidden="true">
+        <img src="/images/brand/logo-mark-black.svg" alt="" width="22" height="22" />
+        <img src="/images/brand/logo-lockup-black.svg" alt="" width="76" height="14" />
+      </span>
+      <span class="about-card-text">
+        <span class="meta-label">VISITING CARD</span>
+        <span class="serif about-card-name">Sougat Chakraborty</span>
+        <span class="about-card-role">Founder and Curator, curios-stuff.org</span>
+        <span class="about-card-cta">Open the card <span class="arrow" aria-hidden="true">→</span></span>
+      </span>
+    </a>
   </div>
 </BaseLayout>
+
+<style>
+  /* Link to the visiting card: a small picture of the card (its print colour, Smoke) beside the details. */
+  .about-card { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin: 8px 0 48px; color: var(--ink-primary); }
+  .about-card-thumb {
+    flex: 0 0 132px; aspect-ratio: 85 / 55; border-radius: 6px; background: #D6D7D4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 10px 20px -14px rgba(0, 0, 0, .45);
+  }
+  .about-card-text { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; }
+  .about-card-name { font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
+  .about-card-role { color: var(--ink-secondary); font-size: 0.9375rem; }
+  .about-card-cta { margin-top: 6px; font-weight: 600; font-size: 0.9375rem; }
+</style>

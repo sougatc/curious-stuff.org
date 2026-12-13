@@ -1,0 +1,5 @@
+# Short addresses printed on the visiting card (QR codes and the NFC tag).
+# Each one lands on /card/ with its own tag, so Analytics shows which card brought the visit.
+/c/p  /card/?utm_source=printed-card&utm_medium=qr&utm_campaign=visiting-card  302
+/c/d  /card/?utm_source=digital-card&utm_medium=qr&utm_campaign=visiting-card  302
+/c/n  /card/?utm_source=nfc-tag&utm_medium=nfc&utm_campaign=visiting-card  302
