@@ -16,7 +16,7 @@
  *   chapter_view   once per chapter per visit. Chapters are section.act[data-act] in interactive
  *                  deep-dives (name from data-title), or any element with data-ga-chapter="name".
  *   tile_download  click on a tile download button: [data-dl] (interactive deep-dives) or [data-ga-tile].
- *   read_progress  25, 50, 75 and 100 per cent of the page read.
+ *   read_progress  25, 50, 75 and 100 per cent of a deep-dive page read (deep-dive pages only).
  *   social_click   click on a social profile link in the header or menu ([data-ga-social], param platform).
  *   support_click  click on "Buy me a coffee" ([data-ga-support], param link_location).
  *   save_contact   "Save contact" on the visiting card page ([data-ga-card="save_contact"]).
@@ -91,7 +91,9 @@ const HOST = 'curios-stuff.org';
         var pct = (h.scrollTop / max) * 100;
         marks.forEach(function (m) { if (pct >= m - 1 && !hit[m]) { hit[m] = true; send('read_progress', { percent: m }); } });
       }
-      addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
+      // Reading depth is counted on deep-dive pages only (/deep-dives/<theme>/<slug>/), so "deep read" means a deep-dive was read.
+      if (/^\/deep-dives\/[^/]+\/[^/]+\/?$/.test(location.pathname))
+        addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   })();
