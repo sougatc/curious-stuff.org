@@ -22,6 +22,8 @@ interface Props {
   type?: 'website' | 'article';
   /** Keep a page out of search results (the 404 page). */
   noindex?: boolean;
+  /** Deep-dives: adds Article structured data (author, dates, licence). Dates as stored, DD-MM-YYYY. */
+  article?: { headline: string; datePublished: string; dateModified?: string; section?: string };
 }
 const {
   title,
@@ -31,13 +33,68 @@ const {
   imageAlt = 'curios-stuff.org: independent deep-dives, free to read',
   type = 'website',
   noindex = false,
+  article,
 } = Astro.props;
 // One canonical host (www redirects here) and trailing-slash URLs, as Cloudflare serves them.
 const SITE = 'https://curios-stuff.org';
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonical = new URL(path, SITE).href;
-const fullTitle = path === '/' ? 'curios-stuff.org' : `${title} · curios-stuff.org`;
+const fullTitle = path === '/' ? 'curios-stuff.org: independent deep-dives and open research' : `${title} · curios-stuff.org`;
 const imageUrl = new URL(image, SITE).href;
+
+// Structured data (schema.org JSON-LD): who publishes the site, who writes it, and for deep-dives the article itself.
+// Search engines read it; it is a data block, so the Content Security Policy does not need to allow it.
+const iso = (d?: string) => (d ? d.split(' ')[0].split('-').reverse().join('-') : undefined); // DD-MM-YYYY to YYYY-MM-DD
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE}/#org`,
+    name: 'curios-stuff.org',
+    url: `${SITE}/`,
+    logo: { '@type': 'ImageObject', url: `${SITE}/images/brand/icon-512.png`, width: 512, height: 512 },
+    email: 'help@curios-stuff.org',
+    founder: { '@id': `${SITE}/#founder` },
+    sameAs: ['https://www.instagram.com/curios.stuff', 'https://x.com/sougat18'],
+  },
+  {
+    '@type': 'Person',
+    '@id': `${SITE}/#founder`,
+    name: 'Sougat Chakraborty',
+    jobTitle: 'Founder and Curator',
+    url: `${SITE}/card/`,
+    worksFor: { '@id': `${SITE}/#org` },
+    sameAs: ['https://x.com/sougat18'],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE}/#website`,
+    name: 'curios-stuff.org',
+    url: `${SITE}/`,
+    inLanguage: 'en-IN',
+    publisher: { '@id': `${SITE}/#org` },
+  },
+];
+if (article) {
+  const published = iso(article.datePublished)!;
+  graph.push({
+    '@type': 'Article',
+    '@id': `${canonical}#article`,
+    headline: article.headline,
+    description,
+    image: [imageUrl],
+    datePublished: published,
+    dateModified: iso(article.dateModified) ?? published,
+    articleSection: article.section,
+    author: { '@id': `${SITE}/#founder` },
+    publisher: { '@id': `${SITE}/#org` },
+    mainEntityOfPage: canonical,
+    isAccessibleForFree: true,
+    inLanguage: 'en-IN',
+    // Work first published before 12 Dec 2026 stays CC BY 4.0; later work is CC BY-ND 4.0 (About, section 05).
+    license: published < '2026-12-12' ? 'https://creativecommons.org/licenses/by/4.0/' : 'https://creativecommons.org/licenses/by-nd/4.0/',
+  });
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 ---
 <!doctype html>
 <html lang="en" data-theme="light" data-text-size="sm" data-easy-read="false">
@@ -51,8 +108,10 @@ const imageUrl = new URL(image, SITE).href;
     <!-- Fonts are served from this site (src/styles/fonts.css). The two used above the fold load first. -->
     <link rel="preload" as="font" type="font/woff" href="/fonts/newsreader-display.woff" crossorigin />
     <link rel="preload" as="font" type="font/woff" href="/fonts/plus-jakarta-sans.woff" crossorigin />
-    <title>{title} · curios-stuff.org</title>
+    <title>{fullTitle}</title>
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <meta name="robots" content="max-image-preview:large" />}
+    <script type="application/ld+json" set:html={jsonLd} />
     <!-- Link previews on X, LinkedIn, WhatsApp, Telegram and others -->
     <meta property="og:site_name" content="curios-stuff.org" />
     <meta property="og:type" content={type} />

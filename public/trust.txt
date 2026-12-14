@@ -1,0 +1,7 @@
+# trust.txt for curios-stuff.org
+# Who runs this publication and which accounts it controls.
+# Specification: https://journallist.net/reference-document-for-trust-txt-specifications
+
+social=https://www.instagram.com/curios.stuff
+social=https://x.com/sougat18
+contact=https://curios-stuff.org/about/#contact

@@ -72,7 +72,8 @@ Add an entry to `content/resources/index.json` (`slug`, `title`, `type`, `status
 - Resources: `content/resources/index.json`
 - Deep-dive list: `src/lib/deep-dives.ts` + `content/deep-dives/`
 - Tokens: `src/styles/tokens.css`; fonts: `src/styles/fonts.css`; motion: `src/styles/motion.css`
-- Page head (title, canonical, link previews): `src/layouts/BaseLayout.astro`. The canonical host is `https://curios-stuff.org` (www redirects to it).
+- Page head (title, canonical, link previews, structured data): `src/layouts/BaseLayout.astro`. Deep-dive pages pass `article` (headline, dates) so search engines get the author, dates and licence; essays get this from `DeepDiveLayout`. The canonical host is `https://curios-stuff.org` (www redirects to it).
+- Publisher identity: `public/trust.txt` (social accounts, contact). Keep it in step with the header links.
 - Visiting card: `src/pages/card.astro` (the page), `public/card/sougat-chakraborty.vcf` (Save contact) and `public/_redirects` (the short addresses `/c/p` printed card, `/c/d` PDF card, `/c/n` NFC tag). Printed QR codes point at these short addresses, so never rename them; change the details on the page and in the contact file together. The page is linked from About (section 06), not from Home.
 
 ## Commands
