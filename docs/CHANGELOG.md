@@ -2,6 +2,13 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.11.0 | 14-12-2026 | 19:55 IST`
+- **New deep-dive:** "The patients India doesn't count" (Healthcare series, Part 1) at `/deep-dives/systems/patients-india-doesnt-count`, listed on the Public Systems hub, with the byline and Article structured data (CC BY-ND 4.0). Built to Deep-Dive standard 1.6 (build "healthcare-part-1 1.0"): 13 exhibits, guess-the-count opener, PNG downloads with the credit strip, share section, Proof with methods, data annex, references, AI use, Funding and Independence, and licences and data credits. Works under the generated Content Security Policy (one inline handler, hashed; html2canvas from the allowed host).
+- **Port script:** `scripts/port-deep-dive.py` now takes a slug (`python scripts/port-deep-dive.py <build.html> . <slug>`); each deep-dive's stylesheet and site layer are listed in `PIECES`. Who profits re-ports byte for byte as before.
+- **Link previews:** article pages also emit `article:published_time` (IST) from the `article` prop.
+- **Share image:** `public/images/og/patients-india-doesnt-count.jpg` (1200×630).
+- **Rules:** `CLAUDE.md` names Deep-Dive standard 1.6 as current.
+
 ## `v1.10.2 | 14-12-2026 | 18:51 IST`
 - **Benchmarks page:** removed the "Real visitors" and "Accuracy standards" sections; "Check it yourself" is now section 03. The page title is now "Benchmarks". Real-visitor timings are still collected (`web_vital`); they are just no longer mentioned on this page.
 
