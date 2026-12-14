@@ -1,0 +1,67 @@
+---
+/**
+ * Benchmarks stamp (option D, "dark band"): Home, below the hero.
+ * Numbers come only from content/benchmarks.json, which the monthly benchmarks workflow updates
+ * through a pull request. The band inverts with the theme: black on the light theme, white on the dark one.
+ */
+import data from '../../content/benchmarks.json';
+import { formatDate } from '../lib/deep-dives';
+
+const pages = data.pagespeed.pages;
+const lowest = (k: 'performance' | 'accessibility' | 'bestPractices' | 'seo') => Math.min(...pages.map((p) => p[k]));
+const stats = [
+  { value: String(lowest('performance')), label: 'PageSpeed' },
+  { value: String(lowest('accessibility')), label: 'Accessibility' },
+  { value: data.observatory.grade, label: 'Security' },
+];
+---
+<aside class="bench" aria-label="Benchmarks">
+  <div class="bench-id">
+    <span class="bench-mark" aria-hidden="true">
+      <img src="/images/brand/logo-mark-white.svg" alt="" width="40" height="40" class="mark-on-dark" />
+      <img src="/images/brand/logo-mark-black.svg" alt="" width="40" height="40" class="mark-on-light" />
+    </span>
+    <span class="bench-head">
+      <span class="serif bench-title">Fast. Accessible. Secure.</span>
+      <span class="bench-label">Tested {formatDate(data.tested)}</span>
+    </span>
+  </div>
+  <dl class="bench-stats">
+    {stats.map((s) => (
+      <div class="bench-stat">
+        <dt class="bench-label">{s.label}</dt>
+        <dd class="serif bench-value">{s.value}</dd>
+      </div>
+    ))}
+  </dl>
+  <a href="/benchmarks/" class="bench-link">See the benchmarks <span aria-hidden="true">→</span></a>
+</aside>
+
+<style>
+  /* Inverse band: the ink colour as background, the page colour as text (works in both themes). */
+  .bench {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px;
+    padding: 24px 28px; margin: 0 0 32px; border-radius: 4px;
+    background: var(--ink-primary); color: var(--bg-canvas);
+  }
+  .bench-id { display: flex; align-items: center; gap: 16px; }
+  .bench-mark img { display: block; width: 40px; height: 40px; }
+  .mark-on-light { display: none !important; }
+  :global([data-theme="dark"]) .mark-on-dark { display: none !important; }
+  :global([data-theme="dark"]) .mark-on-light { display: block !important; }
+  .bench-head { display: flex; flex-direction: column; gap: 4px; }
+  .bench-title { font-size: 1.625rem; font-weight: 600; line-height: 1.1; }
+  .bench-label { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.72; }
+  .bench-stats { display: flex; flex-wrap: wrap; gap: 16px 28px; margin: 0; }
+  .bench-stat { display: flex; flex-direction: column-reverse; gap: 4px; }
+  .bench-value { margin: 0; font-size: 2.125rem; font-weight: 600; line-height: 1; }
+  .bench-link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    color: inherit; font-weight: 600; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .bench-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (hover: hover) { .bench-link:hover { text-decoration-thickness: 2px; } }
+  @media (max-width: 767px) {
+    .bench { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
+  }
+</style>

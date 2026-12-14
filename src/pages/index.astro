@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroMotif from '../components/HeroMotif.astro';
 import ThemeGlyph from '../components/ThemeGlyph.astro';
+import BenchmarkStamp from '../components/BenchmarkStamp.astro';
 import site from '../../content/site.json';
 import resources from '../../content/resources/index.json';
 import { getAllDeepDives, getDeepDivesByTheme, statusShape, formatDate } from '../lib/deep-dives';
@@ -27,6 +28,8 @@ const titleCase = (s: string) => s.replace(/(^|[\s-])([a-z])/g, (_m, p, c) => p 
     </div>
     <div class="home-hero-art"><HeroMotif /></div>
   </section>
+
+  <BenchmarkStamp />
 
 
   <section style="margin-bottom: 48px;">

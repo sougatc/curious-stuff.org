@@ -1,0 +1,13 @@
+{
+  "_note": "Benchmark results shown by the Home stamp and /benchmarks. Updated by scripts/benchmarks.mjs (monthly workflow, opens a pull request). Never edit a score by hand.",
+  "tested": "14-12-2026",
+  "pagespeed": {
+    "tool": "Google PageSpeed Insights (Lighthouse 13.7.0), mobile",
+    "pages": [
+      { "name": "Home", "path": "/", "performance": 100, "accessibility": 100, "bestPractices": 100, "seo": 100 },
+      { "name": "Who profits from public science?", "path": "/deep-dives/systems/who-profits-from-public-science/", "performance": 100, "accessibility": 100, "bestPractices": 100, "seo": 100 }
+    ]
+  },
+  "observatory": { "tool": "MDN HTTP Observatory", "grade": "A+", "score": 125, "passed": 12, "total": 12 },
+  "realVisitors": null
+}

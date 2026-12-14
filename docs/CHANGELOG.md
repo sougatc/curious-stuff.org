@@ -2,10 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
-## `v1.9.3 | 14-12-2026 | 15:50 IST`
-- **Real-visitor speed** (`Analytics.astro`): each page view sends one `web_vital` event per Core Web Vital (LCP, INP, CLS, FCP, TTFB) with its value and Google's rating (good, needs improvement, poor), when the reader leaves or hides the page. Measured with the browser's own timing APIs (no library, nothing extra downloaded); paint timings are skipped for pages opened in a background tab, as Google's own library does. Consent rules are unchanged.
-- **About:** the analytics section now says page load and response timings are collected.
-- **CLAUDE.md:** `web_vital` added to the analytics events.
+## `v1.10.0 | 14-12-2026 | 18:03 IST`
+- **Benchmarks stamp on Home** (`src/components/BenchmarkStamp.astro`, design option D "dark band"): "Fast. Accessible. Secure." with PageSpeed, Accessibility and Security results and the test date, below the hero. An inverse band in site tokens: black on the light theme, white on the dark theme (logo mark swaps to match).
+- **New page `/benchmarks/`:** PageSpeed results per page with a link to re-run each test, the Observatory security grade, real-visitor speed (published once there is enough data), our accuracy standards, and links to check everything yourself.
+- **Single source:** `content/benchmarks.json` (tested 14 Dec 2026: PageSpeed mobile 100/100/100/100 on Home and "Who profits from public science?"; MDN HTTP Observatory A+, 125/100, 12 of 12 tests).
+- **Monthly re-test:** `scripts/benchmarks.mjs` and `.github/workflows/benchmarks.yml` re-run both tests on the 1st of each month (09:00 IST) and open a pull request with the new numbers for the owner to approve.
+- **CLAUDE.md:** benchmarks rules.
 
 ## `v1.9.2 | 14-12-2026 | 14:23 IST`
 - **Structured data** (schema.org JSON-LD, `BaseLayout.astro`) on every page: the publisher (curios-stuff.org, logo, email, Instagram and X), the founder (Sougat Chakraborty, Founder and Curator) and the website. Deep-dives add an Article record: headline, description, share image, published and updated dates, author, publisher, licence (CC BY 4.0 before 12 Dec 2026, CC BY-ND 4.0 after) and free access.
