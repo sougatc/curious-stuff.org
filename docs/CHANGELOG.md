@@ -2,6 +2,9 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.10.2 | 14-12-2026 | 18:51 IST`
+- **Benchmarks page:** removed the "Real visitors" and "Accuracy standards" sections; "Check it yourself" is now section 03. The page title is now "Benchmarks". Real-visitor timings are still collected (`web_vital`); they are just no longer mentioned on this page.
+
 ## `v1.10.1 | 14-12-2026 | 18:42 IST`
 - **Home:** the benchmarks stamp moves from below the hero to the bottom of the page, just above the footer.
 
