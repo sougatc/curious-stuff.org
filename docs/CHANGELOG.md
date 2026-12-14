@@ -2,6 +2,13 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.9.1 | 14-12-2026 | 14:02 IST`
+- **Security headers** (MDN HTTP Observatory was C, 55/100: no CSP, no HSTS):
+  - `Strict-Transport-Security: max-age=31536000` (one year; no subdomain rule or preload yet).
+  - **Content-Security-Policy**, generated after each build by `scripts/csp.mjs` (now part of `npm run build`): only the site's own scripts (each inline script fingerprinted), Google Analytics and cdnjs (html2canvas for PNG downloads) may run; no plugins; forms and frames limited to this site.
+  - `Permissions-Policy` (camera, microphone, location, payment and USB off) and `Cross-Origin-Opener-Policy: same-origin`.
+- **CLAUDE.md:** new security-headers rule: add any new outside host to `HOSTS` in `scripts/csp.mjs`.
+
 ## `v1.9.0 | 12-12-2026 | 23:21 IST`
 - **Visiting card page** at `/card/`: the card in its print colours (Smoke), which turns over when tapped, then the same details at reading size. "Save contact" adds Sougat Chakraborty to the phone's contacts (`public/card/sougat-chakraborty.vcf`), plus email, share, Instagram, X, Buy me a coffee and the latest deep-dive (picked automatically).
 - **Short addresses** for the QR codes and NFC tag (`public/_redirects`): `/c/p` printed card, `/c/d` PDF card, `/c/n` NFC tag. Each lands on `/card/` with its own campaign tag (`visiting-card`).

@@ -1,12 +1,12 @@
 {
   "name": "curios-stuff-web",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "curios-stuff.org: Independent research lab, deep-dives, and open resources.",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/csp.mjs",
     "preview": "astro preview",
     "check:spell": "cspell \"content/**/*.{md,mdx,json}\" \"docs/**/*.md\"",
     "check:prose": "vale content/",
