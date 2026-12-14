@@ -47,7 +47,7 @@ Read this before changing anything. It applies to people and to AI assistants (C
 The label is always exactly `Coming Soon...` and it is never a link.
 
 ## Adding a deep-dive
-- Build it with the **curios-deep-dive** skill (current standard 1.2). It produces the pilot HTML and passes its own gates first.
+- Build it with the **curios-deep-dive** skill (current standard 1.6). It produces the pilot HTML and passes its own gates first.
 - **Interactive deep-dive:** port with `python scripts/port-deep-dive.py` (scopes the CSS under `.wp`, adds the site's phone, touch and contrast layer, writes `_content.ts`). Register it in `interactiveDeepDives` in `src/lib/deep-dives.ts`. Its page passes `type="article"` and a 1200×630 share image to `BaseLayout`, and keeps `<meta name="deep-dive-standard">`.
 - **Essay:** add `content/deep-dives/<theme>/<slug>/index.mdx` with the front matter fields in `DeepDiveFrontmatter`.
 - Share image: 1200×630 JPEG in `public/images/og/<slug>.jpg`, dark card in the site style (see `docs/STYLE_GUIDE.md`).

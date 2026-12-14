@@ -2,6 +2,13 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.9.0 | 14-12-2026 | 18:56 IST`
+- **New deep-dive:** "The patients India doesn't count" (Healthcare series, Part 1) at `/deep-dives/systems/patients-india-doesnt-count`, listed on the Public Systems hub. Built to Deep-Dive standard 1.6 (build "healthcare-part-1 1.0"): 13 exhibits, guess-the-count opener, PNG downloads with the credit strip, share section, Proof with methods, data annex, references, AI use, Funding and Independence, and licences and data credits. Licensed CC BY-ND 4.0.
+- **Port script:** `scripts/port-deep-dive.py` now takes a slug (`python scripts/port-deep-dive.py <build.html> . <slug>`); each deep-dive's stylesheet and site layer are listed in `PIECES`. Who profits re-ports byte for byte as before.
+- **Link previews:** `BaseLayout` takes an optional `published` date (DD-MM-YYYY) and emits `article:published_time` in IST for article pages; both deep-dives pass it.
+- **Share image:** `public/images/og/patients-india-doesnt-count.jpg` (1200×630).
+- **Rules:** `CLAUDE.md` names Deep-Dive standard 1.6 as current.
+
 ## `v1.8.0 | 12-12-2026 | 22:59 IST`
 - **Licence:** new deep-dives, graphics and essays are licensed under Creative Commons Attribution-NoDerivatives 4.0 (CC BY-ND 4.0). Work published before 12-12-2026, including "Who profits from public science?", stays under CC BY 4.0 (Creative Commons licences cannot be withdrawn). Code stays MIT; DataFix stays Apache-2.0.
 - **About:** new section "05. Licence and reuse" (`/about#licence`): what readers may do, how to credit, what is not covered (name, logo, source data, code) and how to ask permission.

@@ -1,6 +1,10 @@
-# Port the curios-deep-dive pilot (single HTML file) into the Astro route.
+# Port a curios-deep-dive build (single HTML file) into its Astro route.
+# Usage: python scripts/port-deep-dive.py <build.html> <repo> [slug]
+#   slug defaults to who-profits-from-public-science. Each slug's route, stylesheet and
+#   site layer live in PIECES below; add an entry there for a new interactive deep-dive.
 import re, json, sys
 P, REPO = sys.argv[1], sys.argv[2]
+SLUG = sys.argv[3] if len(sys.argv) > 3 else 'who-profits-from-public-science'
 s = open(P, encoding='utf-8').read()
 css = re.search(r'<style>(.*?)</style>', s, re.S).group(1)
 js = re.search(r'<script>(.*?)</script>', s, re.S).group(1)
@@ -43,7 +47,7 @@ scoped = scope_block(css)
 scoped = scoped.replace('.wp{color-scheme:light dark;', '.wp{', 1)
 scoped = scoped.replace('--t-micro:12px', '--t-micro:13px', 1)   # site minimum text size
 scoped = scoped.replace('.wp{scroll-padding-top:72px;-webkit-text-size-adjust:100%}', '')
-extra = '''
+WHO_EXTRA = '''
 /* ---- fitting the pilot into the site layout ---- */
 html{scroll-padding-top:128px}
 .wp{display:block}
@@ -66,16 +70,38 @@ html{scroll-padding-top:128px}
 .wp .mlab .fl[style*="--lock"]{color:var(--lock-ink)!important}
 .wp .hero-tile sup a{color:#E5E5E5}
 '''
-open(f'{REPO}/src/styles/deep-dives/who-profits.css', 'w').write(
-    '/* Who profits from public science? curios-deep-dive pilot 1.2, built to Deep-Dive standard 1.1.\n'
-    '   Generated from the pilot by scripts/port-deep-dive (scoped under .wp). Edit the pilot, then re-port. */\n'
-    + scoped + extra)
+
+PATIENTS_EXTRA = '''
+/* ---- fitting the build into the site layout ---- */
+html{scroll-padding-top:128px}
+.wp{display:block}
+.wp .top .brand,.wp .top .nav{display:none}
+.wp .top{top:var(--hdr,65px);z-index:39}
+/* the contents panel and its shade sit above the site header */
+.wp .toc,.wp .toc-back{z-index:80}
+@media(pointer:coarse){.wp button,.wp .btn{min-height:44px}}
+'''
+
+PIECES = {
+    'who-profits-from-public-science': dict(
+        theme='systems', css='who-profits.css', extra=WHO_EXTRA,
+        css_head='/* Who profits from public science? curios-deep-dive pilot 1.2, built to Deep-Dive standard 1.1.\n'
+                 '   Generated from the pilot by scripts/port-deep-dive (scoped under .wp). Edit the pilot, then re-port. */\n',
+        ts_head='// Generated from the curios-deep-dive pilot 1.2. Do not edit by hand.\n'),
+    'patients-india-doesnt-count': dict(
+        theme='systems', css='patients-india-doesnt-count.css', extra=PATIENTS_EXTRA,
+        css_head='/* The patients India doesn\'t count (Healthcare Part 1), built to Deep-Dive standard 1.6.\n'
+                 '   Generated from the build by scripts/port-deep-dive (scoped under .wp). Edit the build, then re-port. */\n',
+        ts_head='// Generated from the Healthcare Part 1 build by scripts/port-deep-dive. Do not edit by hand.\n'),
+}
+cfg = PIECES[SLUG]
+open(f"{REPO}/src/styles/deep-dives/{cfg['css']}", 'w').write(cfg['css_head'] + scoped + cfg['extra'])
 
 # ---- body: drop the pilot's own site branding, make links relative ----
 body = body.replace('https://curios-stuff.org/', '/')
 body = re.sub(r'\s*<footer class="foot">', '\n<footer class="foot">', body)
-open(f'{REPO}/src/pages/deep-dives/systems/who-profits-from-public-science/_content.ts', 'w').write(
-    '// Generated from the curios-deep-dive pilot 1.2. Do not edit by hand.\n'
-    f'export const html = {json.dumps(body, ensure_ascii=False)};\n'
+open(f"{REPO}/src/pages/deep-dives/{cfg['theme']}/{SLUG}/_content.ts", 'w').write(
+    cfg['ts_head'] +
+    f'export const html = {json.dumps(body, ensure_ascii=False)};\n' +
     f'export const script = {json.dumps(js, ensure_ascii=False)};\n')
 print('css', len(scoped), 'body', len(body), 'js', len(js))

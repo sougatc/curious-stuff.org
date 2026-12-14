@@ -56,6 +56,18 @@ export function getMdxDeepDives() {
 
 export const interactiveDeepDives: DeepDiveCard[] = [
   {
+    title: "The patients India doesn't count",
+    theme: 'systems',
+    slug: 'patients-india-doesnt-count',
+    date: '14-12-2026',
+    readingTime: '10 min · 13 exhibits',
+    summary:
+      'Britain counted about 22,000 trips to India for medical treatment in 2024. India counted 785 medical visas for UK nationals. Why the counts differ.',
+    status: 'live',
+    href: '/deep-dives/systems/patients-india-doesnt-count',
+    interactive: true,
+  },
+  {
     title: 'Who profits from public science?',
     theme: 'systems',
     slug: 'who-profits-from-public-science',
