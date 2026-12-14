@@ -4,10 +4,30 @@
   "pagespeed": {
     "tool": "Google PageSpeed Insights (Lighthouse 13.7.0), mobile",
     "pages": [
-      { "name": "Home", "path": "/", "performance": 100, "accessibility": 100, "bestPractices": 100, "seo": 100 },
-      { "name": "Who profits from public science?", "path": "/deep-dives/systems/who-profits-from-public-science/", "performance": 100, "accessibility": 100, "bestPractices": 100, "seo": 100 }
+      {
+        "name": "Home",
+        "path": "/",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100
+      },
+      {
+        "name": "Who profits from public science?",
+        "path": "/deep-dives/systems/who-profits-from-public-science/",
+        "performance": 94,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100
+      }
     ]
   },
-  "observatory": { "tool": "MDN HTTP Observatory", "grade": "A+", "score": 125, "passed": 12, "total": 12 },
+  "observatory": {
+    "tool": "MDN HTTP Observatory",
+    "grade": "A+",
+    "score": 125,
+    "passed": 12,
+    "total": 12
+  },
   "realVisitors": null
 }
