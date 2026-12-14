@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.11.2 | 14-12-2026 | 20:29 IST`
+- **The patients India doesn't count** (build "healthcare-part-1 1.0.2"), fixes found on phones:
+  - **Chapters:** one centred bar at the bottom on every screen, desktop included, in place of the side rail on wide screens. It keeps one width as you scroll (440px; on phones the width between the edge and the jump-to-bottom button), long chapter names shorten with an ellipsis, and it never overlaps the site's back-to-top and jump-to-bottom buttons.
+  - **Instagram share button:** on phones it now shares the story image (`public/images/share/patients-india-doesnt-count-story.jpg`, 1080×1920), so Instagram appears in the share sheet, and copies the link for a Link sticker. Instagram does not accept a plain link from a web page.
+  - **Telegram share:** the sentence now comes first and the link below it.
+
 ## `v1.11.1 | 14-12-2026 | 20:09 IST`
 - **The patients India doesn't count** (build "healthcare-part-1 1.0.1"), fixes found on the live page:
   - **Download options and help tips** were unstyled: the page added them at the end of the document, outside the deep-dive's scoped styles. They now sit inside the deep-dive container, so the download window, the credit text and the "?" tips look as designed.

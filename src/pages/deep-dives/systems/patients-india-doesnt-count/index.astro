@@ -3,7 +3,7 @@
  * Deep-Dive: The patients India doesn't count (Healthcare series, Part 1)
  * Route: /deep-dives/systems/patients-india-doesnt-count
  *
- * Built to curios-deep-dive standard 1.6 (build "healthcare-part-1 1.0.1"). The page body and script come
+ * Built to curios-deep-dive standard 1.6 (build "healthcare-part-1 1.0.2"). The page body and script come
  * from the build, unchanged, via ./_content.ts; the styles are the build's, scoped under .wp, in
  * src/styles/deep-dives/patients-india-doesnt-count.css. To update: change the build, then re-run
  *   python scripts/port-deep-dive.py <build/index.html> . patients-india-doesnt-count
@@ -29,6 +29,8 @@ const shareConfig = JSON.stringify({
   hook: 'Britain counted about 22,000 trips to India for medical treatment in 2024. India counted 785 medical visas for UK nationals.',
   supportUrl: 'https://buymeacoffee.com/sougatc91',
   supportLabel: 'Buy me a coffee',
+  // Shared as an image by the Instagram button on phones (Instagram takes images, not links).
+  storyImage: '/images/share/patients-india-doesnt-count-story.jpg',
 });
 ---
 <BaseLayout
@@ -42,7 +44,7 @@ const shareConfig = JSON.stringify({
 >
   <Fragment slot="head">
     <meta name="deep-dive-standard" content="1.6" />
-    <meta name="deep-dive-build" content="healthcare-part-1 1.0.1" />
+    <meta name="deep-dive-build" content="healthcare-part-1 1.0.2" />
     <meta name="graphic-credit" content={graphicCredit} />
     <meta name="share-config" content={shareConfig} />
   </Fragment>
