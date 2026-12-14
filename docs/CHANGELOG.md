@@ -2,6 +2,11 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.9.3 | 14-12-2026 | 15:50 IST`
+- **Real-visitor speed** (`Analytics.astro`): each page view sends one `web_vital` event per Core Web Vital (LCP, INP, CLS, FCP, TTFB) with its value and Google's rating (good, needs improvement, poor), when the reader leaves or hides the page. Measured with the browser's own timing APIs (no library, nothing extra downloaded); paint timings are skipped for pages opened in a background tab, as Google's own library does. Consent rules are unchanged.
+- **About:** the analytics section now says page load and response timings are collected.
+- **CLAUDE.md:** `web_vital` added to the analytics events.
+
 ## `v1.9.2 | 14-12-2026 | 14:23 IST`
 - **Structured data** (schema.org JSON-LD, `BaseLayout.astro`) on every page: the publisher (curios-stuff.org, logo, email, Instagram and X), the founder (Sougat Chakraborty, Founder and Curator) and the website. Deep-dives add an Article record: headline, description, share image, published and updated dates, author, publisher, licence (CC BY 4.0 before 12 Dec 2026, CC BY-ND 4.0 after) and free access.
 - **Bylines:** essays show "By Sougat Chakraborty, Founder and Curator" beside the date; "Who profits from public science?" gets a byline line above its masthead (the pilot itself is unchanged).
