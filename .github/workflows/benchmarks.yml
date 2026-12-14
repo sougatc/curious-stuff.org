@@ -1,0 +1,38 @@
+# Monthly benchmarks: re-runs Google PageSpeed (mobile) and the MDN HTTP Observatory,
+# updates content/benchmarks.json and opens a pull request. Nothing changes on the site
+# until the owner reviews and merges it. Can also be run by hand (Actions › Benchmarks › Run workflow).
+name: Benchmarks
+on:
+  schedule:
+    - cron: '30 3 1 * *'   # 1st of each month, 09:00 IST
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  retest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run the benchmarks
+        env:
+          PSI_API_KEY: ${{ secrets.PSI_API_KEY }}
+        run: node scripts/benchmarks.mjs
+      - name: Open a pull request with the new results
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet content/benchmarks.json; then echo "No change."; exit 0; fi
+          BRANCH="benchmarks/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add content/benchmarks.json
+          git commit -m "Benchmarks: monthly re-test ($(date -u +%d-%m-%Y))"
+          git push -u origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Benchmarks: monthly re-test ($(date -u +%d-%m-%Y))" \
+            --body "Monthly re-test of Google PageSpeed (mobile) and the MDN HTTP Observatory. Updates the Home stamp and /benchmarks. Check the numbers, then merge. A drop below 95 on PageSpeed breaks the performance budget in CLAUDE.md and needs a fix."
