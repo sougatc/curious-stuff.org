@@ -1,0 +1,72 @@
+---
+/**
+ * Deep-Dive: The patients India doesn't count (Healthcare series, Part 1)
+ * Route: /deep-dives/systems/patients-india-doesnt-count
+ *
+ * Built to curios-deep-dive standard 1.6 (build "healthcare-part-1 1.0"). The page body and script come
+ * from the build, unchanged, via ./_content.ts; the styles are the build's, scoped under .wp, in
+ * src/styles/deep-dives/patients-india-doesnt-count.css. To update: change the build, then re-run
+ *   python scripts/port-deep-dive.py <build/index.html> . patients-india-doesnt-count
+ * - Listing: src/lib/deep-dives.ts (shows this page on the Public Systems hub)
+ * - Licence: CC BY-ND 4.0 (published after 12-12-2026)
+ */
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import '../../../../styles/deep-dives/patients-india-doesnt-count.css';
+import { interactiveDeepDives, formatDate } from '../../../../lib/deep-dives';
+import { html, script } from './_content';
+
+const meta = interactiveDeepDives.find((d) => d.slug === 'patients-india-doesnt-count')!;
+// Read by the page script: the credit strip on exported graphics, and the share section.
+const graphicCredit = JSON.stringify({
+  title: meta.title,
+  site: 'curios-stuff.org',
+  url: 'https://curios-stuff.org/deep-dives/systems/patients-india-doesnt-count/',
+  published: meta.date,
+  author: 'Curated by Sougat Chakraborty',
+});
+const shareConfig = JSON.stringify({
+  campaign: 'patients-india-doesnt-count',
+  hook: 'Britain counted about 22,000 trips to India for medical treatment in 2024. India counted 785 medical visas for UK nationals.',
+  supportUrl: 'https://buymeacoffee.com/sougatc91',
+  supportLabel: 'Buy me a coffee',
+});
+---
+<BaseLayout
+  title={meta.title}
+  description="Britain counted about 22,000 trips to India for medical treatment in 2024. India counted 785 medical visas for UK nationals. Why the counts differ."
+  bleed
+  type="article"
+  article={{ headline: meta.title, datePublished: meta.date, section: 'Public Systems' }}
+  image="/images/og/patients-india-doesnt-count.jpg"
+  imageAlt="The patients India doesn't count: Britain counted about 22,000 medical trips to India in 2024; India counted 785 medical visas for UK nationals"
+>
+  <Fragment slot="head">
+    <meta name="deep-dive-standard" content="1.6" />
+    <meta name="deep-dive-build" content="healthcare-part-1 1.0" />
+    <meta name="graphic-credit" content={graphicCredit} />
+    <meta name="share-config" content={shareConfig} />
+  </Fragment>
+  <p class="container meta-label dd-byline">BY <a href="/card/">SOUGAT CHAKRABORTY</a>, FOUNDER AND CURATOR · PUBLISHED {formatDate(meta.date).toUpperCase()}</p>
+  <div class="wp" set:html={html} />
+  <script is:inline set:html={script}></script>
+  <script is:inline>
+    // The reading bar sits below the site header, whatever its height on this screen.
+    (function () {
+      var root = document.documentElement;
+      function fit() {
+        var h = document.querySelector('header');
+        if (h) root.style.setProperty('--hdr', h.offsetHeight + 'px');
+      }
+      var queued = false;
+      function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; fit(); }); }
+      if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+      addEventListener('resize', later, { passive: true });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  /* Byline: who wrote it and when, above the deep-dive's own reading bar (the build itself is unchanged). */
+  .dd-byline { margin-top: 20px; margin-bottom: 0; }
+  .dd-byline a { color: inherit; }
+</style>
