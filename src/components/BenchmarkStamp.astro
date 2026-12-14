@@ -1,6 +1,6 @@
 ---
 /**
- * Benchmarks stamp (option D, "dark band"): Home, below the hero.
+ * Benchmarks stamp (option D, "dark band"): Home, at the bottom of the page, just above the footer.
  * Numbers come only from content/benchmarks.json, which the monthly benchmarks workflow updates
  * through a pull request. The band inverts with the theme: black on the light theme, white on the dark one.
  */
@@ -41,7 +41,7 @@ const stats = [
   /* Inverse band: the ink colour as background, the page colour as text (works in both themes). */
   .bench {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px;
-    padding: 24px 28px; margin: 0 0 32px; border-radius: 4px;
+    padding: 24px 28px; margin: 48px 0 0; border-radius: 4px;
     background: var(--ink-primary); color: var(--bg-canvas);
   }
   .bench-id { display: flex; align-items: center; gap: 16px; }

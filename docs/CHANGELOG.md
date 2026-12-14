@@ -2,6 +2,9 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.10.1 | 14-12-2026 | 18:42 IST`
+- **Home:** the benchmarks stamp moves from below the hero to the bottom of the page, just above the footer.
+
 ## `v1.10.0 | 14-12-2026 | 18:03 IST`
 - **Benchmarks stamp on Home** (`src/components/BenchmarkStamp.astro`, design option D "dark band"): "Fast. Accessible. Secure." with PageSpeed, Accessibility and Security results and the test date, below the hero. An inverse band in site tokens: black on the light theme, white on the dark theme (logo mark swaps to match).
 - **New page `/benchmarks/`:** PageSpeed results per page with a link to re-run each test, the Observatory security grade, real-visitor speed (published once there is enough data), our accuracy standards, and links to check everything yourself.
