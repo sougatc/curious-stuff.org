@@ -44,7 +44,8 @@ const imageUrl = new URL(image, SITE).href;
 
 // Structured data (schema.org JSON-LD): who publishes the site, who writes it, and for deep-dives the article itself.
 // Search engines read it; it is a data block, so the Content Security Policy does not need to allow it.
-const iso = (d?: string) => (d ? d.split(' ')[0].split('-').reverse().join('-') : undefined); // DD-MM-YYYY to YYYY-MM-DD
+// DD-MM-YYYY to a full ISO date-time in India time (Google asks for a time zone), e.g. 2026-12-09T00:00:00+05:30
+const iso = (d?: string) => (d ? `${d.split(' ')[0].split('-').reverse().join('-')}T00:00:00+05:30` : undefined);
 const graph: Record<string, unknown>[] = [
   {
     '@type': 'Organization',
