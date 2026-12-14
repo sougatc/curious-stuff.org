@@ -1,6 +1,6 @@
 ---
 /**
- * Benchmarks and standards: /benchmarks/
+ * Benchmarks: /benchmarks/
  * Every number comes from content/benchmarks.json (updated monthly by .github/workflows/benchmarks.yml
  * through a pull request). Linked from the Home stamp.
  */
@@ -12,10 +12,10 @@ const SITE = 'https://curios-stuff.org';
 const psi = (path: string) => `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(SITE + path)}&form_factor=mobile`;
 const tested = formatDate(data.tested);
 ---
-<BaseLayout title="Benchmarks and standards" description="How fast, accessible and secure curios-stuff.org is, measured by Google PageSpeed and Mozilla's HTTP Observatory, with links to check every result yourself, and the standards behind every deep-dive.">
+<BaseLayout title="Benchmarks" description="How fast, accessible and secure curios-stuff.org is, measured by Google PageSpeed and Mozilla's HTTP Observatory, with links to check every result yourself.">
   <div class="reading-col">
     <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 8px;"><a href="/">Home</a> / Benchmarks</nav>
-    <h1 class="serif" style="font-size: 2.5rem; margin-bottom: 12px;">Benchmarks and standards</h1>
+    <h1 class="serif" style="font-size: 2.5rem; margin-bottom: 12px;">Benchmarks</h1>
     <p class="meta-label" style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong);">LAST TESTED {tested.toUpperCase()} · RE-TESTED EVERY MONTH</p>
 
     <div class="prose">
@@ -47,24 +47,7 @@ const tested = formatDate(data.tested);
       <h2 id="security">02. Security</h2>
       <p>{data.observatory.tool}: <strong>{data.observatory.grade}</strong> ({data.observatory.score}/100, {data.observatory.passed} of {data.observatory.total} tests passed), tested {tested}. The site sends a strict Content Security Policy (only our own scripts and Google Analytics can run), forces secure connections (HSTS) and blocks framing by other sites. <a href="https://developer.mozilla.org/en-US/observatory/analyze?host=curios-stuff.org" target="_blank" rel="noopener noreferrer">Check it yourself</a>.</p>
 
-      <h2 id="real-visitors">03. Real visitors</h2>
-      {data.realVisitors
-        ? <p>{data.realVisitors}</p>
-        : <p>Lab tests use one simulated phone. Since 14 Dec 2026 we also measure how quickly pages load and respond for real visitors (timings only, see <a href="/about/#analytics">Analytics and privacy</a>). We will publish those numbers here once there is enough data to be fair.</p>}
-
-      <h2 id="accuracy">04. Accuracy standards</h2>
-      <p>These are our own commitments for every deep-dive. No outside body certifies them; each deep-dive shows its sources and method so you can check the work.</p>
-      <ul>
-        <li><strong>Sources:</strong> we cite only sources we have opened and archived, and list them on the page.</li>
-        <li><strong>Numbers:</strong> every headline number goes through a three-pass check, one pass by a person.</li>
-        <li><strong>No invention:</strong> no invented quotes, images or data. Use of AI is disclosed in each deep-dive's Proof section.</li>
-        <li><strong>Review:</strong> an editorial and legal check before publishing, covering fairness, right of reply, copyright and personal data.</li>
-        <li><strong>Independence:</strong> each deep-dive says who funded it, and that nobody named saw it before publication.</li>
-        <li><strong>Corrections:</strong> made within 48 hours and logged on the page with the date, never silently.</li>
-      </ul>
-      <p>Found an error? Write to <a href="mailto:help@curios-stuff.org">help@curios-stuff.org</a>.</p>
-
-      <h2 id="verify">05. Check it yourself</h2>
+      <h2 id="verify">03. Check it yourself</h2>
       <ul>
         <li><a href={psi('/')} target="_blank" rel="noopener noreferrer">Google PageSpeed Insights</a>: speed, accessibility, best practices and SEO.</li>
         <li><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=curios-stuff.org" target="_blank" rel="noopener noreferrer">MDN HTTP Observatory</a>: security headers.</li>
