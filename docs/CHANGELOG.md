@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.11.1 | 14-12-2026 | 20:09 IST`
+- **The patients India doesn't count** (build "healthcare-part-1 1.0.1"), fixes found on the live page:
+  - **Download options and help tips** were unstyled: the page added them at the end of the document, outside the deep-dive's scoped styles. They now sit inside the deep-dive container, so the download window, the credit text and the "?" tips look as designed.
+  - **Chapter rail** (wide screens) was centred on the whole window, so on shorter screens it ran under the site header and its down key sat behind the back-to-top buttons. It is now centred between the reading bar and those buttons, with a tighter layout under 900px tall (act numbers hide under 700px). Text stays at 13px or more.
+  - **Replay** button added to the opening graphic (22,000 trips and 785 visas), like every exhibit.
+
 ## `v1.11.0 | 14-12-2026 | 19:55 IST`
 - **New deep-dive:** "The patients India doesn't count" (Healthcare series, Part 1) at `/deep-dives/systems/patients-india-doesnt-count`, listed on the Public Systems hub, with the byline and Article structured data (CC BY-ND 4.0). Built to Deep-Dive standard 1.6 (build "healthcare-part-1 1.0"): 13 exhibits, guess-the-count opener, PNG downloads with the credit strip, share section, Proof with methods, data annex, references, AI use, Funding and Independence, and licences and data credits. Works under the generated Content Security Policy (one inline handler, hashed; html2canvas from the allowed host).
 - **Port script:** `scripts/port-deep-dive.py` now takes a slug (`python scripts/port-deep-dive.py <build.html> . <slug>`); each deep-dive's stylesheet and site layer are listed in `PIECES`. Who profits re-ports byte for byte as before.
