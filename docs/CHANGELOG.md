@@ -2,6 +2,11 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.11.3 | 14-12-2026 | 22:13 IST`
+- **The patients India doesn't count** (build "healthcare-part-1 1.0.3"): faster PNG downloads.
+  - Removed a fixed 2.6-second pause before each image was drawn. The drawn copy already has animation switched off, so it is in its final state at once (counters included).
+  - The image library (html2canvas, from cdnjs, already allowed by the security policy) now starts loading when a reader points at or taps a Download button, or opens the download window, instead of after the PNG click. Readers who never download do not load it.
+
 ## `v1.11.2 | 14-12-2026 | 20:29 IST`
 - **The patients India doesn't count** (build "healthcare-part-1 1.0.2"), fixes found on phones:
   - **Chapters:** one centred bar at the bottom on every screen, desktop included, in place of the side rail on wide screens. It keeps one width as you scroll (440px; on phones the width between the edge and the jump-to-bottom button), long chapter names shorten with an ellipsis, and it never overlaps the site's back-to-top and jump-to-bottom buttons.
