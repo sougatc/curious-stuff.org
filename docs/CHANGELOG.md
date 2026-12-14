@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.9.2 | 14-12-2026 | 14:23 IST`
+- **Structured data** (schema.org JSON-LD, `BaseLayout.astro`) on every page: the publisher (curios-stuff.org, logo, email, Instagram and X), the founder (Sougat Chakraborty, Founder and Curator) and the website. Deep-dives add an Article record: headline, description, share image, published and updated dates, author, publisher, licence (CC BY 4.0 before 12 Dec 2026, CC BY-ND 4.0 after) and free access.
+- **Bylines:** essays show "By Sougat Chakraborty, Founder and Curator" beside the date; "Who profits from public science?" gets a byline line above its masthead (the pilot itself is unchanged).
+- **Search:** the home page title is now "curios-stuff.org: independent deep-dives and open research" (was "Home · curios-stuff.org"); every indexed page allows large image previews (`max-image-preview:large`).
+- **trust.txt** (`public/trust.txt`): the publication's social accounts and contact page, in the JournalList format.
+
 ## `v1.9.1 | 14-12-2026 | 14:02 IST`
 - **Security headers** (MDN HTTP Observatory was C, 55/100: no CSP, no HSTS):
   - `Strict-Transport-Security: max-age=31536000` (one year; no subdomain rule or preload yet).

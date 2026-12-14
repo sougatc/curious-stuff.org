@@ -5,7 +5,7 @@ import { formatDate } from '../lib/deep-dives';
 const { frontmatter } = Astro.props;
 const themeName = site.themes.find((t) => t.slug === frontmatter.theme)?.name ?? frontmatter.theme;
 ---
-<BaseLayout title={frontmatter.title} description={frontmatter.summary} type="article">
+<BaseLayout title={frontmatter.title} description={frontmatter.summary} type="article" article={{ headline: frontmatter.title, datePublished: frontmatter.date, dateModified: frontmatter.updated, section: themeName }}>
   <div id="read-progress" style="position:fixed; top:0; left:0; height:2px; background:var(--ink-primary); width:0%; z-index:100;"></div>
 
   <article class="reading-col">
@@ -18,7 +18,7 @@ const themeName = site.themes.find((t) => t.slug === frontmatter.theme)?.name ??
     </h1>
 
     <div class="meta-label" style="margin-bottom: 20px;">
-      ● Published {formatDate(frontmatter.date)}{frontmatter.readingTime ? ` · ${frontmatter.readingTime}` : ''}{frontmatter.updated ? ` · Updated ${formatDate(frontmatter.updated)}` : ''}
+      ● By <a href="/card/">Sougat Chakraborty</a>, Founder and Curator · Published {formatDate(frontmatter.date)}{frontmatter.readingTime ? ` · ${frontmatter.readingTime}` : ''}{frontmatter.updated ? ` · Updated ${formatDate(frontmatter.updated)}` : ''}
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid var(--border-hairline); border-bottom:1px solid var(--border-hairline); margin-bottom:28px;" class="mono">
