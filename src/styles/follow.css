@@ -17,7 +17,7 @@
 
 /* Footer row (every page) */
 .cs-follow-foot {
-  display: flex; align-items: center; justify-content: flex-start; gap: 12px 24px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px 24px; flex-wrap: wrap;
   padding-bottom: 20px; margin-bottom: 16px; border-bottom: 1px solid var(--border-hairline);
 }
 .cs-follow-foot-act { display: flex; align-items: center; gap: 16px; }
@@ -61,6 +61,11 @@
 
 @media (max-width: 480px) {
   .cs-follow .cs-follow-btn { width: 100%; }
+}
+/* Phones: the footer pill spans the column, so it neither hugs the left edge nor floats on the right. */
+@media (max-width: 767px) {
+  .cs-follow-foot-act { flex: 1 1 auto; }
+  .cs-follow-foot .cs-follow-pill { flex: 1 1 auto; justify-content: center; }
 }
 @media (hover: hover) {
   .cs-follow-foot .cs-follow-pill:hover, .cs-follow .cs-follow-btn-2:hover { background: var(--ink-primary); color: var(--bg-canvas); }

@@ -6,6 +6,7 @@ const currentPath = Astro.url.pathname;
 const social = [
   { label: 'Instagram', href: 'https://www.instagram.com/curios.stuff', handle: '@curios.stuff' },
   { label: 'X', href: 'https://x.com/sougat18', handle: '@sougat18' },
+  { label: 'WhatsApp', href: site.whatsappChannel, handle: 'Channel' },
 ];
 const support = { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/sougatc91' };
 ---
@@ -104,7 +105,7 @@ const support = { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/soug
   .drawer-extra { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; padding-bottom: 32px; }
   .drawer-extra .support-pill { margin-left: 0; align-self: flex-start; }
   .drawer-social { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-  .drawer-social .social-link { padding: 0; font-size: 0.875rem; }
+  .drawer-social .social-link { padding: 0; font-size: 0.875rem; gap: 6px; }
   .mobile-menu-btn { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--ink-primary); padding: 6px 12px; min-height: 44px; font-size: 0.8125rem; cursor: pointer; }
   /* Black logo in light mode, white logo in dark mode. :global() because the theme attribute sits on <html>,
      outside this component, and Astro would otherwise scope it away. */
