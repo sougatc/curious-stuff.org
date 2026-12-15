@@ -43,6 +43,7 @@ Nothing renders below 13px. Numbers in tables and labels use tabular figures (`.
 - **Cards:** `.card` (hairline border, 20px padding); `.card-strong` for emphasis; `.lift` adds the hover lift (hover devices only). Card order: meta label, title, summary, action.
 - **Meta label:** `●  9 Dec 2026 · 10 min · 10 exhibits · Interactive`, separated by ` · `.
 - **Section head:** `.section-head` with a `.meta-label` on the left and a `.see-all` link (`All resources →`) on the right.
+- **Deep-dive exhibits (interactive):** a chart sits under a strong 1px rule, not in a box; key takeaways are a 2px rule in the act colour above the line; corners are 2px at most and data bars have square ends; reading text is ragged right, never justified. The port script's `EDITORIAL` layer applies this to every build.
 - **Grids:** `.grid-2`, `.grid-3`; one column below 820px.
 - **Breadcrumbs:** `Home / Deep-Dives / Public Systems`, each link with a 44px tap area.
 - **Scroll buttons and skip link:** on every page (added by `site.js`).

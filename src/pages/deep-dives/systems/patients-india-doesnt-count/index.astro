@@ -12,7 +12,7 @@
  */
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import '../../../../styles/deep-dives/patients-india-doesnt-count.css';
-import { interactiveDeepDives, formatDate } from '../../../../lib/deep-dives';
+import { interactiveDeepDives, formatDate, withHeroByline } from '../../../../lib/deep-dives';
 import { html, script } from './_content';
 
 const meta = interactiveDeepDives.find((d) => d.slug === 'patients-india-doesnt-count')!;
@@ -32,6 +32,8 @@ const shareConfig = JSON.stringify({
   // Shared as an image by the Instagram button on phones (Instagram takes images, not links).
   storyImage: '/images/share/patients-india-doesnt-count-story.jpg',
 });
+// Byline under the standfirst, inside the hero (falls back to above the deep-dive).
+const hero = withHeroByline(html, meta.date);
 ---
 <BaseLayout
   title={meta.title}
@@ -48,8 +50,10 @@ const shareConfig = JSON.stringify({
     <meta name="graphic-credit" content={graphicCredit} />
     <meta name="share-config" content={shareConfig} />
   </Fragment>
+  {!hero.placed && (
   <p class="container meta-label dd-byline">BY <a href="/card/">SOUGAT CHAKRABORTY</a>, FOUNDER AND CURATOR · PUBLISHED {formatDate(meta.date).toUpperCase()}</p>
-  <div class="wp" set:html={html} />
+  )}
+  <div class="wp" set:html={hero.html} />
   <script is:inline set:html={script}></script>
   <script is:inline>
     // The reading bar sits below the site header, whatever its height on this screen.
@@ -71,4 +75,9 @@ const shareConfig = JSON.stringify({
   /* Byline: who wrote it and when, above the deep-dive's own reading bar (the build itself is unchanged). */
   .dd-byline { margin-top: 20px; margin-bottom: 0; }
   .dd-byline a { color: inherit; }
+  /* Byline in the hero (inserted at render time, so it is styled globally). The hero is always dark. */
+  :global(.wp .dd-hero-byline) { margin: 16px 0 0; font: 400 0.9375rem/1.5 var(--font-sans); color: #D4D4D4; }
+  :global(.wp .dd-hero-byline a) { color: #FAFAFA; font-weight: 600; text-decoration: none; border-bottom: 1px solid #525252; }
+  :global(.wp .dd-hero-byline .nw) { white-space: nowrap; }
+  @media (hover: hover) { :global(.wp .dd-hero-byline a:hover) { border-bottom-color: #FAFAFA; } }
 </style>

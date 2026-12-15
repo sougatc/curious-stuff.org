@@ -117,3 +117,18 @@ export function formatDate(date?: string): string {
   const month = MONTHS[Number(m) - 1];
   return month ? `${Number(d)} ${month} ${y}` : date;
 }
+
+/**
+ * Places the byline in an interactive deep-dive's hero, under the standfirst (`.lead`), as newsrooms do.
+ * The build's HTML is not edited: the byline is inserted when the page is rendered. It carries
+ * data-noexport so the hero PNG stays as built. Returns placed: false if the hero has no standfirst,
+ * so the page can fall back to a byline above the deep-dive.
+ */
+export function withHeroByline(html: string, date: string): { html: string; placed: boolean } {
+  const [d, m, y] = date.split(' ')[0].split('-');
+  const byline =
+    `<p class="dd-hero-byline" data-noexport>By <a href="/card/">Sougat Chakraborty</a>, founder and curator` +
+    ` <span aria-hidden="true">·</span> <span class="nw">Published <time datetime="${y}-${m}-${d}">${formatDate(date)}</time></span></p>`;
+  const out = html.replace(/(<section class="hero"[\s\S]*?<p class="lead">[\s\S]*?<\/p>)/, `$1\n        ${byline}`);
+  return { html: out, placed: out !== html };
+}
