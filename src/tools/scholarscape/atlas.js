@@ -423,7 +423,7 @@ function metricRow(label, shown, v, kind, m, noun, log) {
   const f = x => log ? Math.log10(Math.max(1, x)) : x, lo = f(arr[0]), hi = f(arr.at(-1));
   const pos = r, med = .5;
   const p = Math.round(r * 100);
-  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${(pos * 100).toFixed(1)}%"></u><s style="left:${(med * 100).toFixed(1)}%"></s><i style="left:${(pos * 100).toFixed(1)}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '%' : 'Bottom ' + Math.max(1, p) + '%'} of ${arr.length.toLocaleString('en')} ${noun}</span><span>median ${m === 'g' ? pct(arr[arr.length >> 1]) : m === 'oa' ? Math.round(arr[arr.length >> 1] * 100) + '%' : m === 'c' ? arr[arr.length >> 1] : fmt(arr[arr.length >> 1])}</span></div></div>`;
+  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${(pos * 100).toFixed(1)}%"></u><s style="left:${(med * 100).toFixed(1)}%"></s><i style="left:${(pos * 100).toFixed(1)}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '% of ' + arr.length.toLocaleString('en') + ' ' + noun : 'Compared with ' + arr.length.toLocaleString('en') + ' ' + noun}</span><span>median ${m === 'g' ? pct(arr[arr.length >> 1]) : m === 'oa' ? Math.round(arr[arr.length >> 1] * 100) + '%' : m === 'c' ? arr[arr.length >> 1] : fmt(arr[arr.length >> 1])}</span></div></div>`;
 }
 function spark(ys, years, mark) {
   const w = 330, h = 92, pad = 18, max = Math.max(1, ...ys), dx = w / (ys.length - 1), y = v => h - pad - (v / max) * (h - pad - 8);
@@ -496,6 +496,8 @@ $('#info').addEventListener('click', e => {
   if (b.dataset.jsort) { jsort = b.dataset.jsort; const el = $('#infobody'); if (el._nd) fillPane(el._nd, el._ov); return; }
   if (b.dataset.dt) { dtab = b.dataset.dt; $$('#infobody .dtabs button').forEach(x => x.setAttribute('aria-selected', x === b)); const el = $('#infobody'); if (el._nd) fillPane(el._nd, el._ov); return; }
   if (b.dataset.ent) { const [k, x] = b.dataset.ent.split(':'); return openEntity(k, +x); }
+  if (b.dataset.constellation) { lightScholar(+b.dataset.constellation); return; }
+  if (b.dataset.scholarcard) { const h = $('#infobody .honour'); if (h && !h.querySelector('.hmsg')) h.insertAdjacentHTML('beforeend', '<p class="hmsg note" aria-live="polite"></p>'); scholarCard(+b.dataset.scholarcard).catch(e => { const s = $('#infobody .hmsg'); if (s) s.textContent = 'Could not draw the card: ' + e.message; }); return; }
   if (b.dataset.pubcut) { selTab($('#t-colour')); return setLens('pub', b.dataset.pubcut); }
   if (b.dataset.go) { const keep = navStack.length && navStack.at(-1).kind === 'ent' ? navStack.slice() : null; goKey(b.dataset.go); if (keep && S.sel) { const L = active, i = L.byKey.get(S.sel); if (i != null) { navStack = [...keep, { kind: 'node', key: S.sel, label: typeName(L.nodes[i]) + ': ' + L.nodes[i].name }]; const c = $('#infobody .crumb'); if (c) c.outerHTML = crumb(); else $('#infobody').insertAdjacentHTML('afterbegin', crumb()); } } return; }
   if (b.dataset.kw) return goKeyword(+b.dataset.kw);
@@ -546,7 +548,7 @@ function layerPane(kind, i, tab, subj) {
   }
   if (tab === 'scholars') {
     const mx = Math.max(1, ...o.a.map(x => x[1]));
-    return `<p class="note" style="margin-top:4px">Authors with the most papers here, ${yrs}. A count of output, not of quality or influence.</p>` + rowsHTML(o.a, ([x, c], r) => { const A = DEEP.A[x]; return `<button class="er" data-ent="A:${x}"><span class="rk">${r + 1}</span><span><b>${esc(A.n)}</b><small>${esc(A.inst || 'Institution not recorded')}${A.cc ? ' · ' + A.cc : ''}${A.h != null ? ' · h-index ' + A.h : ''}</small></span><span class="v">${fmt(c)}<small>papers</small></span><span class="bar"><i style="width:${(c / mx * 100).toFixed(1)}%"></i></span></button>`; });
+    return `<p class="note" style="margin-top:4px">Some of the most active voices on this topic: scholars with the most papers here, ${yrs}, from OpenAlex. Volume is only one way to contribute, and every name links to their own map.</p>` + rowsHTML(o.a, ([x, c]) => { const A = DEEP.A[x]; return `<button class="er" data-ent="A:${x}"><span class="rk">●</span><span><b>${esc(A.n)}</b><small>${esc(A.inst || 'Institution not recorded')}${A.cc ? ' · ' + A.cc : ''}</small></span><span class="v">${fmt(c)}<small>papers</small></span><span class="bar"><i style="width:${(c / mx * 100).toFixed(1)}%"></i></span></button>`; });
   }
   if (tab === 'institutions') {
     const mx = Math.max(1, ...o.i.map(x => x[1]));
@@ -594,7 +596,7 @@ function fillPane(nd, overviewHTML) {
 function leadList(k, x) {
   const L = (DEEP.inv[k].get(x) || []).slice().sort((a, b) => a[4] - b[4] || b[2] - a[2]);
   const subsL = L.filter(e => e[0] === 's'), tops = L.filter(e => e[0] === 't');
-  const row = ([kind, i, c, sh, r]) => { const n = kind === 't' ? D.topics[i].n : D.subs[i].n, meta = kind === 't' ? D.subs[D.topics[i].s].n : D.fields[D.subs[i].f].n; return `<button class="er" data-go="${kind}${i}"><span class="rk">#${r}</span><span><b>${esc(n)}</b><small>${esc(meta)}</small></span><span class="v">${pctS(sh)}<small>${fmt(c)}</small></span></button>`; };
+  const row = ([kind, i, c, sh, r]) => { const n = kind === 't' ? D.topics[i].n : D.subs[i].n, meta = kind === 't' ? D.subs[D.topics[i].s].n : D.fields[D.subs[i].f].n; return `<button class="er" data-go="${kind}${i}"><span class="rk">${k === 'A' ? '●' : '#' + r}</span><span><b>${esc(n)}</b><small>${esc(meta)}</small></span><span class="v">${k === 'A' ? fmt(c) + '<small>papers</small>' : pctS(sh) + '<small>' + fmt(c) + '</small>'}</span></button>`; };
   return (subsL.length ? `<div class="sec"><div class="mono"><span>Leading in these subjects</span><span>rank · share</span></div>${subsL.slice(0, 12).map(row).join('')}</div>` : '') +
     (tops.length ? `<div class="sec"><div class="mono"><span>Leading in these topics</span><span>rank · share</span></div>${tops.slice(0, 20).map(row).join('')}</div>` : '');
 }
@@ -612,13 +614,19 @@ function entityHTML(k, x) {
       <div class="verify"><a class="pri" href="${esc('https://api.openalex.org/works?group_by=publication_year&filter=primary_location.source.id:' + J.id)}" target="_blank" rel="noopener"><span>Verify in OpenAlex<small>Papers per year, live query</small></span>${OUT}</a>${oaLink(J.id, 'Journal page in OpenAlex', 'Profile, works and topics')}<a href="https://www.scimagojr.com/journalsearch.php?q=${encodeURIComponent(J.issn ? J.issn.replace('-', '') : J.n)}" target="_blank" rel="noopener"><span>Check the official ranking on Scimago<small>SJR quartile and rank, by ${J.issn ? 'ISSN ' + esc(J.issn) : 'title'}</small></span>${OUT}</a>${J.url ? `<a href="${esc(J.url)}" target="_blank" rel="noopener"><span>Journal website<small>${esc(J.url.replace(/^https?:\/\//, '').slice(0, 40))}</small></span>${OUT}</a>` : ''}</div>`;
   }
   if (k === 'A') {
-    const A = DEEP.A[x];
+    const A = DEEP.A[x], L = DEEP.inv.A.get(x) || [], tops = L.filter(e => e[0] === 't'), subs = L.filter(e => e[0] === 's');
+    const fieldsOf = [...new Set([...tops.map(e => D.topics[e[1]].f), ...subs.map(e => D.subs[e[1]].f)])].map(f => D.fields[f].n);
+    const where = tops.length ? `${tops.length} topic${tops.length > 1 ? 's' : ''}` : `${subs.length} subject${subs.length > 1 ? 's' : ''}`;
+    const named = (tops.length ? tops.map(e => D.topics[e[1]].n) : subs.map(e => D.subs[e[1]].n)).slice(0, 3);
     return `<div class="dk mono"><i style="background:var(--ink)"></i>Scholar${A.inst ? ' · ' + esc(A.inst) : ''}${A.cc ? ' · ' + esc(A.cc) : ''}</div><h2>${esc(A.n)}</h2>
-      <div class="metrics">${metricArr('h-index', A.h ?? '–', A.h, DEEP.popA.h, 'scholars in Scholarscape')}${metricArr('Citations, all years', fmt(A.ci || 0), A.ci, DEEP.popA.ci, 'scholars in Scholarscape')}</div>
-      <div class="kpis"><div><b>${fmt(A.w || 0)}</b><span>Works</span></div><div><b>${(DEEP.inv.A.get(x) || []).filter(e => e[0] === 't').length}</b><span>Topics led</span></div><div><b>${(DEEP.inv.A.get(x) || []).filter(e => e[0] === 's').length}</b><span>Subjects led</span></div></div>
-      ${leadList('A', x)}
-      <p class="note">Counts are papers ${yrs} with this person among the authors. OpenAlex matches authors to profiles automatically; one person can be split across profiles, or two people merged. These numbers measure output, not quality.</p>
-      <div class="verify"><a class="pri" href="${esc('https://api.openalex.org/works?group_by=publication_year&filter=authorships.author.id:' + A.id)}" target="_blank" rel="noopener"><span>Verify in OpenAlex<small>Papers per year, live query</small></span>${OUT}</a>${oaLink(A.id, 'Author page in OpenAlex', 'Works, affiliations and topics')}${A.orcid ? `<a href="https://orcid.org/${esc(A.orcid)}" target="_blank" rel="noopener"><span>ORCID<small>${esc(A.orcid)}</small></span>${OUT}</a>` : ''}</div>`;
+      <div class="honour"><span class="mono">Recognised in Scholarscape</span><p>${(tops.length || subs.length) === 1 ? `Among the most active scholars in <em>${esc(named[0])}</em>, 2015–2025.` : `Among the most active scholars in <b>${where}</b> of the humanities and social sciences, 2015–2025, including ${named.map(n => '<em>' + esc(n) + '</em>').join(', ')}.`}</p>
+        ${fieldsOf.length > 1 ? `<p class="bridge">A bridge between ${fieldsOf.slice(0, -1).map(esc).join(', ')} and ${esc(fieldsOf.at(-1))}.</p>` : ''}
+        <div class="hacts"><button class="btn pri" data-constellation="${x}">See their map</button><button class="btn" data-scholarcard="${x}">Download their card</button></div></div>
+      <div class="kpis"><div><b>${fmt(A.w || 0)}</b><span>Works</span></div><div><b>${fmt(A.ci || 0)}</b><span>Citations</span></div><div><b>${A.h ?? '–'}</b><span>h-index</span></div></div>
+      ${leadList('A', x).replace(/Leading in these/g, 'Most active in these').replace(/rank · share/g, 'their papers')}
+      <div class="claim"><b>Is this you?</b> This profile comes from OpenAlex, which matches papers to people automatically. You can claim and correct it on OpenAlex, and Scholarscape picks up the change at its next data update. To be left out of Scholarscape, write to <a href="mailto:help@curios-stuff.org">help@curios-stuff.org</a>.</div>
+      <p class="note">Counts are papers ${yrs} with this person among the authors, as recorded by OpenAlex. They show where a scholar is active, not the quality or worth of their work.</p>
+      <div class="verify">${oaLink(A.id, 'Claim or correct this profile on OpenAlex', 'The author page, with works and affiliations')}${A.orcid ? `<a href="https://orcid.org/${esc(A.orcid)}" target="_blank" rel="noopener"><span>ORCID<small>${esc(A.orcid)}</small></span>${OUT}</a>` : ''}<a href="${esc('https://api.openalex.org/works?group_by=publication_year&filter=authorships.author.id:' + A.id)}" target="_blank" rel="noopener"><span>Verify in OpenAlex<small>Papers per year, live query</small></span>${OUT}</a></div>`;
   }
   if (k === 'I') {
     const I = DEEP.I[x];
@@ -642,7 +650,7 @@ function entityHTML(k, x) {
 function metricArr(label, shown, v, arr, noun, mf = fmt) {
   const r = rankOf(arr, v); if (r == null) return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div></div>`;
   const p = Math.round(r * 100);
-  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${p}%"></u><s style="left:50%"></s><i style="left:${p}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '%' : 'Bottom ' + Math.max(1, p) + '%'} of ${arr.length.toLocaleString('en')} ${noun}</span><span>median ${mf(arr[arr.length >> 1])}</span></div></div>`;
+  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${p}%"></u><s style="left:50%"></s><i style="left:${p}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '% of ' + arr.length.toLocaleString('en') + ' ' + noun : 'Compared with ' + arr.length.toLocaleString('en') + ' ' + noun}</span><span>median ${mf(arr[arr.length >> 1])}</span></div></div>`;
 }
 function openEntity(k, x, push = true) {
   const go = () => {
@@ -752,8 +760,8 @@ async function withText(blob, meta) {
   parts.push(src.slice(src.length - 12)); return new Blob(parts, { type: 'image/png' });
 }
 function loadImg(url) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; }); }
-async function exportPNG(W, H) {
-  const msg = $('#sharemsg'); msg.textContent = 'Drawing ' + W + ' × ' + H + '…';
+async function exportPNG(W, H, opts = {}) {
+  const msg = $('#sharemsg') ; msg.textContent = 'Drawing ' + W + ' × ' + H + '…'; const note = t => { msg.textContent = t; const s = $('#infobody .honour .hmsg'); if (s) s.textContent = t; };
   await document.fonts.ready; await new Promise(r => setTimeout(r, 30));
   const dark = isDark(), cs = getComputedStyle(document.documentElement), col = k => cs.getPropertyValue(k).trim();
   const strip = Math.round(Math.min(W, H) * .085), k = H / innerHeight, pr = renderer.getPixelRatio();
@@ -788,24 +796,38 @@ async function exportPNG(W, H) {
   const pad = 42 * u; let lx = pad;
   try { const im = await loadImg(BRAND + 'logo-lockup-' + (dark ? 'white' : 'black') + '.svg'); const lh = 26 * u, lw = lh * im.width / im.height; x.drawImage(im, lx, H + (strip - lh) / 2, lw, lh); lx += lw + 34 * u; } catch (e) { x.font = `600 ${20 * u}px 'JetBrains Mono'`; x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('curios-stuff.org', lx, H + strip / 2); lx += x.measureText('curios-stuff.org').width + 34 * u; }
   x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  x.fillStyle = ink; x.font = `400 ${27 * u}px Newsreader`; x.fillText('Scholarscape', lx, H + strip * .46); { const tw = x.measureText('Scholarscape ').width; x.font = `italic 400 ${20 * u}px Newsreader`; x.fillStyle = dim; x.fillText('a global atlas for the humanities and social sciences', lx + tw, H + strip * .46); }
+  const wide = W / H > 1.4;
+  x.fillStyle = ink; x.font = `400 ${27 * u}px Newsreader`; x.fillText('Scholarscape', lx, H + strip * .46); if (wide) { const tw = x.measureText('Scholarscape ').width; x.font = `italic 400 ${20 * u}px Newsreader`; x.fillStyle = dim; x.fillText('a global atlas for the humanities and social sciences', lx + tw, H + strip * .46); }
   x.fillStyle = dim; x.font = `500 ${14 * u}px 'JetBrains Mono'`; x.letterSpacing = (1.2 * u) + 'px';
-  const stateTxt = [...$('#state').querySelectorAll('span')].map(e => e.textContent.trim()).join('  ·  ').toUpperCase();
-  x.fillText(stateTxt, lx, H + strip * .74); x.letterSpacing = '0px';
+  const stateTxt = opts.caption || [...$('#state').querySelectorAll('span')].map(e => e.textContent.trim()).join('  ·  ').toUpperCase();
+  x.fillText(wide && !opts.hero ? stateTxt : 'A GLOBAL ATLAS FOR THE HUMANITIES AND SOCIAL SCIENCES', lx, H + strip * .74); x.letterSpacing = '0px';
   x.textAlign = 'right'; x.font = `500 ${14 * u}px 'JetBrains Mono'`; x.fillStyle = dim; x.letterSpacing = (1.2 * u) + 'px';
-  x.fillText(('Data: OpenAlex (CC0), retrieved ' + D.meta.built).toUpperCase(), W - pad, H + strip * .46);
-  x.fillText('IMAGE CC BY-ND 4.0  ·  CURIOS-STUFF.ORG', W - pad, H + strip * .74); x.letterSpacing = '0px';
+  if (!wide) { x.font = `500 ${11.5 * u}px 'JetBrains Mono'`; x.letterSpacing = (0.8 * u) + 'px'; }
+  x.fillText(('Data: OpenAlex (CC0), ' + D.meta.built).toUpperCase(), W - pad, H + strip * .46);
+  x.fillText('CC BY-ND 4.0  ·  CURIOS-STUFF.ORG', W - pad, H + strip * .74); x.letterSpacing = '0px';
+  if (opts.hero) {
+    const hh = opts.hero, m = 96 * (W / 2160), maxW = W - 2 * m;
+    const g = x.createLinearGradient(0, 0, 0, H * .62); const rgb = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [7, 8, 12]).slice(0, 3).join(','); g.addColorStop(0, `rgba(${rgb},.96)`); g.addColorStop(.55, `rgba(${rgb},.8)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, W, H * .62);
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic'; let y = m + 40 * (W / 2160);
+    x.font = `500 ${30 * (W / 2160)}px 'JetBrains Mono'`; x.letterSpacing = (4 * (W / 2160)) + 'px'; x.fillStyle = dim; x.fillText('RECOGNISED IN SCHOLARSCAPE', m, y); x.letterSpacing = '0px';
+    y += 120 * (W / 2160); let fs = 118 * (W / 2160); x.font = `400 ${fs}px Newsreader`; while (x.measureText(hh.name).width > maxW && fs > 40) { fs -= 4; x.font = `400 ${fs}px Newsreader`; } x.fillStyle = ink; x.fillText(hh.name, m, y);
+    if (hh.inst) { y += 62 * (W / 2160); x.font = `400 ${36 * (W / 2160)}px 'Plus Jakarta Sans'`; x.fillStyle = dim; x.fillText(hh.inst, m, y); }
+    const wrap = (t, font, lh, col) => { x.font = font; x.fillStyle = col; const words = t.split(' '); let line = ''; for (const w of words) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > maxW && line) { y += lh; x.fillText(line, m, y); line = w; } else line = tst; } if (line) { y += lh; x.fillText(line, m, y); } };
+    y += 40 * (W / 2160); wrap(hh.line, `400 ${50 * (W / 2160)}px Newsreader`, 66 * (W / 2160), ink);
+    if (hh.topics) { y += 14 * (W / 2160); wrap(hh.topics, `italic 400 ${40 * (W / 2160)}px Newsreader`, 54 * (W / 2160), dim); }
+  } else {
   // colour key, drawn top-left on the image
   const keyItems = []; if (S.color === 'field') [...SSHset].sort((a, b) => a - b).forEach(f => keyItems.push([toHex(colourOf({ type: 'field', f, i: f })), D.fields[f].n]));
   x.textAlign = 'left'; x.textBaseline = 'middle'; let ky = 40 * k;
   x.font = `600 ${10 * k}px 'JetBrains Mono'`; x.fillStyle = dim; x.letterSpacing = (1.4 * k) + 'px'; x.fillText($('#keyh').textContent.toUpperCase(), 32 * k, ky); x.letterSpacing = '0px'; ky += 20 * k;
   if (keyItems.length) { x.font = `500 ${12 * k}px 'Plus Jakarta Sans'`; for (const [cc, nm] of keyItems) { x.fillStyle = cc; x.beginPath(); x.arc(36 * k, ky, 4.5 * k, 0, 7); x.fill(); x.fillStyle = ink; x.fillText(nm, 48 * k, ky); ky += 19 * k; } }
   else { const P = PALS[S.pal], stops = S.color === 'growth' ? P.div : S.color === 'subject' ? null : P.seq; if (stops) { const g = x.createLinearGradient(32 * k, 0, 212 * k, 0); stops.forEach((cc, j) => g.addColorStop(j / (stops.length - 1), cc)); x.fillStyle = g; x.fillRect(32 * k, ky - 4 * k, 180 * k, 8 * k); const ends = [...$('#legend').querySelectorAll('.ends span')].map(e => e.textContent); x.font = `500 ${10 * k}px 'JetBrains Mono'`; x.fillStyle = dim; if (ends[0]) x.fillText(ends[0], 32 * k, ky + 18 * k); x.textAlign = 'right'; if (ends[1]) x.fillText(ends[1], 212 * k, ky + 18 * k); x.textAlign = 'left'; } }
+  }
   const blob0 = await new Promise(r => c.toBlob(r, 'image/png'));
   const blob = await withText(blob0, { Title: 'Scholarscape: a global atlas for the humanities and social sciences', Author: 'curios-stuff.org (Sougat Chakraborty)', Description: stateTxt, Copyright: 'Image CC BY-ND 4.0, curios-stuff.org. Data: OpenAlex (CC0), retrieved ' + D.meta.built + '.', Source: shareURL(), 'Creation Time': new Date().toISOString(), Software: 'Scholarscape 3.1' });
   const a = document.createElement('a'), url = URL.createObjectURL(blob);
-  a.href = url; a.download = `scholarscape-${S.view}-${S.year}-${W}x${H}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
-  msg.textContent = 'Saved ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB).';
+  a.href = url; a.download = opts.file || `scholarscape-${S.view}-${S.year}-${W}x${H}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
+  note('Saved ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB).');
   return blob.size;
 }
 
@@ -841,6 +863,22 @@ function goKey(key) {
   select(key, true);
 }
 function goKeyword(i) { if (layers.keywords.byKey.has('k' + i)) goKey('k' + i); else lightKeyword(i); }
+function lightScholar(x, quiet) {
+  const L0 = (DEEP.inv.A.get(x) || []), tk = L0.filter(e => e[0] === 't').map(e => 't' + e[1]);
+  if (!tk.length) { const sk = L0.filter(e => e[0] === 's').map(e => 's' + e[1]); if (S.view !== 'universe') setView('universe', { keepCam: true }); S.sel = null; S.hl = new Set(sk); refresh(); const pts = sk.map(k => active.nodes[active.byKey.get(k)]?.p).filter(Boolean); if (pts.length) flyTo([0, 1, 2].map(j => pts.reduce((a, p) => a + p[j], 0) / pts.length), 900); return; }
+  if (S.view !== 'topics') { resetFilters(); setView('topics', { keepCam: true }); }
+  S.sel = null; S.hl = new Set(tk); refresh();
+  const pts = tk.map(k => active.nodes[active.byKey.get(k)]?.p).filter(Boolean);
+  if (pts.length) flyTo([0, 1, 2].map(j => pts.reduce((a, p) => a + p[j], 0) / pts.length), pts.length > 1 ? 900 : 300);
+}
+async function scholarCard(x) {
+  const A = DEEP.A[x], L = DEEP.inv.A.get(x) || [], n = L.filter(e => e[0] === 't').length || L.filter(e => e[0] === 's').length;
+  lightScholar(x); await new Promise(r => setTimeout(r, RM ? 50 : 1300));
+  const cap = (A.n + ' · among the most active scholars in ' + n + (L.some(e => e[0] === 't') ? ' topic' : ' subject') + (n > 1 ? 's' : '') + ', 2015-2025' + (A.inst ? ' · ' + A.inst : '')).toUpperCase();
+  const tl = L.filter(e => e[0] === 't').map(e => D.topics[e[1]].n), sl = L.filter(e => e[0] === 's').map(e => D.subs[e[1]].n), names = (tl.length ? tl : sl);
+  const hero = { name: A.n, inst: [A.inst, A.cc].filter(Boolean).join(' · '), line: n === 1 ? 'Among the most active scholars in ' + names[0] + ', 2015 to 2025.' : 'Among the most active scholars in ' + n + (tl.length ? ' topics' : ' subjects') + ' of the humanities and social sciences, 2015 to 2025.', topics: n === 1 ? '' : names.slice(0, 4).join(' · ') + (names.length > 4 ? ' and ' + (names.length - 4) + ' more' : '') };
+  return exportPNG(2160, 2160, { hero, caption: cap, file: 'scholarscape-' + A.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png' });
+}
 function lightKeyword(i) {
   const k = D.kws[i];
   if (S.view !== 'topics') { resetFilters(); setView('topics', { keepCam: true }); }
