@@ -290,7 +290,11 @@ function setZoom(p) {
   flyTo(controls.target.toArray(), d, 450);
 }
 function stepZoom(dir) { const p = zoomPct(); const next = dir > 0 ? ZLEVELS.find(z => z > p + 2) ?? p * 1.25 : [...ZLEVELS].reverse().find(z => z < p - 2) ?? p / 1.25; setZoom(next); }
-function zoomUI() { const t = zoomPct() + '%'; if (t !== zoomShown) { zoomShown = t; const b = $('#zoomval'); b.textContent = t; b.setAttribute('aria-label', 'Zoom level, ' + t + '. Choose a level'); } }
+const ZMIN = 25, ZMAX = 800, zToS = p => Math.round(Math.log(Math.max(ZMIN, Math.min(ZMAX, p)) / ZMIN) / Math.log(ZMAX / ZMIN) * 1000), sToZ = v => ZMIN * Math.pow(ZMAX / ZMIN, v / 1000);
+let zDrag = false;
+function zoomUI() { const p = zoomPct(), t = p + '%'; if (t !== zoomShown) { zoomShown = t; const b = $('#zoomval'); b.textContent = t; b.setAttribute('aria-label', 'Zoom level, ' + t + '. Choose a level'); railTxt(); if (!zDrag) { const z = $('#zslider'); z.value = zToS(p); z.style.setProperty('--p', (z.value / 10) + '%'); } } }
+function railTxt() { $('#railtxt').textContent = S.year + ' · ' + zoomPct() + '%'; }
+function railOpen(open) { document.body.classList.toggle('railopen', open); $('#railbtn').setAttribute('aria-expanded', String(open)); $('#rail').setAttribute('aria-hidden', String(!open)); if (open) setTimeout(() => $('#rail #play').focus({ preventScroll: true }), 50); }
 function zoomMenu(open) {
   const m = $('#zoommenu'), b = $('#zoomval');
   if (!open) { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); return; }
@@ -819,7 +823,7 @@ function syncUI() {
 }
 function moveInd() { const b = $('.tabs button[aria-pressed=true]'), ind = $('.tabs .ind'); if (!b || !ind) return; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; }
 function moveTabInd() { const b = $('.ptabs button[aria-selected=true]'), ind = $('.ptabs .ind'); if (!b || !ind || !b.offsetWidth) return; ind.style.width = (b.offsetWidth - 24) + 'px'; ind.style.transform = `translateX(${b.offsetLeft + 12}px)`; }
-function yearUI() { const y = $('#year'); y.value = S.year; $('#yearval').textContent = S.year; y.style.setProperty('--p', ((S.year - +y.min) / (+y.max - +y.min) * 100) + '%'); }
+function yearUI() { const y = $('#year'); y.value = S.year; $('#yearval').textContent = S.year; if ($('#railtxt')) railTxt(); y.style.setProperty('--p', ((S.year - +y.min) / (+y.max - +y.min) * 100) + '%'); }
 function ticks() { const mn = +$('#year').min, mx = +$('#year').max, list = []; for (let y = mn; y <= mx; y += 5) list.push(y); if (list.at(-1) !== mx) list.push(mx);
   $('#ticks').innerHTML = list.map(y => `<span style="left:calc(8px + (100% - 16px) * ${((y - mn) / (mx - mn)).toFixed(4)})">${y}</span>`).join(''); }
 function setView(v, { keepCam } = {}) {
@@ -965,12 +969,13 @@ $('#whow').addEventListener('click', () => { hideWelcome(); openModal('#howto');
 $('#wok').addEventListener('click', hideWelcome);
 addEventListener('keydown', e => {
   const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName);
-  if (e.key === 'Escape') { hideTip(); if ($('#sharepop').classList.contains('open')) { closeShare(); $('#bshare').focus(); return; } if (closeModals()) return; if (document.body.classList.contains('focus')) { setFocus(false); return; } if ($('#sugg').style.display === 'block') return; hideWelcome(); $('#fact').classList.remove('open'); if (S.sel || S.hl) select(null); return; }
+  if (e.key === 'Escape') { hideTip(); if ($('#sharepop').classList.contains('open')) { closeShare(); $('#bshare').focus(); return; } if (document.body.classList.contains('railopen')) { railOpen(false); $('#railbtn').focus(); return; } if (closeModals()) return; if (document.body.classList.contains('focus')) { setFocus(false); return; } if ($('#sugg').style.display === 'block') return; hideWelcome(); $('#fact').classList.remove('open'); if (S.sel || S.hl) select(null); return; }
   if (typing) return;
   if (e.key === '/') { e.preventDefault(); $('#search').focus(); }
   if (e.key === '+' || e.key === '=') { e.preventDefault(); stepZoom(1); }
   if (e.key === '-' || e.key === '_') { e.preventDefault(); stepZoom(-1); }
   if (e.key === '0') { e.preventDefault(); frame(active, 700); }
+  if (e.key === 't' || e.key === 'T') { e.preventDefault(); railOpen(!document.body.classList.contains('railopen')); }
   if (e.key === '?') { e.preventDefault(); openModal('#howto'); }
   if (e.key === 'h' || e.key === 'H') { e.preventDefault(); setFocus(!document.body.classList.contains('focus')); }
 });
@@ -1020,6 +1025,10 @@ function setupControls() {
   $('#bthemes').addEventListener('click', () => { hideWelcome(); toggleWin('theme'); });
   $('#bfocus').addEventListener('click', () => setFocus(true));
   $('#zin').addEventListener('click', () => stepZoom(1)); $('#zout').addEventListener('click', () => stepZoom(-1));
+  $('#railbtn').addEventListener('click', () => railOpen(!document.body.classList.contains('railopen')));
+  $('#railx').addEventListener('click', () => { railOpen(false); $('#railbtn').focus(); });
+  $('#zslider').addEventListener('input', e => { zDrag = true; e.target.style.setProperty('--p', (e.target.value / 10) + '%'); const p = sToZ(+e.target.value), d = Math.max(controls.minDistance, Math.min(controls.maxDistance, zoomRef / (p / 100))); fly = null; const dir = camera.position.clone().sub(controls.target).normalize(); camera.position.copy(controls.target).add(dir.multiplyScalar(d)); });
+  $('#zslider').addEventListener('change', () => { zDrag = false; zoomShown = ''; });
   $('#zfit').addEventListener('click', () => frame(active, 700));
   $('#zoomval').addEventListener('click', () => zoomMenu(!$('#zoommenu').classList.contains('open')));
   $('#zoommenu').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; const z = +b.dataset.z; zoomMenu(false); if (z === 100) frame(active, 700); else setZoom(z); $('#zoomval').focus(); });
@@ -1042,7 +1051,7 @@ function setupControls() {
     const p = { universe: ['universe', 'field', 'all', 0], growing: ['topics', 'growth', 'up', 300], shrinking: ['topics', 'growth', 'down', 0], new: ['topics', 'growth', 'new', 0], cited: ['topics', 'cites', 'all', 300], open: ['topics', 'oa', 'all', 0], humanities: ['topics', 'subject', 'all', 0], time: ['topics', 'field', 'all', 0], kwtrends: ['keywords', 'growth', 'all', 0] }[b.dataset.pre];
     [S.color, S.trend, S.count] = [p[1], p[2], p[3]]; S.subj = 'all'; S.sizeby = 'year'; S.year = 2025;
     S.field = b.dataset.pre === 'humanities' ? String(D.fields.findIndex(f => f.n === 'Arts and Humanities')) : 'ssh';
-    setView(p[0]); if (b.dataset.pre === 'time') { S.year = 2000; syncUI(); refresh(); setTimeout(togglePlay, 500); }
+    setView(p[0]); if (b.dataset.pre === 'time') { S.year = 2000; syncUI(); refresh(); railOpen(true); setTimeout(togglePlay, 500); }
   });
   bindTips();
 }
