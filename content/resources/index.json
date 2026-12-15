@@ -1,5 +1,16 @@
 [
   {
+    "slug": "ssh-atlas",
+    "title": "SSH Atlas",
+    "type": "Atlas",
+    "status": "Beta",
+    "statusShape": "○",
+    "license": "CC BY-ND 4.0 · data CC0",
+    "version": "v3.1 beta",
+    "summary": "An interactive 3D atlas of research in the social sciences and humanities, built from OpenAlex: 1,523 topics, their growth since 2000, keywords, journals, publishers, scholars, institutions and funders, 15 lenses such as country, language and open access, shareable views and 4K image downloads.",
+    "toolUrl": "/resources/ssh-atlas/"
+  },
+  {
     "slug": "datafix",
     "title": "DataFix",
     "type": "Tool",
