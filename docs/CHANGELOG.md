@@ -2,6 +2,18 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.11.4 | 15-12-2026 | 19:55 IST`
+- **Editorial finish for interactive deep-dives** (both pages), so they read like a newsroom piece rather than an app template. A site layer in `scripts/port-deep-dive.py` (`EDITORIAL`), mirrored at the end of each generated stylesheet exactly as a re-port writes it. The builds are unchanged.
+  - Reading text is ragged right: no more justified, hyphenated paragraphs in narrow columns (The patients India doesn't count).
+  - Mono kickers and "Key takeaway" labels are upper case, as the style guide asks.
+  - Square corners (2px) on buttons, chips, inputs, panels and share tiles; square ends on data bars.
+  - Exhibits sit under a strong rule instead of inside a rounded box. Key takeaways are a coloured rule and a line of text, no grey card (Who profits already did this). The "Four questions" tiles lose their boxes and keep the coloured act rule.
+  - Chapter bar: square strip with a light shadow instead of a floating pill. Share tiles: line icons without black discs. Support note: a rule and left-aligned text instead of a grey card.
+  - Who profits: the headline starts at the top of the hero instead of below an empty space.
+  - Fixed the "Part 2" buttons touching the rule below them.
+- **Byline in the hero:** "By Sougat Chakraborty, founder and curator · Published 14 Dec 2026" now sits under the standfirst (`withHeroByline()` in `src/lib/deep-dives.ts`, inserted at render time, left out of the hero PNG). The upper-case byline above the page is kept only as a fallback.
+- **Scroll buttons:** outlined on the page background, without the drop shadow, on every page.
+
 ## `v1.11.3 | 14-12-2026 | 22:13 IST`
 - **The patients India doesn't count** (build "healthcare-part-1 1.0.3"): faster PNG downloads.
   - Removed a fixed 2.6-second pause before each image was drawn. The drawn copy already has animation switched off, so it is in its final state at once (counters included).
