@@ -16,6 +16,8 @@ interface Props {
   description?: string;
   /** Full-bleed pages (interactive deep-dives) manage their own width and spacing. */
   bleed?: boolean;
+  /** Full-screen tools (SSH Atlas): no site header or footer; the tool draws its own chrome and links home. */
+  app?: boolean;
   /** Share image (1200×630) under public/; defaults to the site card. */
   image?: string;
   imageAlt?: string;
@@ -32,6 +34,7 @@ const {
   title,
   description = 'Independent research, deep-dives, and open resources. Built in India, looking everywhere.',
   bleed = false,
+  app = false,
   image = '/images/og/curios-stuff.jpg',
   imageAlt = 'curios-stuff.org: independent deep-dives, free to read',
   type = 'website',
@@ -151,11 +154,11 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
-    <Header />
-    <main id="main" tabindex="-1" class={bleed ? undefined : 'container'} style={bleed ? 'flex: 1;' : 'padding-top: 40px; padding-bottom: 64px; flex: 1;'}>
+    {!app && <Header />}
+    <main id="main" tabindex="-1" class={bleed || app ? undefined : 'container'} style={app ? undefined : bleed ? 'flex: 1;' : 'padding-top: 40px; padding-bottom: 64px; flex: 1;'}>
       <slot />
     </main>
-    <Footer followQr={!storyFollow} />
+    {!app && <Footer followQr={!storyFollow} />}
     <ConsentNotice />
     <script>
       import '../scripts/site.js';

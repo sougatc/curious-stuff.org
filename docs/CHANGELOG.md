@@ -2,6 +2,17 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.13.0 | 16-12-2026 | 04:10 IST`
+- **SSH Atlas (beta)** at `/resources/ssh-atlas/`, listed first on Resources (type Atlas, status ○ Beta). An interactive 3D atlas of research in the social sciences and humanities from OpenAlex data (CC0):
+  - Universe, Topics (1,523) and Keywords views; nine starting points; colour by field, subject, growth, citations, open access or size; filters; a 2000 to 2025 timeline; Surprise me (322 facts); search; list view; a how-to guide and a method, sources and disclaimer page.
+  - Each topic and subject opens a card with ranking bars, a trend chart and a research profile, plus Journals, Publishers, Scholars, Institutions and Funders tabs. Journals, scholars, institutions and publishers open their own cards with a Back trail. Journal quartiles are calculated by the atlas from OpenAlex citations, labelled as such, with a link to the official Scimago ranking.
+  - 15 lenses (author country, Global South, international collaboration, industry and government authors, non-English, books, diamond open access, single-author share, authors per paper, top 10% and top 1% cited, UN Sustainable Development Goals, publisher).
+  - Zoom control (25% to 800%), share links that reopen the exact view (`#v=...`), and 4K, HD and square PNG downloads with the credit strip, CC BY-ND 4.0 and PNG metadata (counted as `tile_download`).
+  - Floating, movable panels; ten themes including colour-blind-safe and high-contrast ones; focus mode; keyboard shortcuts; reduced motion respected.
+  - **Built to the site rules:** site fonts, monochrome chrome (colour only in the data), no text under 13px, 44px touch targets, hover only where hover exists. three.js 0.170 is vendored in `src/tools/ssh-atlas/vendor/` (MIT) and bundled with the page: no CDN and no new outside requests, so the security policy is unchanged. Data (about 7 MB) loads after first paint; the deep layers load only when opened.
+- **BaseLayout:** new `app` option for full-screen tools (no site header or footer).
+- Data retrieved 16 Dec 2026; journals, scholars and institutions cover all 58 subjects and 568 topics so far, lenses 1,441 topics; the rest follow in the next data update.
+
 ## `v1.12.1 | 15-12-2026 | 22:39 IST`
 - **WhatsApp follow, placement:**
   - **Footer:** the "Follow on WhatsApp" pill and QR code now sit on the right on tablets and computers, in line with the licence link below. On phones the pill spans the column.
