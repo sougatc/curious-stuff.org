@@ -958,6 +958,7 @@ $$('.modal').forEach(m => { m.addEventListener('click', e => { if (e.target === 
   m.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...m.querySelectorAll('button,a,summary')]; if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } }); });
 $('#helpbtn').addEventListener('click', () => { hideWelcome(); openModal('#howto'); });
 $('#guidebtn').addEventListener('click', () => openModal('#howto'));
+$('#howmethod').addEventListener('click', () => { $('#howto').classList.remove('open'); openModal('#method'); });
 $('#methodbtn').addEventListener('click', () => openModal('#method'));
 $('#wsurprise').addEventListener('click', surprise);
 $('#whow').addEventListener('click', () => { hideWelcome(); openModal('#howto'); });
