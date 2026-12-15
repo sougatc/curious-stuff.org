@@ -769,14 +769,15 @@ async function exportPNG(W, H, opts = {}) {
   uni.uScale.value = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const ringV = ring.visible; ring.visible = !!S.sel; renderer.render(scene, camera);
   const c = document.createElement('canvas'); c.width = W; c.height = H + strip; const x = c.getContext('2d');
-  x.drawImage(renderer.domElement, 0, 0);
+  const shift = opts.hero ? Math.round(H * .3) : 0; if (shift) { x.fillStyle = getComputedStyle(document.body).backgroundColor; x.fillRect(0, 0, W, H); x.drawImage(renderer.domElement, 0, 0, W, H - shift, 0, shift, W, H - shift); } else x.drawImage(renderer.domElement, 0, 0);
+  if (shift && S.hl) { const ic = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#eef0f4'; x.strokeStyle = ic; for (const q of S.hl) { const i = active.byKey.get(q); if (i == null) continue; v3.set(...active.nodes[i].p).project(camera); if (v3.z > 1) continue; const px = (v3.x + 1) / 2 * W, py = (1 - v3.y) / 2 * H + shift; if (py < shift) continue; const rr = 30 * (W / 2160); x.globalAlpha = .9; x.lineWidth = 3 * (W / 2160); x.beginPath(); x.arc(px, py, rr, 0, 7); x.stroke(); x.globalAlpha = .25; x.lineWidth = 1.5 * (W / 2160); x.beginPath(); x.arc(px, py, rr * 1.9, 0, 7); x.stroke(); } x.globalAlpha = 1; }
   // labels, same rules as on screen
   const L = active, placed = [], pool = S.hl ? [...S.hl].map(q => L.byKey.get(q)).filter(i => i != null).sort((a, b) => L.tgt.size[b] - L.tgt.size[a]).slice(0, 40) : labelSet;
   const pri = [S.sel].filter(q => q && L.byKey.has(q)).map(q => L.byKey.get(q)); let n = 0;
   x.textAlign = 'center'; x.textBaseline = 'bottom'; x.lineJoin = 'round';
   if (S.labels) for (const i of [...new Set([...pri, ...pool])]) {
     const nd = L.nodes[i], isPri = pri.includes(i); if (L.cur.alpha[i] < .3 && !isPri) continue;
-    v3.set(...nd.p).project(camera); if (v3.z > 1) continue; const px = (v3.x + 1) / 2 * W, py = (1 - v3.y) / 2 * H;
+    v3.set(...nd.p).project(camera); if (v3.z > 1) continue; const px = (v3.x + 1) / 2 * W, py = (1 - v3.y) / 2 * H + shift;
     const big = nd.type === 'domain' || nd.type === 'field', name = big ? nd.name.toUpperCase() : nd.name;
     x.font = isPri ? `400 ${17 * k}px Newsreader` : big ? `600 ${10.5 * k}px 'JetBrains Mono'` : `500 ${11.5 * k}px 'Plus Jakarta Sans'`;
     const w = x.measureText(name).width + (big ? name.length * 1.6 * k : 0), hgt = (isPri ? 19 : 15) * k;
@@ -806,15 +807,34 @@ async function exportPNG(W, H, opts = {}) {
   x.fillText(('Data: OpenAlex (CC0), ' + D.meta.built).toUpperCase(), W - pad, H + strip * .46);
   x.fillText('CC BY-ND 4.0  ·  CURIOS-STUFF.ORG', W - pad, H + strip * .74); x.letterSpacing = '0px';
   if (opts.hero) {
-    const hh = opts.hero, m = 96 * (W / 2160), maxW = W - 2 * m;
-    const g = x.createLinearGradient(0, 0, 0, H * .62); const rgb = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [7, 8, 12]).slice(0, 3).join(','); g.addColorStop(0, `rgba(${rgb},.96)`); g.addColorStop(.55, `rgba(${rgb},.8)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, W, H * .62);
-    x.textAlign = 'left'; x.textBaseline = 'alphabetic'; let y = m + 40 * (W / 2160);
-    x.font = `500 ${30 * (W / 2160)}px 'JetBrains Mono'`; x.letterSpacing = (4 * (W / 2160)) + 'px'; x.fillStyle = dim; x.fillText('RECOGNISED IN SCHOLARSKY', m, y); x.letterSpacing = '0px';
-    y += 120 * (W / 2160); let fs = 118 * (W / 2160); x.font = `400 ${fs}px Newsreader`; while (x.measureText(hh.name).width > maxW && fs > 40) { fs -= 4; x.font = `400 ${fs}px Newsreader`; } x.fillStyle = ink; x.fillText(hh.name, m, y);
-    if (hh.inst) { y += 62 * (W / 2160); x.font = `400 ${36 * (W / 2160)}px 'Plus Jakarta Sans'`; x.fillStyle = dim; x.fillText(hh.inst, m, y); }
-    const wrap = (t, font, lh, col) => { x.font = font; x.fillStyle = col; const words = t.split(' '); let line = ''; for (const w of words) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > maxW && line) { y += lh; x.fillText(line, m, y); line = w; } else line = tst; } if (line) { y += lh; x.fillText(line, m, y); } };
-    y += 40 * (W / 2160); wrap(hh.line, `400 ${50 * (W / 2160)}px Newsreader`, 66 * (W / 2160), ink);
-    if (hh.topics) { y += 14 * (W / 2160); wrap(hh.topics, `italic 400 ${40 * (W / 2160)}px Newsreader`, 54 * (W / 2160), dim); }
+    const hh = opts.hero, z = W / 2160, m = 132 * z, maxW = W - 2 * m, rgb = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [7, 8, 12]).slice(0, 3).join(',');
+    const lay = draw => {
+      let y = m + 20 * z; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      const T = (t, font, col, xx, yy, ls = 0, al = 'left') => { if (!draw) return; x.font = font; x.fillStyle = col; x.letterSpacing = ls + 'px'; x.textAlign = al; x.fillText(t, xx, yy); x.letterSpacing = '0px'; x.textAlign = 'left'; };
+      const wrap = (t, font, lh, col) => { x.font = font; const words = t.split(' '); let line = ''; for (const w of words) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > maxW && line) { y += lh; T(line, font, col, m, y); line = w; } else line = tst; } if (line) { y += lh; T(line, font, col, m, y); } };
+      const hair = () => { if (draw) { x.fillStyle = dim; x.globalAlpha = .3; x.fillRect(m, y, maxW, Math.max(1, 2 * z)); x.globalAlpha = 1; } };
+      if (draw) { x.fillStyle = ink; x.beginPath(); x.arc(m + 9 * z, y - 10 * z, 9 * z, 0, 7); x.fill(); }
+      T('RECOGNISED IN SCHOLARSKY', `500 ${28 * z}px 'JetBrains Mono'`, dim, m + 36 * z, y, 5 * z);
+      y += 150 * z; let fs = 140 * z; x.font = `400 ${fs}px Newsreader`; while (x.measureText(hh.name).width > maxW && fs > 50 * z) { fs -= 4 * z; x.font = `400 ${fs}px Newsreader`; } T(hh.name, `400 ${fs}px Newsreader`, ink, m - 4 * z, y);
+      if (hh.inst) { y += 70 * z; T(hh.inst, `500 ${38 * z}px 'Plus Jakarta Sans'`, dim, m, y); }
+      y += 36 * z; wrap(hh.line, `italic 400 ${54 * z}px Newsreader`, 70 * z, ink);
+      if (hh.bridge) { y += 8 * z; wrap(hh.bridge, `400 ${36 * z}px 'Plus Jakarta Sans'`, 50 * z, dim); }
+      y += 64 * z; hair();
+      const cw = maxW / hh.stats.length; y += 112 * z;
+      hh.stats.forEach(([v, l], j) => { T(String(v), `500 ${84 * z}px 'JetBrains Mono'`, ink, m + j * cw, y); T(l.toUpperCase(), `500 ${26 * z}px 'JetBrains Mono'`, dim, m + j * cw, y + 52 * z, 4 * z); });
+      y += 108 * z; hair();
+      if (hh.topics.length) {
+        y += 76 * z; T(hh.tl, `500 ${26 * z}px 'JetBrains Mono'`, dim, m, y, 4 * z); T('THEIR PAPERS', `500 ${26 * z}px 'JetBrains Mono'`, dim, m + maxW, y, 4 * z, 'right');
+        for (const t of hh.topics) { y += 72 * z; if (draw) { x.fillStyle = t.c; x.beginPath(); x.arc(m + 11 * z, y - 13 * z, 11 * z, 0, 7); x.fill(); }
+          let nm = t.n; x.font = `500 ${40 * z}px 'Plus Jakarta Sans'`; while (x.measureText(nm).width > maxW - 260 * z && nm.length > 8) nm = nm.slice(0, -2).trimEnd() + '…';
+          T(nm, `500 ${40 * z}px 'Plus Jakarta Sans'`, ink, m + 44 * z, y); T(fmt(t.p), `500 ${38 * z}px 'JetBrains Mono'`, dim, m + maxW, y, 0, 'right'); }
+        if (hh.more) { y += 60 * z; T(hh.more, `italic 400 ${34 * z}px Newsreader`, dim, m + 44 * z, y); }
+      }
+      return y;
+    };
+    const yEnd = lay(false) + 40 * z;
+    const g = x.createLinearGradient(0, 0, 0, Math.min(H, yEnd + 320 * z)); g.addColorStop(0, `rgba(${rgb},.97)`); g.addColorStop(Math.min(.95, yEnd / (yEnd + 320 * z)), `rgba(${rgb},.9)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, W, Math.min(H, yEnd + 320 * z));
+    lay(true);
   } else {
   // colour key, drawn top-left on the image
   const keyItems = []; if (S.color === 'field') [...SSHset].sort((a, b) => a - b).forEach(f => keyItems.push([toHex(colourOf({ type: 'field', f, i: f })), D.fields[f].n]));
@@ -876,7 +896,12 @@ async function scholarCard(x) {
   lightScholar(x); await new Promise(r => setTimeout(r, RM ? 50 : 1300));
   const cap = (A.n + ' · among the most active scholars in ' + n + (L.some(e => e[0] === 't') ? ' topic' : ' subject') + (n > 1 ? 's' : '') + ', 2015-2025' + (A.inst ? ' · ' + A.inst : '')).toUpperCase();
   const tl = L.filter(e => e[0] === 't').map(e => D.topics[e[1]].n), sl = L.filter(e => e[0] === 's').map(e => D.subs[e[1]].n), names = (tl.length ? tl : sl);
-  const hero = { name: A.n, inst: [A.inst, A.cc].filter(Boolean).join(' · '), line: n === 1 ? 'Among the most active scholars in ' + names[0] + ', 2015 to 2025.' : 'Among the most active scholars in ' + n + (tl.length ? ' topics' : ' subjects') + ' of the humanities and social sciences, 2015 to 2025.', topics: n === 1 ? '' : names.slice(0, 4).join(' · ') + (names.length > 4 ? ' and ' + (names.length - 4) + ' more' : '') };
+  const tops = L.filter(e => e[0] === 't').sort((a, b) => b[2] - a[2]), subsL = L.filter(e => e[0] === 's').sort((a, b) => b[2] - a[2]), useT = tops.length > 0, rows = useT ? tops : subsL;
+  const fieldsOf = [...new Set(rows.map(e => (useT ? D.topics : D.subs)[e[1]].f))].map(f => D.fields[f].n);
+  const hero = { name: A.n, inst: [A.inst, A.cc].filter(Boolean).join(' · '), line: n === 1 ? 'Among the most active scholars in ' + names[0] + ', 2015 to 2025.' : 'Among the most active scholars in ' + n + (useT ? ' topics' : ' subjects') + ' of the humanities and social sciences, 2015 to 2025.',
+    bridge: fieldsOf.length > 1 ? 'A bridge between ' + fieldsOf.slice(0, -1).join(', ') + ' and ' + fieldsOf.at(-1) + '.' : '',
+    stats: [[fmt(A.w || 0), 'Works'], [fmt(A.ci || 0), 'Citations'], [A.h ?? '–', 'h-index']], tl: useT ? 'MOST ACTIVE IN THESE TOPICS' : 'MOST ACTIVE IN THESE SUBJECTS',
+    topics: rows.slice(0, 4).map(e => { const o = (useT ? D.topics : D.subs)[e[1]]; return { n: o.n, p: e[2], c: toHex(colourOf({ type: 'field', f: o.f, i: o.f })) }; }), more: rows.length > 4 ? 'and ' + (rows.length - 4) + ' more' : '' };
   return exportPNG(2160, 2160, { hero, caption: cap, file: 'scholarsky-' + A.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png' });
 }
 function lightKeyword(i) {
