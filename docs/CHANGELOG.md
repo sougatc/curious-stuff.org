@@ -4,7 +4,7 @@ All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM
 
 ## `v1.12.0 | 15-12-2026 | 22:31 IST`
 - **WhatsApp channel** (https://whatsapp.com/channel/0029VbEvDcaEawdyHWxkN31J), set once in `content/site.json` (`whatsappChannel`):
-  - **Footer, every page:** a "WhatsApp channel" row above the footer links with one line of copy and a "Follow on WhatsApp" pill in the header pill's style. On screens 900px and wider a small QR code sits beside it for readers on a computer.
+  - **Footer, every page:** a row above the footer links with a "Follow on WhatsApp" pill in the header pill's style. On screens 900px and wider a small QR code sits beside it for readers on a computer.
   - **End of a deep-dive:** a follow card after the story ("Get the next deep-dive on WhatsApp"), with a larger QR code on wide screens. Essays get it in place of the old "Stay updated" box, which keeps its RSS link as a second button. Interactive deep-dives get it from Part 3 of the Healthcare series onward with `withStoryFollow()` (inserted before Proof, the build unchanged); pages published before 15-12-2026 are not changed apart from the footer. A page with the card leaves out the footer's QR code so it shows one.
   - One source for the markup: `src/lib/channel.ts`; styles in `src/styles/follow.css` (global, so they also work inside `.wp`). Site tokens only; the WhatsApp glyph is drawn in the site ink (Simple Icons, CC0). The QR code is an inline SVG generated from the channel address and checked by decoding it; it always sits on a white plate so phone cameras read it in dark mode. No new outside requests, so the security policy is unchanged.
   - **Analytics:** clicks count as `social_click` with platform `WhatsApp` and `link_location` `footer` or `story`.

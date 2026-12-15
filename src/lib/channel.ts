@@ -27,12 +27,10 @@ const button = (location: 'footer' | 'story', cls: string, label = 'Follow on Wh
   `<a class="${cls}" href="${WHATSAPP_CHANNEL}" target="_blank" rel="noopener noreferrer" data-ga-social="WhatsApp" data-ga-location="${location}">` +
   `${glyph('cs-wa-glyph')}<span>${label}</span><span class="sr-only"> (opens WhatsApp)</span></a>`;
 
-/** Footer row: a line of copy, the follow pill and, on wide screens, a small QR code. */
+/** Footer row: the follow pill and, on wide screens, a small QR code (no copy: the button says it all). */
 export function footerFollowHtml(withQr = true): string {
   return (
     `<div class="cs-follow-foot">` +
-    `<div class="cs-follow-foot-copy"><p class="cs-follow-kicker">WhatsApp channel</p>` +
-    `<p class="cs-follow-line">New deep-dives on WhatsApp, the day they are published.</p></div>` +
     `<div class="cs-follow-foot-act">${button('footer', 'cs-follow-pill')}` +
     (withQr ? `<figure class="cs-qr cs-qr-sm" aria-hidden="true">${qr(88)}</figure>` : '') +
     `</div></div>`

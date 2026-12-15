@@ -17,12 +17,8 @@
 
 /* Footer row (every page) */
 .cs-follow-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px 24px; flex-wrap: wrap;
   padding-bottom: 20px; margin-bottom: 16px; border-bottom: 1px solid var(--border-hairline);
-}
-.cs-follow-foot-copy { min-width: 0; }
-.cs-follow-foot .cs-follow-line {
-  margin: 0; font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.45; color: var(--ink-primary);
 }
 .cs-follow-foot-act { display: flex; align-items: center; gap: 16px; }
 .cs-follow-foot .cs-follow-pill {
