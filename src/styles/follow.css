@@ -1,0 +1,74 @@
+/*
+ * WhatsApp channel follow blocks (markup: src/lib/channel.ts).
+ * Global on purpose: the same markup is placed inside interactive deep-dives (.wp), whose styles are scoped.
+ * Site tokens only. The QR code always sits on a white plate with dark modules, in both themes, so every
+ * phone camera can read it (inverted QR codes fail on some scanners).
+ */
+
+/* Shared parts */
+.cs-wa-glyph { flex: 0 0 auto; width: 18px; height: 18px; }
+.cs-follow-kicker, .cs-follow .cs-follow-kicker {
+  margin: 0 0 6px; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary);
+}
+.cs-qr { margin: 0; display: none; }
+.cs-qr-code { display: block; background: #FFFFFF; color: #0A0A0A; }
+@media (min-width: 900px) { .cs-qr { display: block; } }
+
+/* Footer row (every page) */
+.cs-follow-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  padding-bottom: 20px; margin-bottom: 16px; border-bottom: 1px solid var(--border-hairline);
+}
+.cs-follow-foot-copy { min-width: 0; }
+.cs-follow-foot .cs-follow-line {
+  margin: 0; font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.45; color: var(--ink-primary);
+}
+.cs-follow-foot-act { display: flex; align-items: center; gap: 16px; }
+.cs-follow-foot .cs-follow-pill {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-canvas); color: var(--ink-primary);
+  font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.cs-qr-sm .cs-qr-code { width: 88px; height: 88px; border: 1px solid var(--border-hairline); }
+
+/* End of a deep-dive */
+.cs-follow {
+  display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center;
+  border-top: 2px solid var(--border-strong); padding: 24px 0 8px; color: var(--ink-primary);
+}
+@media (min-width: 900px) { .cs-follow { grid-template-columns: 1fr auto; gap: 40px; } }
+.cs-follow .cs-follow-h {
+  margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(1.5rem, 3vw, 1.875rem); font-weight: 500;
+  line-height: 1.2; letter-spacing: -0.01em; color: var(--ink-primary); text-wrap: pretty;
+}
+.cs-follow .cs-follow-p {
+  margin: 0 0 20px; max-width: 34em; font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.6;
+  color: var(--ink-secondary);
+}
+.cs-follow-act { display: flex; flex-wrap: wrap; gap: 12px; }
+.cs-follow .cs-follow-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px;
+  background: var(--ink-primary); color: var(--bg-canvas); border: 1px solid var(--ink-primary);
+  font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 600; text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.cs-follow .cs-follow-btn-2 { background: var(--bg-canvas); color: var(--ink-primary); border-color: var(--border-strong); }
+.cs-qr-lg { text-align: center; }
+.cs-qr-lg .cs-qr-code { width: 132px; height: 132px; margin: 0 auto; border: 1px solid var(--border-hairline); }
+.cs-follow .cs-qr-lg figcaption {
+  margin-top: 8px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-secondary);
+}
+/* Interactive deep-dives: the card sits in its own reading-width band after the story. */
+.cs-follow-wrap { max-width: 760px; margin: 0 auto; padding: 56px 24px 24px; }
+
+@media (max-width: 480px) {
+  .cs-follow .cs-follow-btn { width: 100%; }
+}
+@media (hover: hover) {
+  .cs-follow-foot .cs-follow-pill:hover, .cs-follow .cs-follow-btn-2:hover { background: var(--ink-primary); color: var(--bg-canvas); }
+  .cs-follow .cs-follow-btn:not(.cs-follow-btn-2):hover { background: var(--bg-canvas); color: var(--ink-primary); }
+}
+a.cs-follow-pill:focus-visible, .cs-follow a.cs-follow-btn:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cs-follow-foot .cs-follow-pill, .cs-follow .cs-follow-btn { transition: none; } }

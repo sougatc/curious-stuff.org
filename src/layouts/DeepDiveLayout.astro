@@ -2,10 +2,11 @@
 import BaseLayout from './BaseLayout.astro';
 import site from '../../content/site.json';
 import { formatDate } from '../lib/deep-dives';
+import { storyFollowHtml } from '../lib/channel';
 const { frontmatter } = Astro.props;
 const themeName = site.themes.find((t) => t.slug === frontmatter.theme)?.name ?? frontmatter.theme;
 ---
-<BaseLayout title={frontmatter.title} description={frontmatter.summary} type="article" article={{ headline: frontmatter.title, datePublished: frontmatter.date, dateModified: frontmatter.updated, section: themeName }}>
+<BaseLayout title={frontmatter.title} description={frontmatter.summary} type="article" article={{ headline: frontmatter.title, datePublished: frontmatter.date, dateModified: frontmatter.updated, section: themeName }} storyFollow>
   <div id="read-progress" style="position:fixed; top:0; left:0; height:2px; background:var(--ink-primary); width:0%; z-index:100;"></div>
 
   <article class="reading-col">
@@ -32,14 +33,7 @@ const themeName = site.themes.find((t) => t.slug === frontmatter.theme)?.name ??
       <slot />
     </div>
 
-    <section class="surface" style="margin-top: 48px;">
-      <div class="meta-label" style="margin-bottom: 6px;">STAY UPDATED</div>
-      <h2 style="font-size: 1.2rem; margin-bottom: 8px;">Get new Deep-Dives by email or RSS</h2>
-      <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 14px;">
-        No noise, no tracking pixels: just a note when a new investigation or dataset ships.
-      </p>
-      <a href="/rss.xml" class="btn-primary">Subscribe via RSS</a>
-    </section>
+    <div style="margin-top: 56px;" set:html={storyFollowHtml({ rss: true })} />
   </article>
 
   <script is:inline>
