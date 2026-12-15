@@ -3,12 +3,12 @@
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
 ## `v1.13.1 | 16-12-2026 | 04:40 IST`
-- **The SSH Atlas is now Scholarscape**, "a global atlas for the humanities and social sciences", named like DataFix:
-  - Address `/resources/scholarscape/`. The old `/resources/ssh-atlas/` redirects there (301), so shared links and saved views (`#v=...`) keep working.
-  - Resources card: Scholarscape, type Tool, still ○ Beta, with the new one-line description.
-  - In the tool: the masthead reads "Scholarscape" with the tagline, and its kicker links to Home and Resources; the loading screen, guide, share title, image credit strip, PNG metadata and download file names (`scholarscape-...png`) use the new name.
-  - **Scholars are recognised, not ranked:** lists carry no rank numbers or league-table wording; a scholar's card says "Recognised in Scholarscape" and where they are among the most active voices (naming the topic, and noting when their work bridges fields), with "See their map" (lights up their topics) and "Download their card" (a 2160 x 2160 PNG with their name, institution, topics and the credit strip, for sharing). An "Is this you?" note explains how to claim and correct an OpenAlex profile and how to ask to be left out. Ranking bars everywhere drop "Bottom N%" wording. The guide and the method page explain the approach.
-  - Files moved to `src/tools/scholarscape/`, `public/data/scholarscape/`, `src/pages/resources/scholarscape/` and `public/images/og/scholarscape.jpg`.
+- **The SSH Atlas is now ScholarSky**, "a global atlas for the humanities and social sciences", named like DataFix:
+  - Address `/resources/scholarsky/`. The old `/resources/ssh-atlas/` redirects there (301), so shared links and saved views (`#v=...`) keep working.
+  - Resources card: ScholarSky, type Tool, still ○ Beta, with the new one-line description.
+  - In the tool: the masthead reads "ScholarSky" with the tagline, and its kicker links to Home and Resources; the loading screen, guide, share title, image credit strip, PNG metadata and download file names (`scholarsky-...png`) use the new name.
+  - **Scholars are recognised, not ranked:** lists carry no rank numbers or league-table wording; a scholar's card says "Recognised in ScholarSky" and where they are among the most active voices (naming the topic, and noting when their work bridges fields), with "See their map" (lights up their topics) and "Download their card" (a 2160 x 2160 PNG with their name, institution, topics and the credit strip, for sharing). An "Is this you?" note explains how to claim and correct an OpenAlex profile and how to ask to be left out. Ranking bars everywhere drop "Bottom N%" wording. The guide and the method page explain the approach.
+  - Files moved to `src/tools/scholarsky/`, `public/data/scholarsky/`, `src/pages/resources/scholarsky/` and `public/images/og/scholarsky.jpg`.
 
 ## `v1.13.0 | 16-12-2026 | 04:10 IST`
 - **SSH Atlas (beta)** at `/resources/ssh-atlas/`, listed first on Resources (type Atlas, status ○ Beta). An interactive 3D atlas of research in the social sciences and humanities from OpenAlex data (CC0):
