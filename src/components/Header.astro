@@ -1,12 +1,12 @@
 ---
 import site from '../../content/site.json';
 const currentPath = Astro.url.pathname;
-// Social profiles and the support link (top right on desktop, inside the menu on phones).
+// Social profiles (X last: it is the curator's personal handle) and the support link (top right on desktop, inside the menu on phones).
 // data-ga-social / data-ga-support are counted by Analytics.astro as social_click / support_click.
 const social = [
   { label: 'Instagram', href: 'https://www.instagram.com/curios.stuff', handle: '@curios.stuff' },
-  { label: 'X', href: 'https://x.com/sougat18', handle: '@sougat18' },
   { label: 'WhatsApp', href: site.whatsappChannel, handle: 'Channel' },
+  { label: 'X', href: 'https://x.com/sougat18', handle: '@sougat18' },
 ];
 const support = { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/sougatc91' };
 ---
