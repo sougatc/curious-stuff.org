@@ -6,7 +6,7 @@ All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM
 - **WhatsApp follow, placement:**
   - **Footer:** the "Follow on WhatsApp" pill and QR code now sit on the right on tablets and computers, in line with the licence link below. On phones the pill spans the column.
   - **Header:** "WhatsApp" joins Instagram and X in the top-right links on computers (hidden on tablets, like the others), and appears as "WhatsApp Channel" in the phone menu.
-  - **Phone menu:** a space now separates each network from its handle ("Instagram @curios.stuff" read as one word).
+  - **Phone menu:** the social links are now a list, one network per row: the name on the left, the handle on the right, with hairlines like the menu links above (they used to run together, "Instagram@curios.stuff").
 
 ## `v1.12.0 | 15-12-2026 | 22:31 IST`
 - **WhatsApp channel** (https://whatsapp.com/channel/0029VbEvDcaEawdyHWxkN31J), set once in `content/site.json` (`whatsappChannel`):

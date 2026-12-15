@@ -72,7 +72,7 @@ const support = { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/soug
     <div class="drawer-social">
       {social.map((sl) => (
         <a href={sl.href} class="social-link no-underline mono" target="_blank" rel="noopener noreferrer me" data-ga-social={sl.label}>
-          {sl.label} <span aria-hidden="true">{sl.handle}</span><span class="sr-only"> (opens in a new tab)</span>
+          <span class="ds-name">{sl.label}</span><span class="ds-handle" aria-hidden="true">{sl.handle} ↗</span><span class="sr-only"> (opens in a new tab)</span>
         </a>
       ))}
     </div>
@@ -104,8 +104,10 @@ const support = { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/soug
   .social-link:focus-visible, .support-pill:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
   .drawer-extra { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; padding-bottom: 32px; }
   .drawer-extra .support-pill { margin-left: 0; align-self: flex-start; }
-  .drawer-social { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-  .drawer-social .social-link { padding: 0; font-size: 0.875rem; gap: 6px; }
+  /* Phone menu: one network per row, name on the left, handle on the right, like the menu links above. */
+  .drawer-social { display: flex; flex-direction: column; margin-top: 12px; border-top: 1px solid var(--border-hairline); }
+  .drawer-social .social-link { justify-content: space-between; gap: 16px; min-height: 52px; padding: 0; border-bottom: 1px solid var(--border-hairline); font-size: 0.9375rem; color: var(--ink-primary); }
+  .drawer-social .ds-handle { color: var(--ink-secondary); font-size: 0.875rem; }
   .mobile-menu-btn { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--ink-primary); padding: 6px 12px; min-height: 44px; font-size: 0.8125rem; cursor: pointer; }
   /* Black logo in light mode, white logo in dark mode. :global() because the theme attribute sits on <html>,
      outside this component, and Astro would otherwise scope it away. */
