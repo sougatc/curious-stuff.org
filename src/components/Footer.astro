@@ -1,8 +1,12 @@
 ---
 import site from '../../content/site.json';
+import { footerFollowHtml } from '../lib/channel';
 const isHome = Astro.url.pathname === '/';
+// Pages that end with the follow card (src/lib/channel.ts) skip the footer's QR code, so a page shows one.
+const { followQr = true } = Astro.props;
 ---
 <footer class="site-footer">
+  <div class="container" set:html={footerFollowHtml(followQr)} />
   <div class="container footer-inner">
     <div class="footer-brand mono">
       <div>curios-stuff.org · Built in India, looking everywhere</div>

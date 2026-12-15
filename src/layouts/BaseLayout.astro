@@ -8,6 +8,7 @@ import '../styles/tokens.css';
 import '../styles/accessibility.css';
 import '../styles/global.css';
 import '../styles/motion.css';
+import '../styles/follow.css';
 import site from '../../content/site.json';
 
 interface Props {
@@ -24,6 +25,8 @@ interface Props {
   noindex?: boolean;
   /** Deep-dives: adds Article structured data (author, dates, licence). Dates as stored, DD-MM-YYYY. */
   article?: { headline: string; datePublished: string; dateModified?: string; section?: string };
+  /** The page ends with the WhatsApp follow card (src/lib/channel.ts): the footer then leaves out its QR code. */
+  storyFollow?: boolean;
 }
 const {
   title,
@@ -34,6 +37,7 @@ const {
   type = 'website',
   noindex = false,
   article,
+  storyFollow = false,
 } = Astro.props;
 // One canonical host (www redirects here) and trailing-slash URLs, as Cloudflare serves them.
 const SITE = 'https://curios-stuff.org';
@@ -55,7 +59,7 @@ const graph: Record<string, unknown>[] = [
     logo: { '@type': 'ImageObject', url: `${SITE}/images/brand/icon-512.png`, width: 512, height: 512 },
     email: 'help@curios-stuff.org',
     founder: { '@id': `${SITE}/#founder` },
-    sameAs: ['https://www.instagram.com/curios.stuff', 'https://x.com/sougat18'],
+    sameAs: ['https://www.instagram.com/curios.stuff', 'https://x.com/sougat18', site.whatsappChannel],
   },
   {
     '@type': 'Person',
@@ -151,7 +155,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <main id="main" tabindex="-1" class={bleed ? undefined : 'container'} style={bleed ? 'flex: 1;' : 'padding-top: 40px; padding-bottom: 64px; flex: 1;'}>
       <slot />
     </main>
-    <Footer />
+    <Footer followQr={!storyFollow} />
     <ConsentNotice />
     <script>
       import '../scripts/site.js';

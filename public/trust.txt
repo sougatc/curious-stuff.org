@@ -4,4 +4,5 @@
 
 social=https://www.instagram.com/curios.stuff
 social=https://x.com/sougat18
+social=https://whatsapp.com/channel/0029VbEvDcaEawdyHWxkN31J
 contact=https://curios-stuff.org/about/#contact

@@ -1,8 +1,9 @@
 {
-  "version": "v1.11.4",
-  "buildDate": "14-12-2026",
-  "buildTime": "22:13 IST",
+  "version": "v1.12.0",
+  "buildDate": "15-12-2026",
+  "buildTime": "22:31 IST",
   "siteTitle": "curios-stuff.org",
+  "whatsappChannel": "https://whatsapp.com/channel/0029VbEvDcaEawdyHWxkN31J",
   "tagline": "Deep-dives, open prototypes, and verifiable research across systems, culture, and technology.",
   "subTagline": "A lightweight, distraction-free editorial workshop built in India, looking everywhere.",
   "nav": [
