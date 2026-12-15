@@ -2,6 +2,13 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.13.1 | 16-12-2026 | 04:40 IST`
+- **The SSH Atlas is now Scholarscape**, "a global atlas for the humanities and social sciences", named like DataFix:
+  - Address `/resources/scholarscape/`. The old `/resources/ssh-atlas/` redirects there (301), so shared links and saved views (`#v=...`) keep working.
+  - Resources card: Scholarscape, type Tool, still ○ Beta, with the new one-line description.
+  - In the tool: the masthead reads "Scholarscape" with the tagline, and its kicker links to Home and Resources; the loading screen, guide, share title, image credit strip, PNG metadata and download file names (`scholarscape-...png`) use the new name.
+  - Files moved to `src/tools/scholarscape/`, `public/data/scholarscape/`, `src/pages/resources/scholarscape/` and `public/images/og/scholarscape.jpg`.
+
 ## `v1.13.0 | 16-12-2026 | 04:10 IST`
 - **SSH Atlas (beta)** at `/resources/ssh-atlas/`, listed first on Resources (type Atlas, status ○ Beta). An interactive 3D atlas of research in the social sciences and humanities from OpenAlex data (CC0):
   - Universe, Topics (1,523) and Keywords views; nine starting points; colour by field, subject, growth, citations, open access or size; filters; a 2000 to 2025 timeline; Surprise me (322 facts); search; list view; a how-to guide and a method, sources and disclaimer page.
