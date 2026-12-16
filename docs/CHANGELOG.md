@@ -2,6 +2,11 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.15.0 | 16-12-2026 | 13:58 IST`
+- **ScholarSky API and MCP server (3.3):** a free, read-only API at `/api/scholarsky/v1` and an MCP server at `/api/scholarsky/mcp`, served by a separate Cloudflare Worker (`scholarsky-api`, source in github.com/sougatc/scholarsky `worker/`) that reads about 6,000 small pre-split files published here under `public/data/scholarsky/api/v1/`. Every response carries the required credit to ScholarSky and OpenAlex.
+- **Usage metrics:** anonymous counts (endpoint or tool, client family, country, status, time; no IP addresses or search words) in Workers Analytics Engine and Workers Observability. The About page's "Analytics and privacy" section says so.
+- ScholarSky short links `#s=t123` open a topic card.
+
 ## `v1.14.1 | 16-12-2026 | 13:53 IST`
 - **Resources:** card descriptions are justified with hyphenation, so their right edges line up evenly.
 
