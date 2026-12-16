@@ -2,11 +2,11 @@
 <div id="vignette" aria-hidden="true"></div>
 <div id="labels" aria-hidden="true"></div>
 <div id="hovertip" aria-hidden="true"></div>
-<div id="load"><div class="in"><div class="mono">curios-stuff.org · Open research atlas</div><h2>Atlas of the social sciences<br><em>and humanities</em></h2><div id="bar"><i></i></div><p id="loadmsg">Loading the map</p></div></div>
+<div id="load"><div class="in"><div class="mono">curios-stuff.org · Resources</div><h2>ScholarSky<br><em>A global atlas for the humanities and social sciences</em></h2><div id="bar"><i></i></div><p id="loadmsg">Loading the map</p></div></div>
 
 <header id="mast">
-  <div class="kick mono"><a href="/" class="home" aria-label="curios-stuff.org home">curios-stuff.org</a> <i></i> Open research atlas</div>
-  <h1>Atlas of the social sciences <br><em>and humanities</em></h1>
+  <div class="kick mono"><a href="/" class="home" aria-label="curios-stuff.org home">curios-stuff.org</a> <i></i> <a href="/resources/" class="home">Resources</a></div>
+  <h1>ScholarSky <em>A global atlas for the humanities and social sciences</em></h1>
   <p id="state" class="mono" aria-live="polite"></p>
 </header>
 
@@ -19,7 +19,7 @@
   <div class="tabs glass" role="group" aria-label="View">
     <span class="ind" aria-hidden="true"></span>
     <button data-view="universe" aria-pressed="false" data-tip="All research: 4 domains, 26 fields and 252 subjects, sized by papers.">Universe</button>
-    <button data-view="topics" aria-pressed="true" data-tip="1,573 topics in the social sciences and humanities. Linked when papers are tagged with both.">Topics</button>
+    <button data-view="topics" aria-pressed="true" data-tip="1,523 topics in the social sciences and humanities. Linked when papers are tagged with both.">Topics</button>
     <button data-view="keywords" aria-pressed="false" data-tip="The 420 most-used keywords, placed near the subjects that use them.">Keywords</button>
   </div>
   <button id="surprise" class="btn pri" data-tip="Show a fact drawn from the data, with the view that explains it. Press again for another."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>Surprise me</span></button>
@@ -158,7 +158,7 @@
 </section>
 <span class="cm" id="cm1" aria-hidden="true">1</span><span class="cm" id="cm2" aria-hidden="true">2</span><span class="cm" id="cm3" aria-hidden="true">3</span>
 
-<div id="about" class="mono"><span id="built"></span><span class="row"><button id="methodbtn">Method and sources</button><button id="guidebtn">Guide</button></span></div>
+<div id="about" class="mono"><span id="built"></span><span class="row"><button id="covbtn">Data coverage</button><button id="methodbtn">Method and sources</button><button id="guidebtn">Guide</button></span></div>
 <section id="sharepop" class="glass" role="dialog" aria-labelledby="shh">
   <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="mono" style="color:var(--dim)">Share</div><h3 id="shh">Link to this exact view</h3>
@@ -172,11 +172,12 @@
 
 <div class="modal" id="howto" role="dialog" aria-modal="true" aria-labelledby="hh"><div>
   <button class="x" aria-label="Close guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="mono">Guide</div><h2 id="hh">How to use the atlas</h2>
+  <div class="mono">Guide</div><h2 id="hh">How to use ScholarSky</h2>
   <p style="color:var(--dim)">Short answers to common questions. Click a question to open it. For where the data comes from and how it is measured, see <button class="linkbtn" id="howmethod">Method, sources and disclaimer</button>.</p>
   <div class="faq">
     <h3>Getting started</h3>
     <details open><summary>What is this?</summary><p>A map of what researchers in the social sciences and humanities write about. Every dot is a topic, subject or keyword. Big dots have more papers. Dots that sit close together, or are joined by a line, are often studied together. All numbers come from OpenAlex, a free, open index of scholarly papers.</p></details>
+    <details><summary>What data is included, and what is not?</summary><ul><li>1,523 topics and 58 subjects in the social sciences and humanities.</li><li>Paper counts for 2000 to 2025; journals, scholars, institutions, publishers, funders and lenses for 2015 to 2025.</li><li>The 10 most active journals, scholars and institutions per topic and subject: short lists, not complete ones.</li><li>OpenAlex has gaps in non-English work, books and many Global South journals, and its author profiles can contain errors.</li><li>The atlas quartile is not an official ranking.</li></ul><p>Full detail: <button class="lnk" data-cov>Method › What the data covers</button>.</p></details>
     <details><summary>How do I move, resize or hide the panels?</summary><ul><li><b>Move:</b> drag a panel by its title bar.</li><li><b>Resize:</b> drag its bottom-right corner.</li><li><b>Shrink:</b> press – to fold it to its title bar; press again to open it.</li><li><b>Hide or show:</b> use the buttons at the top right (Explore, Themes, Focus), or press <kbd>H</kbd> to hide everything and see only the map.</li><li><b>Start again:</b> Themes › Reset panels. The atlas remembers your layout on this device.</li></ul></details>
     <details><summary>Can I change the colours or the look?</summary><p>Yes. Press the half-circle button at the top right. Choose a whole theme (background, panels and dots together) such as Deep space, Paper or High contrast, then, if you like, a different set of node colours. There are colour-blind-safe themes for dark and light backgrounds. You can also turn links, labels, glow and stars on or off, and make every dot larger or smaller.</p></details>
     <details><summary>How do I move around?</summary><ul><li><b>Mouse:</b> drag to turn, scroll to zoom, right-drag (or Shift and drag) to slide sideways.</li><li><b>Touch screen:</b> drag with one finger to turn, pinch to zoom, drag with two fingers to slide.</li><li><b>Lost?</b> Press <b>Reset view</b> at the foot of the Explore panel, or <kbd>Esc</kbd>.</li></ul></details>
@@ -185,7 +186,7 @@
     <details><summary>How do I find a particular topic or word?</summary><p>Type in the search box at the top (shortcut <kbd>/</kbd>). Pick a result with the mouse, or with the arrow keys and <kbd>Enter</kbd>. The atlas flies to it and opens its panel.</p></details>
     <details><summary>What does "Surprise me" do?</summary><p>It picks one of more than 300 facts computed from the data, such as the fastest-growing topic in a subject or a strong bridge between two fields. It sets up the map to show it and flies there. Press <b>Another surprise</b> for the next one; you will not see the same fact twice until you have seen them all. Each fact has a link to check it in OpenAlex.</p></details>
     <h3>Views</h3>
-    <details><summary>What are Universe, Topics and Keywords?</summary><ul><li><b>Universe:</b> all of research: 4 domains, 26 fields and 252 subjects. Useful to see where the social sciences and humanities sit next to medicine, physics and the rest.</li><li><b>Topics:</b> the 1,573 topics in the social sciences and humanities. Each field forms its own cluster.</li><li><b>Keywords:</b> the 420 most-used keywords, each placed near the subjects that use it. Grey dots are subjects.</li></ul></details>
+    <details><summary>What are Universe, Topics and Keywords?</summary><ul><li><b>Universe:</b> all of research: 4 domains, 26 fields and 252 subjects. Useful to see where the social sciences and humanities sit next to medicine, physics and the rest.</li><li><b>Topics:</b> the 1,523 topics in the social sciences and humanities. Each field forms its own cluster.</li><li><b>Keywords:</b> the 420 most-used keywords, each placed near the subjects that use it. Grey dots are subjects.</li></ul></details>
     <details><summary>What do size, colour and lines mean?</summary><ul><li><b>Size:</b> papers in the year on the timeline (Time · Zoom tab on the right; change it under Explore › Colour › Size by).</li><li><b>Colour:</b> whatever you choose under "Colour by"; the Key underneath explains it.</li><li><b>Lines:</b> papers about one topic are often also tagged with the other.</li><li><b>Position:</b> a guide to closeness, not an exact measurement.</li></ul></details>
     <h3>Filters and colours</h3>
     <details><summary>What are the four tabs in Explore?</summary><ul><li><b>Start:</b> nine ready-made ways into the map.</li><li><b>Colour:</b> what the colours and sizes show, and how to read the map.</li><li><b>Filter:</b> narrow by field, subject, trend and number shown.</li><li><b>Keywords:</b> the fastest rising and fading keywords for the current filter.</li></ul></details>
@@ -196,12 +197,13 @@
     <details><summary>What are rising and fading keywords?</summary><p>Keywords whose papers a year changed most between 2015–18 and 2022–25, among those with at least 150 papers in 2025. Click one to see where it is used.</p></details>
     <h3>Going deeper</h3>
     <details><summary>How do I see journals, publishers, scholars or funders?</summary><p>Click any topic or subject, then use the tabs in its card: Overview, Journals, Publishers, Scholars, Institutions, Funders. Click a journal, scholar, institution or publisher to open its own card, then keep going: each card lists the topics and subjects where it leads. Press <b>Back</b> to retrace your steps.</p></details>
-    <details><summary>What is the "atlas quartile"?</summary><p>A quartile the atlas calculates itself from OpenAlex citations, within each subject. It is not the official Scimago or Clarivate quartile. Each journal card has a link to check the official Scimago ranking.</p></details>
+    <details><summary>I'm a scholar listed here. What does it mean?</summary><p>Your name appears where you are among the most active authors on a topic or subject, by papers recorded in OpenAlex for 2015 to 2025. It is a recognition of where you work, not a score of its quality. Your card shows your map across the atlas, lets you download it as an image to share, and explains how to claim and correct your OpenAlex profile. To be left out, write to help@curios-stuff.org.</p></details>
+    <details><summary>What is the "atlas quartile"?</summary><p>A quartile ScholarSky calculates itself from OpenAlex citations, within each subject. It is not the official Scimago or Clarivate quartile. Each journal card has a link to check the official Scimago ranking.</p></details>
     <details><summary>What are lenses?</summary><p>Under Explore › Colour, a lens colours every dot by one more measure: for example the share of papers with an author in India, at a Global South institution or in industry; international collaboration; single-author papers; diamond open access; non-English papers; books; the most cited; or a UN Sustainable Development Goal. The key at the bottom shows the range.</p></details>
     <h3>Reading it fairly</h3>
-    <details><summary>Does a big or growing dot mean a topic is better?</summary><p>No. The atlas shows how much is published, not quality, value or truth. A shrinking topic may be mature, renamed, or published mainly in books, which OpenAlex covers less fully.</p></details>
-    <details><summary>Why might a number differ from OpenAlex today?</summary><p>OpenAlex keeps adding and reclassifying papers. The atlas uses data retrieved on the date shown at the bottom right. Every panel's "Check these numbers in OpenAlex" link shows today's live count.</p></details>
-    <details><summary>Where does the data come from, and how often is it updated?</summary><p>From OpenAlex (CC0 licence). The atlas is rebuilt from fresh OpenAlex data from time to time; the retrieval date is always shown. See "Sources, method and disclaimer" for details.</p></details>
+    <details><summary>Does a big or growing dot mean a topic is better?</summary><p>No. ScholarSky shows how much is published, not quality, value or truth. A shrinking topic may be mature, renamed, or published mainly in books, which OpenAlex covers less fully.</p></details>
+    <details><summary>Why might a number differ from OpenAlex today?</summary><p>OpenAlex keeps adding and reclassifying papers. ScholarSky uses data retrieved on the date shown at the bottom right. Every panel's "Check these numbers in OpenAlex" link shows today's live count.</p></details>
+    <details><summary>Where does the data come from, and how often is it updated?</summary><p>From OpenAlex (CC0 licence). ScholarSky is rebuilt from fresh OpenAlex data from time to time; the retrieval date is always shown. See "Sources, method and disclaimer" for details.</p></details>
     <h3>Access</h3>
     <details><summary>Can I use it with a keyboard or a screen reader?</summary><ul><li><kbd>Tab</kbd> moves through every control; <kbd>Enter</kbd> or <kbd>Space</kbd> presses it.</li><li><kbd>/</kbd> jumps to search, <kbd>?</kbd> opens this guide, <kbd>H</kbd> hides or shows the panels, <kbd>T</kbd> opens time and zoom, <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> zoom, <kbd>Esc</kbd> closes dialogs and clears a selection.</li><li><b>List view</b> (foot of the Explore panel) lists everything on screen as text, largest first; choosing an item opens its panel, which is read aloud.</li><li>Movement is reduced if your device asks for reduced motion.</li></ul></details>
     <details><summary>Does it work on a phone?</summary><p>Yes. Use the buttons at the top to open Explore or Themes as a sheet at the bottom of the screen. Tap a dot to open its details. Time and zoom are in the tab on the right edge; switch views with the buttons at the top.</p></details>
@@ -214,7 +216,19 @@
   <h3>Source</h3>
   <p>Every number comes from <a href="https://openalex.org">OpenAlex</a>, a free and open index of about 250 million scholarly works run by the non-profit OurResearch, released under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Retrieved from the OpenAlex API (api.openalex.org) on <span id="pulled"></span>.</p>
   <p style="font-size:14px;color:var(--dim)">Cite OpenAlex as: Priem, J., Piwowar, H., &amp; Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts. arXiv:2205.01833.</p>
-  <h3>How the categories are made (by OpenAlex)</h3>
+<h3 id="coverage">What the data covers, and what it does not</h3>
+  <ul>
+    <li><b>Scope:</b> the social sciences and humanities as OpenAlex defines them: 1,523 topics and 58 subjects. The Universe view shows the rest of research at domain, field and subject level only.</li>
+    <li><b>Years:</b> paper counts run from 2000 to 2025. Journals, publishers, scholars, institutions, funders and lenses cover 2015 to 2025. The latest year can still be filling in.</li>
+    <li><b>Journals, scholars and institutions:</b> the 10 with the most papers in each topic and subject. These are short lists, not complete ones, so many active people and venues are not shown.</li>
+    <li><b>Publishers:</b> the owners of the listed journals. <b>Funders:</b> those named most often in each topic's papers, as recorded by OpenAlex.</li>
+    <li><b>Lenses:</b> author country, international collaboration, Global South, industry and government authors, single-author papers, authors per paper, papers not in English, books and chapters, top 10% and top 1% cited, diamond open access, UN goals, publishers and funders, all for 2015 to 2025.</li>
+    <li><b>Keywords:</b> the 420 most used are on the map, from 2,000 collected.</li>
+    <li><b>Known gaps:</b> OpenAlex records fewer papers in languages other than English, in books and in many Global South journals. Author profiles can merge or split people by mistake, and topics are assigned by a machine.</li>
+    <li><b>Not official rankings:</b> the atlas quartile is calculated here and is not the Scimago or Clarivate quartile. Lists show activity, not quality.</li>
+    <li><b>Freshness:</b> retrieved from OpenAlex on the date shown at the foot of the page and refreshed by hand, so it can lag the live index.</li>
+  </ul>
+    <h3>How the categories are made (by OpenAlex)</h3>
   <ul>
     <li><b>Topics</b> were built by OpenAlex with CWTS at Leiden University by clustering papers on their citations; a language model named and described each cluster (<a href="https://help.openalex.org/data/topics/">OpenAlex topic documentation</a>).</li>
     <li><b>Subjects, fields and domains</b> follow Scopus's ASJC subject categories: 4 domains, 26 fields, 252 subjects and 4,516 topics.</li>
@@ -223,7 +237,7 @@
   </ul>
   <h3>How this atlas measures</h3>
   <ul>
-    <li><b>Topics view:</b> the 1,573 topics in OpenAlex's Social Sciences domain, which also holds the humanities, economics, psychology and business.</li>
+    <li><b>Topics view:</b> the 1,523 topics with recorded papers in OpenAlex's Social Sciences domain (of 1,573; the 50 with none are left out), which also holds the humanities, economics, psychology and business.</li>
     <li><b>Size:</b> papers whose main topic is that node, in the year on the slider (or all years, if chosen).</li>
     <li><b>Links:</b> two topics are linked when papers about one are often also tagged with the other (2015–2025); each node keeps its strongest partners.</li>
     <li><b>Position:</b> fields form clusters, subjects sit inside them, and linked topics are pulled together. The layout is computed once from these links; distance is a guide, not a measurement.</li>
@@ -237,6 +251,7 @@
     <li><b>Journal profiles</b> (h-index, 2-year citations per paper, works, open-access status, DOAJ listing, APC) and <b>scholar profiles</b> (h-index, works, citations, last known institution, ORCID) come from OpenAlex's source and author records. Author profiles whose names are institutions, or with an h-index under 2 and fewer than 10 citations, are left out as likely mis-matches.</li>
     <li><b>Atlas quartile (calculated):</b> a journal's position among the leading journals of a subject in this atlas, ranked by OpenAlex 2-year citations per paper, split into four equal groups. It is not an official ranking. Official quartiles come from <a href="https://www.scimagojr.com">Scimago (SJR)</a> and Clarivate's Journal Citation Reports, which use other data and methods; every journal card links to its Scimago page.</li>
     <li><b>Research profile and lenses:</b> shares of papers with an author in a given country, at a Global South institution, at a company or government body, in two or more countries; single-author share and authors per paper; language; books and chapters; open-access route (diamond, gold, hybrid, bronze, green, closed); top 10% and top 1% most cited (OpenAlex normalised citation percentile); links to UN Sustainable Development Goals (OpenAlex classifier); study designs; and papers disclosing AI use. Affiliation-based shares use only papers with a known affiliation.</li>
+    <li><b>Scholars</b> appear where they are among the ten most active authors of a topic or subject (papers, 2015 to 2025). ScholarSky shows no league table of people: lists carry no rank numbers, and cards describe where a scholar is active, not how they compare. Profiles can be claimed and corrected on OpenAlex, and anyone can ask to be left out (help@curios-stuff.org).</li>
     <li><b>Funding</b> is recorded mainly when publishers deposit it with Crossref, so it is sparse in the social sciences and humanities; absence does not mean no funding.</li>
   </ul>
   <h3>Check any number yourself</h3>

@@ -3,3 +3,7 @@
 /c/p  /card/?utm_source=printed-card&utm_medium=qr&utm_campaign=visiting-card  302
 /c/d  /card/?utm_source=digital-card&utm_medium=qr&utm_campaign=visiting-card  302
 /c/n  /card/?utm_source=nfc-tag&utm_medium=nfc&utm_campaign=visiting-card  302
+
+# ScholarSky was first published as the SSH Atlas; old links (and shared #v= views) keep working.
+/resources/ssh-atlas/  /resources/scholarsky/  301
+/resources/ssh-atlas  /resources/scholarsky/  301

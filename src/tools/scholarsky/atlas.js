@@ -1,4 +1,4 @@
-// SSH Atlas (Atlas of the social sciences and humanities). Source of truth: the atlas project's src/atlas.js; copied here by port_astro.py.
+// ScholarSky (a global atlas for the humanities and social sciences). Source of truth: the atlas project's src/atlas.js; copied here by port_astro.py.
 import * as THREE from './vendor/three.module.min.js';
 const ROOT = document.getElementById('atlas-root');
 const BASE = (ROOT && ROOT.dataset.base) || '';
@@ -423,7 +423,7 @@ function metricRow(label, shown, v, kind, m, noun, log) {
   const f = x => log ? Math.log10(Math.max(1, x)) : x, lo = f(arr[0]), hi = f(arr.at(-1));
   const pos = r, med = .5;
   const p = Math.round(r * 100);
-  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${(pos * 100).toFixed(1)}%"></u><s style="left:${(med * 100).toFixed(1)}%"></s><i style="left:${(pos * 100).toFixed(1)}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '%' : 'Bottom ' + Math.max(1, p) + '%'} of ${arr.length.toLocaleString('en')} ${noun}</span><span>median ${m === 'g' ? pct(arr[arr.length >> 1]) : m === 'oa' ? Math.round(arr[arr.length >> 1] * 100) + '%' : m === 'c' ? arr[arr.length >> 1] : fmt(arr[arr.length >> 1])}</span></div></div>`;
+  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${(pos * 100).toFixed(1)}%"></u><s style="left:${(med * 100).toFixed(1)}%"></s><i style="left:${(pos * 100).toFixed(1)}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '% of ' + arr.length.toLocaleString('en') + ' ' + noun : 'Compared with ' + arr.length.toLocaleString('en') + ' ' + noun}</span><span>median ${m === 'g' ? pct(arr[arr.length >> 1]) : m === 'oa' ? Math.round(arr[arr.length >> 1] * 100) + '%' : m === 'c' ? arr[arr.length >> 1] : fmt(arr[arr.length >> 1])}</span></div></div>`;
 }
 function spark(ys, years, mark) {
   const w = 330, h = 92, pad = 18, max = Math.max(1, ...ys), dx = w / (ys.length - 1), y = v => h - pad - (v / max) * (h - pad - 8);
@@ -496,6 +496,8 @@ $('#info').addEventListener('click', e => {
   if (b.dataset.jsort) { jsort = b.dataset.jsort; const el = $('#infobody'); if (el._nd) fillPane(el._nd, el._ov); return; }
   if (b.dataset.dt) { dtab = b.dataset.dt; $$('#infobody .dtabs button').forEach(x => x.setAttribute('aria-selected', x === b)); const el = $('#infobody'); if (el._nd) fillPane(el._nd, el._ov); return; }
   if (b.dataset.ent) { const [k, x] = b.dataset.ent.split(':'); return openEntity(k, +x); }
+  if (b.dataset.constellation) { lightScholar(+b.dataset.constellation); return; }
+  if (b.dataset.scholarcard) { const h = $('#infobody .honour'); if (h && !h.querySelector('.hmsg')) h.insertAdjacentHTML('beforeend', '<p class="hmsg note" aria-live="polite"></p>'); scholarCard(+b.dataset.scholarcard).catch(e => { const s = $('#infobody .hmsg'); if (s) s.textContent = 'Could not draw the card: ' + e.message; }); return; }
   if (b.dataset.pubcut) { selTab($('#t-colour')); return setLens('pub', b.dataset.pubcut); }
   if (b.dataset.go) { const keep = navStack.length && navStack.at(-1).kind === 'ent' ? navStack.slice() : null; goKey(b.dataset.go); if (keep && S.sel) { const L = active, i = L.byKey.get(S.sel); if (i != null) { navStack = [...keep, { kind: 'node', key: S.sel, label: typeName(L.nodes[i]) + ': ' + L.nodes[i].name }]; const c = $('#infobody .crumb'); if (c) c.outerHTML = crumb(); else $('#infobody').insertAdjacentHTML('afterbegin', crumb()); } } return; }
   if (b.dataset.kw) return goKeyword(+b.dataset.kw);
@@ -546,7 +548,7 @@ function layerPane(kind, i, tab, subj) {
   }
   if (tab === 'scholars') {
     const mx = Math.max(1, ...o.a.map(x => x[1]));
-    return `<p class="note" style="margin-top:4px">Authors with the most papers here, ${yrs}. A count of output, not of quality or influence.</p>` + rowsHTML(o.a, ([x, c], r) => { const A = DEEP.A[x]; return `<button class="er" data-ent="A:${x}"><span class="rk">${r + 1}</span><span><b>${esc(A.n)}</b><small>${esc(A.inst || 'Institution not recorded')}${A.cc ? ' · ' + A.cc : ''}${A.h != null ? ' · h-index ' + A.h : ''}</small></span><span class="v">${fmt(c)}<small>papers</small></span><span class="bar"><i style="width:${(c / mx * 100).toFixed(1)}%"></i></span></button>`; });
+    return `<p class="note" style="margin-top:4px">Some of the most active voices on this topic: scholars with the most papers here, ${yrs}, from OpenAlex. Volume is only one way to contribute, and every name links to their own map.</p>` + rowsHTML(o.a, ([x, c]) => { const A = DEEP.A[x]; return `<button class="er" data-ent="A:${x}"><span class="rk">●</span><span><b>${esc(A.n)}</b><small>${esc(A.inst || 'Institution not recorded')}${A.cc ? ' · ' + A.cc : ''}</small></span><span class="v">${fmt(c)}<small>papers</small></span><span class="bar"><i style="width:${(c / mx * 100).toFixed(1)}%"></i></span></button>`; });
   }
   if (tab === 'institutions') {
     const mx = Math.max(1, ...o.i.map(x => x[1]));
@@ -594,7 +596,7 @@ function fillPane(nd, overviewHTML) {
 function leadList(k, x) {
   const L = (DEEP.inv[k].get(x) || []).slice().sort((a, b) => a[4] - b[4] || b[2] - a[2]);
   const subsL = L.filter(e => e[0] === 's'), tops = L.filter(e => e[0] === 't');
-  const row = ([kind, i, c, sh, r]) => { const n = kind === 't' ? D.topics[i].n : D.subs[i].n, meta = kind === 't' ? D.subs[D.topics[i].s].n : D.fields[D.subs[i].f].n; return `<button class="er" data-go="${kind}${i}"><span class="rk">#${r}</span><span><b>${esc(n)}</b><small>${esc(meta)}</small></span><span class="v">${pctS(sh)}<small>${fmt(c)}</small></span></button>`; };
+  const row = ([kind, i, c, sh, r]) => { const n = kind === 't' ? D.topics[i].n : D.subs[i].n, meta = kind === 't' ? D.subs[D.topics[i].s].n : D.fields[D.subs[i].f].n; return `<button class="er" data-go="${kind}${i}"><span class="rk">${k === 'A' ? '●' : '#' + r}</span><span><b>${esc(n)}</b><small>${esc(meta)}</small></span><span class="v">${k === 'A' ? fmt(c) + '<small>papers</small>' : pctS(sh) + '<small>' + fmt(c) + '</small>'}</span></button>`; };
   return (subsL.length ? `<div class="sec"><div class="mono"><span>Leading in these subjects</span><span>rank · share</span></div>${subsL.slice(0, 12).map(row).join('')}</div>` : '') +
     (tops.length ? `<div class="sec"><div class="mono"><span>Leading in these topics</span><span>rank · share</span></div>${tops.slice(0, 20).map(row).join('')}</div>` : '');
 }
@@ -605,20 +607,26 @@ function entityHTML(k, x) {
     const J = DEEP.S[x], qs = Object.entries(J.q || {}).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]);
     return `<div class="dk mono"><i style="background:var(--ink)"></i>Journal${J.pub ? ' · ' + esc(J.pub) : ''}</div><h2>${esc(J.n)}</h2>
       <div class="bdgs">${J.oa ? '<span class="on">Open access</span>' : '<span>Subscription or hybrid</span>'}${J.doaj ? '<span class="on">In DOAJ</span>' : ''}${J.apc != null ? `<span>APC $${J.apc.toLocaleString('en')}</span>` : ''}${J.issn ? `<span>ISSN ${esc(J.issn)}</span>` : ''}${J.cc ? `<span>${esc(J.cc)}</span>` : ''}</div>
-      <div class="metrics">${metricArr('h-index', J.h ?? '–', J.h, DEEP.popS.h, 'journals in the atlas')}${metricArr('2-year citations per paper', J.c2, J.c2, DEEP.popS.c2, 'journals in the atlas')}</div>
+      <div class="metrics">${metricArr('h-index', J.h ?? '–', J.h, DEEP.popS.h, 'journals in ScholarSky')}${metricArr('2-year citations per paper', J.c2, J.c2, DEEP.popS.c2, 'journals in ScholarSky')}</div>
       <div class="kpis"><div><b>${fmt(J.w || 0)}</b><span>Works, all years</span></div><div><b>${fmt(J.ci || 0)}</b><span>Citations</span></div><div><b>${qs.length}</b><span>Subjects ranked</span></div></div>
       ${qs.length ? `<div class="sec"><div class="mono"><span>Atlas quartile by subject (calculated)</span><span>rank</span></div>${qs.map(([s2, q]) => `<button class="er" data-go="s${s2}"><span class="rk"><span class="q q${q[0]}" style="margin:0">Q${q[0]}</span></span><span><b>${esc(D.subs[s2].n)}</b><small>${esc(D.fields[D.subs[s2].f].n)}</small></span><span class="v">${q[1]} / ${q[2]}</span></button>`).join('')}<p class="note"><b>Calculated by the atlas, not an official ranking.</b> The atlas quartile places the journal among the leading journals of each subject in this atlas, ranked by OpenAlex's 2-year citations per paper. Official quartiles come from Scimago (SJR) and Clarivate (JCR) and use different data and methods; use the link below to check the Scimago ranking.</p></div>` : ''}
       ${leadList('S', x)}
       <div class="verify"><a class="pri" href="${esc('https://api.openalex.org/works?group_by=publication_year&filter=primary_location.source.id:' + J.id)}" target="_blank" rel="noopener"><span>Verify in OpenAlex<small>Papers per year, live query</small></span>${OUT}</a>${oaLink(J.id, 'Journal page in OpenAlex', 'Profile, works and topics')}<a href="https://www.scimagojr.com/journalsearch.php?q=${encodeURIComponent(J.issn ? J.issn.replace('-', '') : J.n)}" target="_blank" rel="noopener"><span>Check the official ranking on Scimago<small>SJR quartile and rank, by ${J.issn ? 'ISSN ' + esc(J.issn) : 'title'}</small></span>${OUT}</a>${J.url ? `<a href="${esc(J.url)}" target="_blank" rel="noopener"><span>Journal website<small>${esc(J.url.replace(/^https?:\/\//, '').slice(0, 40))}</small></span>${OUT}</a>` : ''}</div>`;
   }
   if (k === 'A') {
-    const A = DEEP.A[x];
+    const A = DEEP.A[x], L = DEEP.inv.A.get(x) || [], tops = L.filter(e => e[0] === 't'), subs = L.filter(e => e[0] === 's');
+    const fieldsOf = [...new Set([...tops.map(e => D.topics[e[1]].f), ...subs.map(e => D.subs[e[1]].f)])].map(f => D.fields[f].n);
+    const where = tops.length ? `${tops.length} topic${tops.length > 1 ? 's' : ''}` : `${subs.length} subject${subs.length > 1 ? 's' : ''}`;
+    const named = (tops.length ? tops.map(e => D.topics[e[1]].n) : subs.map(e => D.subs[e[1]].n)).slice(0, 3);
     return `<div class="dk mono"><i style="background:var(--ink)"></i>Scholar${A.inst ? ' · ' + esc(A.inst) : ''}${A.cc ? ' · ' + esc(A.cc) : ''}</div><h2>${esc(A.n)}</h2>
-      <div class="metrics">${metricArr('h-index', A.h ?? '–', A.h, DEEP.popA.h, 'scholars in the atlas')}${metricArr('Citations, all years', fmt(A.ci || 0), A.ci, DEEP.popA.ci, 'scholars in the atlas')}</div>
-      <div class="kpis"><div><b>${fmt(A.w || 0)}</b><span>Works</span></div><div><b>${(DEEP.inv.A.get(x) || []).filter(e => e[0] === 't').length}</b><span>Topics led</span></div><div><b>${(DEEP.inv.A.get(x) || []).filter(e => e[0] === 's').length}</b><span>Subjects led</span></div></div>
-      ${leadList('A', x)}
-      <p class="note">Counts are papers ${yrs} with this person among the authors. OpenAlex matches authors to profiles automatically; one person can be split across profiles, or two people merged. These numbers measure output, not quality.</p>
-      <div class="verify"><a class="pri" href="${esc('https://api.openalex.org/works?group_by=publication_year&filter=authorships.author.id:' + A.id)}" target="_blank" rel="noopener"><span>Verify in OpenAlex<small>Papers per year, live query</small></span>${OUT}</a>${oaLink(A.id, 'Author page in OpenAlex', 'Works, affiliations and topics')}${A.orcid ? `<a href="https://orcid.org/${esc(A.orcid)}" target="_blank" rel="noopener"><span>ORCID<small>${esc(A.orcid)}</small></span>${OUT}</a>` : ''}</div>`;
+      <div class="honour"><span class="mono">Recognised in ScholarSky</span><p>${(tops.length || subs.length) === 1 ? `Among the most active scholars in <em>${esc(named[0])}</em>, 2015–2025.` : `Among the most active scholars in <b>${where}</b> of the humanities and social sciences, 2015–2025, including ${named.map(n => '<em>' + esc(n) + '</em>').join(', ')}.`}</p>
+        ${fieldsOf.length > 1 ? `<p class="bridge">A bridge between ${fieldsOf.slice(0, -1).map(esc).join(', ')} and ${esc(fieldsOf.at(-1))}.</p>` : ''}
+        <div class="hacts"><button class="btn pri" data-constellation="${x}">See their map</button><button class="btn" data-scholarcard="${x}">Download their card</button></div></div>
+      <div class="kpis"><div><b>${fmt(A.w || 0)}</b><span>Works</span></div><div><b>${fmt(A.ci || 0)}</b><span>Citations</span></div><div><b>${A.h ?? '–'}</b><span>h-index</span></div></div>
+      ${leadList('A', x).replace(/Leading in these/g, 'Most active in these').replace(/rank · share/g, 'their papers')}
+      <div class="claim"><b>Is this you?</b> This profile comes from OpenAlex, which matches papers to people automatically. You can claim and correct it on OpenAlex, and ScholarSky picks up the change at its next data update. To be left out of ScholarSky, write to <a href="mailto:help@curios-stuff.org">help@curios-stuff.org</a>.</div>
+      <p class="note">Counts are papers ${yrs} with this person among the authors, as recorded by OpenAlex. They show where a scholar is active, not the quality or worth of their work.</p>
+      <div class="verify">${oaLink(A.id, 'Claim or correct this profile on OpenAlex', 'The author page, with works and affiliations')}${A.orcid ? `<a href="https://orcid.org/${esc(A.orcid)}" target="_blank" rel="noopener"><span>ORCID<small>${esc(A.orcid)}</small></span>${OUT}</a>` : ''}<a href="${esc('https://api.openalex.org/works?group_by=publication_year&filter=authorships.author.id:' + A.id)}" target="_blank" rel="noopener"><span>Verify in OpenAlex<small>Papers per year, live query</small></span>${OUT}</a></div>`;
   }
   if (k === 'I') {
     const I = DEEP.I[x];
@@ -632,7 +640,7 @@ function entityHTML(k, x) {
     const L = DEEP.inv.P.get(x) || [];
     return `<div class="dk mono"><i style="background:var(--ink)"></i>Publisher</div><h2>${esc(Pb.n)}</h2>
       <div class="kpis"><div><b>${fmt(DEEP.pubTot[x] || 0)}</b><span>Papers in its top-10 subjects</span></div><div><b>${L.filter(e => e[0] === 's').length}</b><span>Subjects in top 10</span></div><div><b>${L.filter(e => e[0] === 't').length}</b><span>Topics in top 10</span></div></div>
-      ${js.length ? `<div class="sec"><div class="mono"><span>Its journals in the atlas</span><span>h-index</span></div>${js.map(([J, j]) => `<button class="er" data-ent="S:${j}"><span class="rk"></span><span><b>${esc(J.n)}</b><small>${J.oa ? 'Open access · ' : ''}${fmt(J.w || 0)} works</small></span><span class="v">${J.h ?? '–'}</span></button>`).join('')}</div>` : ''}
+      ${js.length ? `<div class="sec"><div class="mono"><span>Its journals in ScholarSky</span><span>h-index</span></div>${js.map(([J, j]) => `<button class="er" data-ent="S:${j}"><span class="rk"></span><span><b>${esc(J.n)}</b><small>${J.oa ? 'Open access · ' : ''}${fmt(J.w || 0)} works</small></span><span class="v">${J.h ?? '–'}</span></button>`).join('')}</div>` : ''}
       ${leadList('P', x)}
       ${DEEP.cover >= LENS_GATE ? `<button class="ghost" data-pubcut="${x}">Colour the map by ${esc(Pb.n)}'s share</button>` : ''}
       <div class="verify">${oaLink(Pb.id, 'Publisher page in OpenAlex', 'Sources and output')}</div>`;
@@ -642,7 +650,7 @@ function entityHTML(k, x) {
 function metricArr(label, shown, v, arr, noun, mf = fmt) {
   const r = rankOf(arr, v); if (r == null) return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div></div>`;
   const p = Math.round(r * 100);
-  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${p}%"></u><s style="left:50%"></s><i style="left:${p}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '%' : 'Bottom ' + Math.max(1, p) + '%'} of ${arr.length.toLocaleString('en')} ${noun}</span><span>median ${mf(arr[arr.length >> 1])}</span></div></div>`;
+  return `<div class="m"><div class="mh"><span>${label}</span><b>${shown}</b></div><div class="mt" role="img" aria-label="Higher than ${p}% of ${noun}"><u style="width:${p}%"></u><s style="left:50%"></s><i style="left:${p}%"></i></div><div class="mf"><span>${p >= 50 ? 'Top ' + Math.max(1, 100 - p) + '% of ' + arr.length.toLocaleString('en') + ' ' + noun : 'Compared with ' + arr.length.toLocaleString('en') + ' ' + noun}</span><span>median ${mf(arr[arr.length >> 1])}</span></div></div>`;
 }
 function openEntity(k, x, push = true) {
   const go = () => {
@@ -752,8 +760,8 @@ async function withText(blob, meta) {
   parts.push(src.slice(src.length - 12)); return new Blob(parts, { type: 'image/png' });
 }
 function loadImg(url) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; }); }
-async function exportPNG(W, H) {
-  const msg = $('#sharemsg'); msg.textContent = 'Drawing ' + W + ' × ' + H + '…';
+async function exportPNG(W, H, opts = {}) {
+  const msg = $('#sharemsg') ; msg.textContent = 'Drawing ' + W + ' × ' + H + '…'; const note = t => { msg.textContent = t; const s = $('#infobody .honour .hmsg'); if (s) s.textContent = t; };
   await document.fonts.ready; await new Promise(r => setTimeout(r, 30));
   const dark = isDark(), cs = getComputedStyle(document.documentElement), col = k => cs.getPropertyValue(k).trim();
   const strip = Math.round(Math.min(W, H) * .085), k = H / innerHeight, pr = renderer.getPixelRatio();
@@ -761,14 +769,15 @@ async function exportPNG(W, H) {
   uni.uScale.value = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const ringV = ring.visible; ring.visible = !!S.sel; renderer.render(scene, camera);
   const c = document.createElement('canvas'); c.width = W; c.height = H + strip; const x = c.getContext('2d');
-  x.drawImage(renderer.domElement, 0, 0);
+  const shift = opts.hero ? Math.round(H * .3) : 0; if (shift) { x.fillStyle = getComputedStyle(document.body).backgroundColor; x.fillRect(0, 0, W, H); x.drawImage(renderer.domElement, 0, 0, W, H - shift, 0, shift, W, H - shift); } else x.drawImage(renderer.domElement, 0, 0);
+  if (shift && S.hl) { const ic = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#eef0f4'; x.strokeStyle = ic; for (const q of S.hl) { const i = active.byKey.get(q); if (i == null) continue; v3.set(...active.nodes[i].p).project(camera); if (v3.z > 1) continue; const px = (v3.x + 1) / 2 * W, py = (1 - v3.y) / 2 * H + shift; if (py < shift) continue; const rr = 30 * (W / 2160); x.globalAlpha = .9; x.lineWidth = 3 * (W / 2160); x.beginPath(); x.arc(px, py, rr, 0, 7); x.stroke(); x.globalAlpha = .25; x.lineWidth = 1.5 * (W / 2160); x.beginPath(); x.arc(px, py, rr * 1.9, 0, 7); x.stroke(); } x.globalAlpha = 1; }
   // labels, same rules as on screen
   const L = active, placed = [], pool = S.hl ? [...S.hl].map(q => L.byKey.get(q)).filter(i => i != null).sort((a, b) => L.tgt.size[b] - L.tgt.size[a]).slice(0, 40) : labelSet;
   const pri = [S.sel].filter(q => q && L.byKey.has(q)).map(q => L.byKey.get(q)); let n = 0;
   x.textAlign = 'center'; x.textBaseline = 'bottom'; x.lineJoin = 'round';
   if (S.labels) for (const i of [...new Set([...pri, ...pool])]) {
     const nd = L.nodes[i], isPri = pri.includes(i); if (L.cur.alpha[i] < .3 && !isPri) continue;
-    v3.set(...nd.p).project(camera); if (v3.z > 1) continue; const px = (v3.x + 1) / 2 * W, py = (1 - v3.y) / 2 * H;
+    v3.set(...nd.p).project(camera); if (v3.z > 1) continue; const px = (v3.x + 1) / 2 * W, py = (1 - v3.y) / 2 * H + shift;
     const big = nd.type === 'domain' || nd.type === 'field', name = big ? nd.name.toUpperCase() : nd.name;
     x.font = isPri ? `400 ${17 * k}px Newsreader` : big ? `600 ${10.5 * k}px 'JetBrains Mono'` : `500 ${11.5 * k}px 'Plus Jakarta Sans'`;
     const w = x.measureText(name).width + (big ? name.length * 1.6 * k : 0), hgt = (isPri ? 19 : 15) * k;
@@ -788,24 +797,57 @@ async function exportPNG(W, H) {
   const pad = 42 * u; let lx = pad;
   try { const im = await loadImg(BRAND + 'logo-lockup-' + (dark ? 'white' : 'black') + '.svg'); const lh = 26 * u, lw = lh * im.width / im.height; x.drawImage(im, lx, H + (strip - lh) / 2, lw, lh); lx += lw + 34 * u; } catch (e) { x.font = `600 ${20 * u}px 'JetBrains Mono'`; x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('curios-stuff.org', lx, H + strip / 2); lx += x.measureText('curios-stuff.org').width + 34 * u; }
   x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  x.fillStyle = ink; x.font = `400 ${27 * u}px Newsreader`; x.fillText('Atlas of the social sciences and humanities', lx, H + strip * .46);
+  const wide = W / H > 1.4;
+  x.fillStyle = ink; x.font = `400 ${27 * u}px Newsreader`; x.fillText('ScholarSky', lx, H + strip * .46); if (wide) { const tw = x.measureText('ScholarSky ').width; x.font = `italic 400 ${20 * u}px Newsreader`; x.fillStyle = dim; x.fillText('a global atlas for the humanities and social sciences', lx + tw, H + strip * .46); }
   x.fillStyle = dim; x.font = `500 ${14 * u}px 'JetBrains Mono'`; x.letterSpacing = (1.2 * u) + 'px';
-  const stateTxt = [...$('#state').querySelectorAll('span')].map(e => e.textContent.trim()).join('  ·  ').toUpperCase();
-  x.fillText(stateTxt, lx, H + strip * .74); x.letterSpacing = '0px';
+  const stateTxt = opts.caption || [...$('#state').querySelectorAll('span')].map(e => e.textContent.trim()).join('  ·  ').toUpperCase();
+  x.fillText(wide && !opts.hero ? stateTxt : 'A GLOBAL ATLAS FOR THE HUMANITIES AND SOCIAL SCIENCES', lx, H + strip * .74); x.letterSpacing = '0px';
   x.textAlign = 'right'; x.font = `500 ${14 * u}px 'JetBrains Mono'`; x.fillStyle = dim; x.letterSpacing = (1.2 * u) + 'px';
-  x.fillText(('Data: OpenAlex (CC0), retrieved ' + D.meta.built).toUpperCase(), W - pad, H + strip * .46);
-  x.fillText('IMAGE CC BY-ND 4.0  ·  CURIOS-STUFF.ORG', W - pad, H + strip * .74); x.letterSpacing = '0px';
+  if (!wide) { x.font = `500 ${11.5 * u}px 'JetBrains Mono'`; x.letterSpacing = (0.8 * u) + 'px'; }
+  x.fillText(('Data: OpenAlex (CC0), ' + D.meta.built).toUpperCase(), W - pad, H + strip * .46);
+  x.fillText('CC BY-ND 4.0  ·  CURIOS-STUFF.ORG', W - pad, H + strip * .74); x.letterSpacing = '0px';
+  if (opts.hero) {
+    const hh = opts.hero, z = W / 2160, m = 132 * z, maxW = W - 2 * m, rgb = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [7, 8, 12]).slice(0, 3).join(',');
+    const lay = draw => {
+      let y = m + 20 * z; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      const T = (t, font, col, xx, yy, ls = 0, al = 'left') => { if (!draw) return; x.font = font; x.fillStyle = col; x.letterSpacing = ls + 'px'; x.textAlign = al; x.fillText(t, xx, yy); x.letterSpacing = '0px'; x.textAlign = 'left'; };
+      const wrap = (t, font, lh, col) => { x.font = font; const words = t.split(' '); let line = ''; for (const w of words) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > maxW && line) { y += lh; T(line, font, col, m, y); line = w; } else line = tst; } if (line) { y += lh; T(line, font, col, m, y); } };
+      const hair = () => { if (draw) { x.fillStyle = dim; x.globalAlpha = .3; x.fillRect(m, y, maxW, Math.max(1, 2 * z)); x.globalAlpha = 1; } };
+      if (draw) { x.fillStyle = ink; x.beginPath(); x.arc(m + 9 * z, y - 10 * z, 9 * z, 0, 7); x.fill(); }
+      T('RECOGNISED IN SCHOLARSKY', `500 ${28 * z}px 'JetBrains Mono'`, dim, m + 36 * z, y, 5 * z);
+      y += 150 * z; let fs = 140 * z; x.font = `400 ${fs}px Newsreader`; while (x.measureText(hh.name).width > maxW && fs > 50 * z) { fs -= 4 * z; x.font = `400 ${fs}px Newsreader`; } T(hh.name, `400 ${fs}px Newsreader`, ink, m - 4 * z, y);
+      if (hh.inst) { y += 70 * z; T(hh.inst, `500 ${38 * z}px 'Plus Jakarta Sans'`, dim, m, y); }
+      y += 36 * z; wrap(hh.line, `italic 400 ${54 * z}px Newsreader`, 70 * z, ink);
+      if (hh.bridge) { y += 8 * z; wrap(hh.bridge, `400 ${36 * z}px 'Plus Jakarta Sans'`, 50 * z, dim); }
+      y += 64 * z; hair();
+      const cw = maxW / hh.stats.length; y += 112 * z;
+      hh.stats.forEach(([v, l], j) => { T(String(v), `500 ${84 * z}px 'JetBrains Mono'`, ink, m + j * cw, y); T(l.toUpperCase(), `500 ${26 * z}px 'JetBrains Mono'`, dim, m + j * cw, y + 52 * z, 4 * z); });
+      y += 108 * z; hair();
+      if (hh.topics.length) {
+        y += 76 * z; T(hh.tl, `500 ${26 * z}px 'JetBrains Mono'`, dim, m, y, 4 * z); T('THEIR PAPERS', `500 ${26 * z}px 'JetBrains Mono'`, dim, m + maxW, y, 4 * z, 'right');
+        for (const t of hh.topics) { y += 72 * z; if (draw) { x.fillStyle = t.c; x.beginPath(); x.arc(m + 11 * z, y - 13 * z, 11 * z, 0, 7); x.fill(); }
+          let nm = t.n; x.font = `500 ${40 * z}px 'Plus Jakarta Sans'`; while (x.measureText(nm).width > maxW - 260 * z && nm.length > 8) nm = nm.slice(0, -2).trimEnd() + '…';
+          T(nm, `500 ${40 * z}px 'Plus Jakarta Sans'`, ink, m + 44 * z, y); T(fmt(t.p), `500 ${38 * z}px 'JetBrains Mono'`, dim, m + maxW, y, 0, 'right'); }
+        if (hh.more) { y += 60 * z; T(hh.more, `italic 400 ${34 * z}px Newsreader`, dim, m + 44 * z, y); }
+      }
+      return y;
+    };
+    const yEnd = lay(false) + 40 * z;
+    const g = x.createLinearGradient(0, 0, 0, Math.min(H, yEnd + 320 * z)); g.addColorStop(0, `rgba(${rgb},.97)`); g.addColorStop(Math.min(.95, yEnd / (yEnd + 320 * z)), `rgba(${rgb},.9)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, W, Math.min(H, yEnd + 320 * z));
+    lay(true);
+  } else {
   // colour key, drawn top-left on the image
   const keyItems = []; if (S.color === 'field') [...SSHset].sort((a, b) => a - b).forEach(f => keyItems.push([toHex(colourOf({ type: 'field', f, i: f })), D.fields[f].n]));
   x.textAlign = 'left'; x.textBaseline = 'middle'; let ky = 40 * k;
   x.font = `600 ${10 * k}px 'JetBrains Mono'`; x.fillStyle = dim; x.letterSpacing = (1.4 * k) + 'px'; x.fillText($('#keyh').textContent.toUpperCase(), 32 * k, ky); x.letterSpacing = '0px'; ky += 20 * k;
   if (keyItems.length) { x.font = `500 ${12 * k}px 'Plus Jakarta Sans'`; for (const [cc, nm] of keyItems) { x.fillStyle = cc; x.beginPath(); x.arc(36 * k, ky, 4.5 * k, 0, 7); x.fill(); x.fillStyle = ink; x.fillText(nm, 48 * k, ky); ky += 19 * k; } }
   else { const P = PALS[S.pal], stops = S.color === 'growth' ? P.div : S.color === 'subject' ? null : P.seq; if (stops) { const g = x.createLinearGradient(32 * k, 0, 212 * k, 0); stops.forEach((cc, j) => g.addColorStop(j / (stops.length - 1), cc)); x.fillStyle = g; x.fillRect(32 * k, ky - 4 * k, 180 * k, 8 * k); const ends = [...$('#legend').querySelectorAll('.ends span')].map(e => e.textContent); x.font = `500 ${10 * k}px 'JetBrains Mono'`; x.fillStyle = dim; if (ends[0]) x.fillText(ends[0], 32 * k, ky + 18 * k); x.textAlign = 'right'; if (ends[1]) x.fillText(ends[1], 212 * k, ky + 18 * k); x.textAlign = 'left'; } }
+  }
   const blob0 = await new Promise(r => c.toBlob(r, 'image/png'));
-  const blob = await withText(blob0, { Title: 'Atlas of the social sciences and humanities', Author: 'curios-stuff.org (Sougat Chakraborty)', Description: stateTxt, Copyright: 'Image CC BY-ND 4.0, curios-stuff.org. Data: OpenAlex (CC0), retrieved ' + D.meta.built + '.', Source: shareURL(), 'Creation Time': new Date().toISOString(), Software: 'Atlas of the social sciences and humanities 3.0' });
+  const blob = await withText(blob0, { Title: 'ScholarSky: a global atlas for the humanities and social sciences', Author: 'curios-stuff.org (Sougat Chakraborty)', Description: stateTxt, Copyright: 'Image CC BY-ND 4.0, curios-stuff.org. Data: OpenAlex (CC0), retrieved ' + D.meta.built + '.', Source: shareURL(), 'Creation Time': new Date().toISOString(), Software: 'ScholarSky 3.1' });
   const a = document.createElement('a'), url = URL.createObjectURL(blob);
-  a.href = url; a.download = `atlas-${S.view}-${S.year}-${W}x${H}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
-  msg.textContent = 'Saved ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB).';
+  a.href = url; a.download = opts.file || `scholarsky-${S.view}-${S.year}-${W}x${H}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
+  note('Saved ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB).');
   return blob.size;
 }
 
@@ -841,6 +883,27 @@ function goKey(key) {
   select(key, true);
 }
 function goKeyword(i) { if (layers.keywords.byKey.has('k' + i)) goKey('k' + i); else lightKeyword(i); }
+function lightScholar(x, quiet) {
+  const L0 = (DEEP.inv.A.get(x) || []), tk = L0.filter(e => e[0] === 't').map(e => 't' + e[1]);
+  if (!tk.length) { const sk = L0.filter(e => e[0] === 's').map(e => 's' + e[1]); if (S.view !== 'universe') setView('universe', { keepCam: true }); S.sel = null; S.hl = new Set(sk); refresh(); const pts = sk.map(k => active.nodes[active.byKey.get(k)]?.p).filter(Boolean); if (pts.length) flyTo([0, 1, 2].map(j => pts.reduce((a, p) => a + p[j], 0) / pts.length), 900); return; }
+  if (S.view !== 'topics') { resetFilters(); setView('topics', { keepCam: true }); }
+  S.sel = null; S.hl = new Set(tk); refresh();
+  const pts = tk.map(k => active.nodes[active.byKey.get(k)]?.p).filter(Boolean);
+  if (pts.length) flyTo([0, 1, 2].map(j => pts.reduce((a, p) => a + p[j], 0) / pts.length), pts.length > 1 ? 900 : 300);
+}
+async function scholarCard(x) {
+  const A = DEEP.A[x], L = DEEP.inv.A.get(x) || [], n = L.filter(e => e[0] === 't').length || L.filter(e => e[0] === 's').length;
+  lightScholar(x); await new Promise(r => setTimeout(r, RM ? 50 : 1300));
+  const cap = (A.n + ' · among the most active scholars in ' + n + (L.some(e => e[0] === 't') ? ' topic' : ' subject') + (n > 1 ? 's' : '') + ', 2015-2025' + (A.inst ? ' · ' + A.inst : '')).toUpperCase();
+  const tl = L.filter(e => e[0] === 't').map(e => D.topics[e[1]].n), sl = L.filter(e => e[0] === 's').map(e => D.subs[e[1]].n), names = (tl.length ? tl : sl);
+  const tops = L.filter(e => e[0] === 't').sort((a, b) => b[2] - a[2]), subsL = L.filter(e => e[0] === 's').sort((a, b) => b[2] - a[2]), useT = tops.length > 0, rows = useT ? tops : subsL;
+  const fieldsOf = [...new Set(rows.map(e => (useT ? D.topics : D.subs)[e[1]].f))].map(f => D.fields[f].n);
+  const hero = { name: A.n, inst: [A.inst, A.cc].filter(Boolean).join(' · '), line: n === 1 ? 'Among the most active scholars in ' + names[0] + ', 2015 to 2025.' : 'Among the most active scholars in ' + n + (useT ? ' topics' : ' subjects') + ' of the humanities and social sciences, 2015 to 2025.',
+    bridge: fieldsOf.length > 1 ? 'A bridge between ' + fieldsOf.slice(0, -1).join(', ') + ' and ' + fieldsOf.at(-1) + '.' : '',
+    stats: [[fmt(A.w || 0), 'Works'], [fmt(A.ci || 0), 'Citations'], [A.h ?? '–', 'h-index']], tl: useT ? 'MOST ACTIVE IN THESE TOPICS' : 'MOST ACTIVE IN THESE SUBJECTS',
+    topics: rows.slice(0, 4).map(e => { const o = (useT ? D.topics : D.subs)[e[1]]; return { n: o.n, p: e[2], c: toHex(colourOf({ type: 'field', f: o.f, i: o.f })) }; }), more: rows.length > 4 ? 'and ' + (rows.length - 4) + ' more' : '' };
+  return exportPNG(2160, 2160, { hero, caption: cap, file: 'scholarsky-' + A.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png' });
+}
 function lightKeyword(i) {
   const k = D.kws[i];
   if (S.view !== 'topics') { resetFilters(); setView('topics', { keepCam: true }); }
@@ -964,6 +1027,9 @@ $('#helpbtn').addEventListener('click', () => { hideWelcome(); openModal('#howto
 $('#guidebtn').addEventListener('click', () => openModal('#howto'));
 $('#howmethod').addEventListener('click', () => { $('#howto').classList.remove('open'); openModal('#method'); });
 $('#methodbtn').addEventListener('click', () => openModal('#method'));
+const openCov = () => { document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); openModal('#method'); setTimeout(() => $('#coverage')?.scrollIntoView({ block: 'start' }), 60); };
+$('#covbtn').addEventListener('click', openCov);
+document.addEventListener('click', e => { if (e.target.closest('[data-cov]')) openCov(); });
 $('#wsurprise').addEventListener('click', surprise);
 $('#whow').addEventListener('click', () => { hideWelcome(); openModal('#howto'); });
 $('#wok').addEventListener('click', hideWelcome);
@@ -1003,7 +1069,7 @@ function setupControls() {
   $$('#mobview button').forEach(b => b.addEventListener('click', () => { hideWelcome(); $$('#presets button').forEach(x => x.setAttribute('aria-pressed', 'false')); setView(b.dataset.view); }));
   $('#built').textContent = 'Data: OpenAlex · CC0 · retrieved ' + D.meta.built;
   $('#pulled').textContent = D.meta.pulled; $('#nfacts').textContent = D.facts.length;
-  $('#mver').textContent = 'Atlas version 3.0 · data retrieved ' + D.meta.pulled + '.';
+  $('#mver').textContent = 'ScholarSky 3.1 · data retrieved ' + D.meta.pulled + '.';
   $$('.tabs button').forEach(b => b.addEventListener('click', () => { hideWelcome(); $$('#presets button').forEach(x => x.setAttribute('aria-pressed', 'false')); setView(b.dataset.view); }));
   const seg = (sel, fn, reframe) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { fn(b); syncUI(); refresh(); if (reframe) frame(active, 900); } });
   seg('#colorby', b => { S.color = b.dataset.c; S.lens = null; $('#lens').value = ''; $('#lensvw').hidden = true; $('#lensnote').textContent = ''; });
@@ -1037,7 +1103,7 @@ function setupControls() {
   $('#bshare').addEventListener('click', () => $('#sharepop').classList.contains('open') ? closeShare() : openShare());
   $('#sharepop .x').addEventListener('click', closeShare);
   $('#copylink').addEventListener('click', async () => { const v = $('#sharelink').value; try { await navigator.clipboard.writeText(v); $('#sharemsg').textContent = 'Link copied.'; } catch (e) { $('#sharelink').select(); document.execCommand && document.execCommand('copy'); $('#sharemsg').textContent = 'Link selected; press Ctrl+C or Cmd+C to copy.'; } });
-  $('#nativeshare').addEventListener('click', () => navigator.share({ title: 'Atlas of the social sciences and humanities', url: $('#sharelink').value }).catch(() => {}));
+  $('#nativeshare').addEventListener('click', () => navigator.share({ title: 'ScholarSky: a global atlas for the humanities and social sciences', url: $('#sharelink').value }).catch(() => {}));
   $$('#sharepop [data-ex]').forEach(b => b.addEventListener('click', () => { const [w, h] = b.dataset.ex.split('x').map(Number); exportPNG(w, h).catch(e => { $('#sharemsg').textContent = 'Could not draw the image: ' + e.message; }); }));
   $('#unfocus').addEventListener('click', () => setFocus(false));
   $('#showstars').addEventListener('change', e => { S.stars = e.target.checked; stars.visible = S.stars && isDark(); save(); });
@@ -1168,4 +1234,4 @@ function loop(now) {
   $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 650);
   cvs.style.cursor = 'grab';
   if (!store.get('atlas-welcomed')) setTimeout(showCoach, RM ? 0 : 2200);
-} catch (err) { $('#loadmsg').textContent = 'The atlas could not load: ' + err.message; console.error(err); } })();
+} catch (err) { $('#loadmsg').textContent = 'ScholarSky could not load: ' + err.message; console.error(err); } })();
