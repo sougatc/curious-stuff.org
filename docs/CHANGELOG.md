@@ -2,6 +2,9 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v1.14.1 | 16-12-2026 | 13:53 IST`
+- **Resources:** card descriptions are justified with hyphenation, so their right edges line up evenly.
+
 ## `v1.14.0 | 16-12-2026 | 12:56 IST`
 - **ScholarSky 3.2:** fixes from a six-part usability, accessibility, data and end-to-end review.
   - **Search** now covers about 63,000 names: topics, about 34,000 keywords, and the journals, scholars, institutions, publishers and funders in the atlas. It ignores accents, punctuation and word order, corrects small typos and groups results by type. Searches the atlas cannot answer are looked up live in OpenAlex (free API, no key; `api.openalex.org` added to the CSP `connect-src`), and the About page's "Analytics and privacy" section says so. The search lists load only when someone first uses the search box.
