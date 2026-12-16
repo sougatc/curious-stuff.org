@@ -10,6 +10,7 @@ All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM
   - **Layout:** a tablet layout up to 1,000px; the Time and zoom tab no longer covers panels; map labels measured and kept clear of each other and of panels; the colour key wraps instead of clipping; all six card tabs visible; panels stay on screen; long names clamped with "Show full name"; data links reachable at every size.
   - **Colour:** scales run the right way on light themes, dots get a rim on light backgrounds, "Match device" follows the device, the two largest fields are clearly distinct, four palettes made colour-blind safe, hollow rings and a key entry for "No data", a growth key with −80% · 0 · +80% marks; all UI text meets WCAG AA in every theme.
   - **Feedback:** a guide entry, a Feedback section in Method and a line at the foot of Explore › Start invite bugs, layout or display problems, feature requests and data corrections to help@curios-stuff.org.
+  - **Licences and disclaimer:** Method gains a Licences section (data CC0, images and text CC BY-ND 4.0, code MIT, fonts OFL, three.js MIT, names and logo not licensed) and lines on personal data, no warranty and not using the lists to evaluate people; full texts in the scholarsky repository (LICENSES/, NOTICE.md, DISCLAIMER.md).
   - **Bugs:** broken share links no longer stop the page loading (new links also carry OpenAlex ids); every Surprise me fact now shows something; the publisher lens uses the chosen publisher; Back works across views; plus 28 smaller fixes.
 
 ## `v1.13.1 | 16-12-2026 | 10:50 IST`
