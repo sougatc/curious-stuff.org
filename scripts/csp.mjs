@@ -26,6 +26,8 @@ const HOSTS = {
   analyticsImg: ['https://*.google-analytics.com', 'https://*.googletagmanager.com'],
   // html2canvas, loaded on demand by the deep-dive "Download PNG" buttons.
   downloads: ['https://cdnjs.cloudflare.com'],
+  // OpenAlex free API (no key): ScholarSky looks up searches its own files cannot answer.
+  openalex: ['https://api.openalex.org'],
 };
 
 function walk(dir) {
@@ -68,7 +70,7 @@ const policy = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${HOSTS.analyticsImg.join(' ')}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${HOSTS.analyticsConnect.join(' ')} ${HOSTS.downloads.join(' ')}`,
+  `connect-src 'self' ${HOSTS.analyticsConnect.join(' ')} ${HOSTS.downloads.join(' ')} ${HOSTS.openalex.join(' ')}`,
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
