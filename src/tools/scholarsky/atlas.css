@@ -465,3 +465,5 @@ body.railopen #rail{transform:translate(0,-50%);visibility:visible}
 .claim{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--faint);font-size:13px;line-height:1.55;color:color-mix(in oklab,var(--ink) 82%,transparent)}
 .claim b{color:var(--ink)}
 .claim a{color:var(--ink)}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+#coverage{scroll-margin-top:28px}

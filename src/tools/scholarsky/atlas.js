@@ -1027,6 +1027,9 @@ $('#helpbtn').addEventListener('click', () => { hideWelcome(); openModal('#howto
 $('#guidebtn').addEventListener('click', () => openModal('#howto'));
 $('#howmethod').addEventListener('click', () => { $('#howto').classList.remove('open'); openModal('#method'); });
 $('#methodbtn').addEventListener('click', () => openModal('#method'));
+const openCov = () => { document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); openModal('#method'); setTimeout(() => $('#coverage')?.scrollIntoView({ block: 'start' }), 60); };
+$('#covbtn').addEventListener('click', openCov);
+document.addEventListener('click', e => { if (e.target.closest('[data-cov]')) openCov(); });
 $('#wsurprise').addEventListener('click', surprise);
 $('#whow').addEventListener('click', () => { hideWelcome(); openModal('#howto'); });
 $('#wok').addEventListener('click', hideWelcome);

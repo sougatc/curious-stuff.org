@@ -2,12 +2,15 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
-## `v1.13.1 | 16-12-2026 | 04:40 IST`
+## `v1.13.1 | 16-12-2026 | 10:50 IST`
 - **The SSH Atlas is now ScholarSky**, "a global atlas for the humanities and social sciences", named like DataFix:
   - Address `/resources/scholarsky/`. The old `/resources/ssh-atlas/` redirects there (301), so shared links and saved views (`#v=...`) keep working.
   - Resources card: ScholarSky, type Tool, still ○ Beta, with the new one-line description.
   - In the tool: the masthead reads "ScholarSky" with the tagline, and its kicker links to Home and Resources; the loading screen, guide, share title, image credit strip, PNG metadata and download file names (`scholarsky-...png`) use the new name.
   - **Scholars are recognised, not ranked:** lists carry no rank numbers or league-table wording; a scholar's card says "Recognised in ScholarSky" and where they are among the most active voices (naming the topic, and noting when their work bridges fields), with "See their map" (lights up their topics) and "Download their card" (a 2160 x 2160 PNG with their name, institution, topics and the credit strip, for sharing). An "Is this you?" note explains how to claim and correct an OpenAlex profile and how to ask to be left out. Ranking bars everywhere drop "Bottom N%" wording. The guide and the method page explain the approach.
+  - **Full data:** every one of the 1,523 topics and 58 subjects now has journals, publishers, scholars, institutions, funders and lens data (8,600 journals, 12,432 scholars, 2,777 institutions, 973 publishers, 11,382 funders). The Publisher lens is on. Records named after institutions or projects are no longer listed as scholars.
+  - **Data coverage note:** a "Data coverage" button at the foot of the page, a FAQ entry and a section in Method list what the data covers and what it does not (scope, years, top-10 lists, lenses, known OpenAlex gaps, unofficial quartile, freshness). Topic counts now read 1,523 everywhere (the 50 OpenAlex topics with no papers are left out).
+  - **Scholar card, redesigned:** name, institution and country, works, citations and h-index, up to four topics with their paper counts, a note when their work bridges fields, and their topics circled on the map.
   - Files moved to `src/tools/scholarsky/`, `public/data/scholarsky/`, `src/pages/resources/scholarsky/` and `public/images/og/scholarsky.jpg`.
 
 ## `v1.13.0 | 16-12-2026 | 04:10 IST`
