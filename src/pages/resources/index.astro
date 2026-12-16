@@ -16,7 +16,7 @@ import resources from '../../../content/resources/index.json';
           <span>{r.version}</span>
         </div>
         <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 6px;">{r.title}</h2>
-        <p style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 14px;">{r.summary}</p>
+        <p class="res-summary" style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 14px;">{r.summary}</p>
         {r.toolUrl && (
           r.comingSoon
             ? <span class="btn-primary btn-soon" aria-disabled="true" style="margin-bottom: 12px;">Coming Soon...</span>
@@ -34,3 +34,8 @@ import resources from '../../../content/resources/index.json';
     ))}
   </div>
 </BaseLayout>
+
+<style>
+  /* even edges on resource summaries; hyphenation keeps word gaps small */
+  .res-summary { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
+</style>
