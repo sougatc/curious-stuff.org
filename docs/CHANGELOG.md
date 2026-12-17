@@ -2,6 +2,9 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.2 | 17-12-2026 | 23:55 IST`
+- **Notes end with an Instagram follow card** instead of the WhatsApp one: "Follow @curios.stuff on Instagram", a Follow on Instagram button, Subscribe via RSS, and a QR code to the profile on wide screens (made with segno, checked by decoding it). The address is `instagram` in `content/site.json`; the markup is `noteFollowHtml()` in `src/lib/channel.ts`. Clicks count as `social_click` (platform Instagram, link_location note). Deep-dives and the site footer keep the WhatsApp channel.
+
 ## `v2.0.1 | 17-12-2026 | 23:40 IST`
 - **Launch note:** the Use of AI line now says the numbers were checked against the live data and the API, without claiming a person pass that had not yet happened.
 - v2.0.0 went live on 17-12-2026 at 23:32 IST.
