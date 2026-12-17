@@ -338,11 +338,20 @@ const cards = [
       const q = norm(input?.value || '');
       if (!q) { if (status) status.textContent = 'Type a research area first.'; return; }
       try { await loadData(); } catch { if (status) status.textContent = 'The topic list could not load. Try again in a moment.'; return; }
-      const words = q.split(' ');
+      const keys = q.split(' ').filter((w) => w.length > 2);
       const scored = topics!.map((t) => {
         const n = norm(t[0]); const s = norm(t[1]);
         let score = n === q ? 100 : n.startsWith(q) ? 60 : n.includes(q) ? 40 : 0;
-        score += words.filter((w) => w.length > 2 && n.includes(w)).length * 10 + words.filter((w) => w.length > 2 && s.includes(w)).length * 4;
+        // Each word counts once, matched on word starts so "history" finds "Historical" and "urban" finds "Urbanism".
+        const nw = n.split(' '); const sw = s.split(' ');
+        const stem = (w: string) => w.slice(0, Math.max(4, w.length - 2));
+        let hit = 0;
+        keys.forEach((w) => {
+          const st = stem(w);
+          if (nw.some((x) => x.startsWith(st))) { score += 10; hit++; }
+          else if (sw.some((x) => x.startsWith(st))) { score += 6; hit++; }
+        });
+        if (keys.length > 1 && hit === keys.length) score += 30;
         return { t, score };
       }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || b.t[2] - a.t[2]);
       if (!scored.length) { if (status) status.textContent = 'No topic matched. Try a broader word, such as history or economics.'; if (card) card.hidden = true; return; }
@@ -453,6 +462,7 @@ const cards = [
   .star-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); background: var(--bg-canvas); color: var(--ink-primary); }
   .star-form .btn-primary { min-height: 48px; }
   .star-status { margin-top: 10px; min-height: 1.5em; }
+  .star-card[hidden] { display: none; }
   .star-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; }
   .sc-name { font-size: 1.7rem; line-height: 1.2; }
   .sc-actions { display: flex; flex-wrap: wrap; gap: 10px; }

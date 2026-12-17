@@ -79,13 +79,16 @@ const titleCase = (s: string) => s.replace(/(^|[\s-])([a-z])/g, (_m, p, c) => p 
     <div class="grid-3">
       {resources.map((r, i) => (
         <div class="card lift" data-reveal style={`--i:${i}`}>
-          <div class="meta-label">{r.statusShape} {r.type} · {r.license} · {r.version}</div>
+          <div class="meta-label res-meta"><span>{r.statusShape} {r.type} · {r.license}</span><span>{r.version}</span></div>
           <h3 class="serif" style="font-size: 1.3rem; margin: 8px 0 6px;">{r.title}</h3>
-          <p style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 12px;">{r.summary}</p>
+          <p class="res-summary" style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 12px;">{r.summary}</p>
           {r.comingSoon
             ? <span class="btn-primary btn-soon" aria-disabled="true">Coming Soon...</span>
             : r.toolUrl
-            ? <a href={r.toolUrl} class="btn-primary">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
+            ? <div class="res-actions">
+                <a href={r.toolUrl} class="btn-primary">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
+                {r.overviewUrl && <a href={r.overviewUrl} class="btn-secondary">Overview and launch story</a>}
+              </div>
             : <a href="/resources" class="btn-secondary">Details <span class="arrow" aria-hidden="true">→</span></a>}
         </div>
       ))}
@@ -96,6 +99,12 @@ const titleCase = (s: string) => s.replace(/(^|[\s-])([a-z])/g, (_m, p, c) => p 
 </BaseLayout>
 
 <style>
+  /* Pinned resources match the Resources page: version on the right, justified summary, overview button. */
+  .res-meta { display: flex; justify-content: space-between; gap: 12px; }
+  .res-meta span:last-child { white-space: nowrap; }
+  .res-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .res-actions a { min-height: 44px; }
+  .res-summary { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
   .home-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-bottom: 40px; border-bottom: 1px solid var(--border-hairline); margin-bottom: 32px; }
   .home-hero-art { min-width: 0; }
   .dd-card, .theme-card { display: flex; flex-direction: column; }
