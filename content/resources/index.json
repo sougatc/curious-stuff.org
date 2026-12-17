@@ -8,7 +8,8 @@
     "license": "CC BY-ND 4.0 · data CC0",
     "version": "v3.3 beta",
     "summary": "A global atlas for the humanities and social sciences. Explore 1,523 research topics from OpenAlex in 3D: how they grew since 2000, their keywords, journals, publishers, scholars, institutions and funders, 15 lenses such as country, language and open access, shareable views and 4K image downloads, plus a free API and MCP server for apps and AI assistants.",
-    "toolUrl": "/resources/scholarsky/"
+    "toolUrl": "/resources/scholarsky/",
+    "overviewUrl": "/resources/scholarsky/overview/"
   },
   {
     "slug": "datafix",

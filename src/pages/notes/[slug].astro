@@ -1,0 +1,17 @@
+---
+/**
+ * Route: /notes/[slug]/
+ * Renders every published note in content/notes/<slug>/index.mdx with NoteLayout.
+ */
+import NoteLayout from '../../layouts/NoteLayout.astro';
+import { getNotes } from '../../lib/notes';
+
+export function getStaticPaths() {
+  return getNotes().map((n) => ({ params: { slug: n.slug }, props: { entry: n } }));
+}
+const { entry } = Astro.props;
+const { Content } = entry;
+---
+<NoteLayout frontmatter={entry.frontmatter}>
+  <Content />
+</NoteLayout>

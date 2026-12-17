@@ -2,6 +2,14 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.0 | 18-12-2026 | 09:00 IST`
+- **Notes, a new section** (`/notes/`, in the top menu between Resources and About): launches, updates, behind-the-build, method and milestone posts. Notes are MDX files in `content/notes/<slug>/index.mdx` (fields in `NoteFrontmatter`, `src/lib/notes.ts`), rendered by `src/layouts/NoteLayout.astro`. Each note has a contents rail whose stars light up as each section is read (transform and opacity only; all lit when motion is off), justified text with hyphenation, a Share button and the WhatsApp follow card. The index lists every note newest first with type filters. Notes are in the RSS feed alongside deep-dives.
+- **First note: "We mapped the social sciences and humanities as a sky"** (`/notes/scholarsky-launch/`), the ScholarSky launch story, with the 72-second launch film hosted on the site (`public/media/scholarsky/`, 720p, about 10 MB, loads only on play) and receipts that link each number to the ScholarSky API.
+- **ScholarSky overview** (`/resources/scholarsky/overview/`): the tool's front door and launch page. The atlas itself stays at `/resources/scholarsky/`, so every shared link keeps working. The hero sky is drawn from the atlas data (each dot is one of the 1,523 topics) and a year slider cross-fades it from 2000 to 2025; "Ask the sky" answers five questions from the data and opens the view that shows each answer, with Surprise me drawing from the atlas's facts; every headline number has a receipt; tabs for what it shows and how it is made (including what it does not cover); the 16 Dec build timeline from this changelog; the launch film; and "Find your field", which finds a topic and shares a link that opens the atlas there. Its data file is `public/data/scholarsky/overview.json`, made by `scripts/scholarsky-overview-data.py`; re-run it after every ScholarSky data update.
+- **Resources:** a tool can have an `overviewUrl`; ScholarSky's card now has "Overview and story" next to "Open ScholarSky".
+- **Straight quotes:** Markdown and MDX no longer turn straight quotes into curly ones (`smartypants: false`), in line with the house style.
+- Share images: `public/images/og/scholarsky-overview.jpg` and `scholarsky-launch.jpg` (1200×630).
+
 ## `v1.15.1 | 16-12-2026 | 17:50 IST`
 - **ScholarSky share preview:** links to `/resources/scholarsky/` now show the 4K title frame from the launch film (3840×2160, `public/images/og/scholarsky-4k.jpg`) in WhatsApp, X and other link previews. `BaseLayout` takes optional `imageWidth` and `imageHeight` so the `og:image` size tags match; every other page keeps 1200×630.
 

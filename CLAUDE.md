@@ -29,7 +29,7 @@ Read this before changing anything. It applies to people and to AI assistants (C
   - Home page title, home theme descriptions and theme names: **Title Case** (the home page applies `titleCase()`; theme names are written in Title Case in `site.json`: "Public Systems", "Culture & Media", "Technology").
   - Small labels and kickers (`.meta-label`, `.see-all`): monospace, upper case (`LATEST DEEP-DIVES`).
   - Deep-dive titles, exhibit headings, buttons and body copy: **sentence case** ("Who profits from public science?", "Download PNG").
-  - Product and section names keep their capitals: curios-stuff.org (always lower case), Deep-Dives, Resources, About, DataFix.
+  - Product and section names keep their capitals: curios-stuff.org (always lower case), Deep-Dives, Resources, Notes, About, DataFix, ScholarSky.
 - **No em dashes** anywhere. Use a colon, comma, brackets or a new sentence. (CI fails on one.)
 - Indian (British) English spelling: labour, organisation, catalogue. Straight quotes. Numbers: `$3.7B`, `$910m`, `47%`.
 - Dates are stored `DD-MM-YYYY` and shown as `9 Dec 2026` (`formatDate()`). Times are IST.
@@ -66,12 +66,16 @@ The full version is in the curios-stuff.org operating manual (Standards for ever
 - **Accounts:** two-factor sign-in on every account; recovery codes offline; monthly backups.
 
 ## Adding a resource or tool
-Add an entry to `content/resources/index.json` (`slug`, `title`, `type`, `status`, `statusShape`, `license`, `version`, `summary`, optional `toolUrl`, `quickstart`, `comingSoon`). A tool with its own app (like DataFix) runs as a separate Worker on a route under `/resources/<slug>`; keep its look in line with this guide.
+Add an entry to `content/resources/index.json` (`slug`, `title`, `type`, `status`, `statusShape`, `license`, `version`, `summary`, optional `toolUrl`, `overviewUrl`, `quickstart`, `comingSoon`). A tool's launch and overview page lives at `/resources/<slug>/overview/` (ScholarSky's is the model) and links to its launch note. A tool with its own app (like DataFix) runs as a separate Worker on a route under `/resources/<slug>`; keep its look in line with this guide.
+
+## Adding a note
+Notes (`/notes/`) tell the story of each launch, update or method: every new tool and deep-dive gets a Launch note. Add `content/notes/<slug>/index.mdx` with the fields in `NoteFrontmatter` (`src/lib/notes.ts`): `title`, `type` (Launch, Behind the build, Update, Method or Milestone), `date`, `summary`, and optionally `readingTime`, `image` (1200×630 share image), `cover`, `about` (links to the tool or deep-dive) and `sections` (`[id, label]` pairs for the contents rail; give each `<h2>` the same `id`). Numbers in a note link to their source or the API as a small "receipt". `status: "draft"` or `published: false` keeps a note off the site.
 
 ## Single sources of truth
 - Navigation, themes, tagline, version: `content/site.json`
 - Resources: `content/resources/index.json`
 - Deep-dive list: `src/lib/deep-dives.ts` + `content/deep-dives/`
+- Notes: `src/lib/notes.ts` + `content/notes/`
 - Tokens: `src/styles/tokens.css`; fonts: `src/styles/fonts.css`; motion: `src/styles/motion.css`
 - Page head (title, canonical, link previews, structured data): `src/layouts/BaseLayout.astro`. Deep-dive pages pass `article` (headline, dates) so search engines get the author, dates and licence; essays get this from `DeepDiveLayout`. The canonical host is `https://curios-stuff.org` (www redirects to it).
 - Benchmarks: `content/benchmarks.json` (results), `src/components/BenchmarkStamp.astro` (Home), `src/pages/benchmarks.astro` (page), `scripts/benchmarks.mjs` + `.github/workflows/benchmarks.yml` (monthly re-test). Optional repository secret `PSI_API_KEY` (free Google API key) makes the PageSpeed re-test reliable.
