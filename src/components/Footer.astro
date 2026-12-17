@@ -17,6 +17,7 @@ const { followQr = true } = Astro.props;
     <nav class="footer-nav mono" aria-label="Footer">
       {site.nav.filter((n) => n.href !== '/').map((n) => <a href={n.href} class="no-underline draw-line">{n.label}</a>)}
       <a href="/rss.xml" class="no-underline draw-line">RSS</a>
+      <a href="/privacy/" class="no-underline draw-line">Privacy</a>
     </nav>
     <a href="/about#licence" class="mono footer-license no-underline draw-line">Content CC BY-ND 4.0 · Code MIT</a>
   </div>

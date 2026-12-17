@@ -2,6 +2,10 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.4 | 18-12-2026 | 01:15 IST`
+- **Privacy policy page** (`/privacy/`): one place that says what the website, the ScholarSky atlas, its API and its MCP server collect, why, who else sees it (Cloudflare, Google, OpenAlex), how long it is kept and how to reach us. It adds what the About page did not say: the fair-use rate limiter sees the IP address for a minute and never stores it, short-lived server logs keep the same anonymous fields for up to seven days, Google Analytics data is kept for up to 14 months, and what happens to email. Needed for the ScholarSky listing in Anthropic's connector directory.
+- **About, section 04** links to the full policy, and the footer has a Privacy link.
+
 ## `v2.0.3 | 18-12-2026 | 00:05 IST`
 - **Releases tag themselves:** after every merge to main, the **Release tags** workflow (`.github/workflows/release.yml`, `scripts/release-tags.mjs`) tags each new version from `content/site.json` on its merge commit and publishes a GitHub Release with that version's changelog section. It also catches up v2.0.0 to v2.0.2. Versions before v2.0.0 are left as they are. It can be run by hand from the Actions tab.
 - **README:** an "On the site" section linking Deep-Dives, Resources and Notes, the ScholarSky atlas, its overview page and launch story; the directory map now lists Notes, the new layouts and the workflows that exist.

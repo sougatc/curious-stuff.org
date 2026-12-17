@@ -1,6 +1,6 @@
 {
   "name": "curios-stuff-web",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "curios-stuff.org: Independent research lab, deep-dives, and open resources.",
   "private": true,
   "type": "module",
