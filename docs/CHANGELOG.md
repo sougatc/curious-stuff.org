@@ -2,6 +2,10 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.5 | 18-12-2026 | 02:45 IST`
+- **New note: "ScholarSky is now in Claude's directory"** (`/notes/scholarsky-in-claude/`, type Update): ScholarSky's MCP server is listed in Claude's connector directory and the official MCP Registry, and its Claude Code plugin is in the directory too. The note says how to add it in Claude, Claude Code and other apps, gives example questions with a receipt, says what it does and does not do (read-only, no account, privacy link, coverage gaps) and where else it appears. It states plainly that a listing is not an endorsement by Anthropic and that curios-stuff.org is not affiliated with Anthropic.
+- **"Available in" line:** the ScholarSky overview hero and the Resources card carry a small monochrome line, "● Available in Claude's connector directory and the MCP Registry", linking to the note (new optional `listedIn` field in `content/resources/index.json`). No outside logos or badge images. The overview's API card now points to the note, its "Open by default" entry and changelog mention the listings, and its credits add Anthropic to the not-affiliated line.
+
 ## `v2.0.4 | 18-12-2026 | 01:15 IST`
 - **Privacy policy page** (`/privacy/`): one place that says what the website, the ScholarSky atlas, its API and its MCP server collect, why, who else sees it (Cloudflare, Google, OpenAlex), how long it is kept and how to reach us. It adds what the About page did not say: the fair-use rate limiter sees the IP address for a minute and never stores it, short-lived server logs keep the same anonymous fields for up to seven days, Google Analytics keeps detailed data for 14 months (the property's setting, checked 18-12-2026) and Google signals and user IDs are off, and what happens to email. The opening and the Google Analytics section are in plain words, and body text is justified. Needed for the ScholarSky listing in Anthropic's connector directory.
 - **About, section 04** links to the full policy, and the footer has a Privacy link.

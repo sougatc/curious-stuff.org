@@ -1,0 +1,62 @@
+---
+title: "ScholarSky is now in Claude's directory"
+slug: "scholarsky-in-claude"
+type: "Update"
+date: "18-12-2026"
+summary: "Two days after launch, ScholarSky is listed in Claude's connector directory and the MCP Registry, so you can ask Claude about 25 years of social science and humanities research and get answers that cite their source."
+readingTime: "3 min read"
+cover: "/images/scholarsky/atlas-api.webp"
+about:
+  - { label: "ScholarSky overview", href: "/resources/scholarsky/overview/" }
+  - { label: "Open the atlas", href: "/resources/scholarsky/" }
+  - { label: "The launch story", href: "/notes/scholarsky-launch/" }
+sections:
+  - ["whats-new", "What's new"]
+  - ["add-it", "Add it to Claude"]
+  - ["ask-it", "Ask it something"]
+  - ["what-it-does", "What it does, and doesn't"]
+  - ["elsewhere", "Other places to find it"]
+---
+
+<h2 id="whats-new" data-ga-chapter="whats-new"><span class="h-num">01</span> What's new</h2>
+
+When ScholarSky launched on 16 December, it came with a free MCP server: a way for AI assistants to ask the atlas questions directly. Until now, you had to know the server's address and add it by hand. On 18 December it became much simpler.
+
+- **Claude's connector directory.** ScholarSky is now listed in [Claude's directory](https://claude.ai/directory/scholarsky), so anyone using Claude can find it and connect it in a couple of clicks.
+- **A plugin for Claude Code.** The ScholarSky plugin is listed in the directory too. It adds the same connection, plus a short guide that reminds Claude to credit its source and to talk about people fairly.
+- **The MCP Registry.** ScholarSky is in the official [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.sougatc/scholarsky), the shared list that many AI apps and directories read from.
+
+Both listings passed Anthropic's automatic checks and review before they went live. Being listed means Claude users can find and use ScholarSky; it does not mean Anthropic endorses it.
+
+<h2 id="add-it" data-ga-chapter="add-it"><span class="h-num">02</span> Add it to Claude</h2>
+
+- **In Claude (web, desktop or mobile):** open [ScholarSky in Claude's directory](https://claude.ai/directory/scholarsky) and connect it. There is nothing to sign in to and no key to paste.
+- **In Claude Code:** install the ScholarSky plugin from the directory. The [MCP guide](https://github.com/sougatc/scholarsky/blob/main/docs/MCP.md) also has the two commands that install it from GitHub.
+- **In other AI apps:** add ScholarSky as a remote MCP server. The same guide gives its address and steps for the common apps.
+
+<h2 id="ask-it" data-ga-chapter="ask-it"><span class="h-num">03</span> Ask it something</h2>
+
+Once it is connected, ask in plain words. A few to start with:
+
+- "Which topics in Law grew fastest between 2015 and 2025?"
+- "Compare research on migration and on climate adaptation: output, citations and open access."
+- "Which journals publish most on misinformation?"
+
+Claude picks the right tool, reads the numbers from ScholarSky and ends its answer with the source: ScholarSky, with data from OpenAlex (CC0). For example, ask about Law and it should tell you that "Artificial Intelligence in Law" grew from about 490 papers a year (2015 to 2018) to about 3,015 a year (2022 to 2025) <a class="receipt" href="/resources/scholarsky/#s=t896">[see it]</a>.
+
+<h2 id="what-it-does" data-ga-chapter="what-it-does"><span class="h-num">04</span> What it does, and doesn't</h2>
+
+- **It only reads.** Nine read-only tools search, look up, rank and compare topics, subjects, journals, scholars, institutions, publishers and funders. Nothing is written anywhere.
+- **It sends very little.** Each question sends only the tool name and its inputs, such as a topic name. The server keeps anonymous counts for three months and never stores IP addresses or what you asked. The [privacy policy](/privacy/#scholarsky) has the detail.
+- **It recognises, and doesn't rank.** Lists show who has been most active on a topic, not who is best, and Claude is asked to say so.
+- **It sees what OpenAlex sees.** Books, work in languages other than English (including Indian regional languages) and some regional journals are under-represented, and 2025 figures are still filling in.
+
+<h2 id="elsewhere" data-ga-chapter="elsewhere"><span class="h-num">05</span> Other places to find it</h2>
+
+Because ScholarSky is in the MCP Registry, directories that copy the registry list it on their own. One of them, mcptry, connects to every listed server and checks that it works. It gave ScholarSky an A for security: none of the hidden instructions or data grabs it looks for.
+
+If you use ScholarSky through Claude or any other assistant, I would love to hear what you asked and what came back, good or bad: [help@curios-stuff.org](mailto:help@curios-stuff.org).
+
+> **Funding and Independence.** Nobody funded ScholarSky or these listings, and nobody outside curios-stuff.org saw this note before it was published. curios-stuff.org is not affiliated with Anthropic.
+>
+> **Use of AI.** Claude, an AI model made by Anthropic, prepared the listings with me and wrote the first draft of this note. I checked every number and link against the live listings before publishing, and I edited the text.

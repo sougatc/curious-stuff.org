@@ -9,7 +9,11 @@
     "version": "v3.3 beta",
     "summary": "A global atlas for the humanities and social sciences. Explore 1,523 research topics from OpenAlex in 3D: how they grew since 2000, their keywords, journals, publishers, scholars, institutions and funders, 14 lenses such as country, language and open access, shareable views and 4K image downloads, plus a free API and MCP server for apps and AI assistants.",
     "toolUrl": "/resources/scholarsky/",
-    "overviewUrl": "/resources/scholarsky/overview/"
+    "overviewUrl": "/resources/scholarsky/overview/",
+    "listedIn": {
+      "text": "Available in Claude's connector directory and the MCP Registry",
+      "href": "/notes/scholarsky-in-claude/"
+    }
   },
   {
     "slug": "datafix",

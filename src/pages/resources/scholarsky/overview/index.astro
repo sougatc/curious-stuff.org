@@ -38,7 +38,7 @@ const day = [
 const cards = [
   { img: '/images/scholarsky/atlas-cover-dark.webp', h: 'Open the atlas', t: 'Fly through 1,523 topics on a phone or a laptop.', cta: 'Open', href: '/resources/scholarsky/' },
   { img: '/images/scholarsky/sky/sky-2025.webp', h: 'Read the launch story', t: 'Why a sky, how it was built and what the data misses.', cta: 'Read in Notes', href: '/notes/scholarsky-launch/' },
-  { img: '/images/scholarsky/atlas-api.webp', h: 'Use the API and MCP', t: 'Query it, or connect it to Claude and other AI assistants.', cta: 'Read the guide', href: 'https://github.com/sougatc/scholarsky/blob/main/docs/API.md', ext: true },
+  { img: '/images/scholarsky/atlas-api.webp', h: 'Ask it through Claude', t: 'Listed in Claude\'s connector directory and the MCP Registry. Connect it in a couple of clicks.', cta: 'How to add it', href: '/notes/scholarsky-in-claude/' },
   { img: '/media/scholarsky/scholarsky-launch-film-poster.webp', h: 'Watch the film', t: 'The 72-second launch film, hosted on this site.', cta: 'Play', href: '#film' },
 ];
 ---
@@ -64,6 +64,7 @@ const cards = [
           <a href="/resources/scholarsky/" class="btn-inv lift">Open the atlas <span class="arrow" aria-hidden="true">→</span></a>
           <a href="/notes/scholarsky-launch/" class="btn-line lift">Read the launch story</a>
         </div>
+        <p class="meta-label avail">● Available in <a href="/notes/scholarsky-in-claude/">Claude's connector directory</a> and the MCP Registry</p>
         <div class="years">
           <label for="ov-year" class="meta-label">Drag the years</label>
           <input id="ov-year" type="range" min="0" max={years.length - 1} step="1" value={years.length - 1} aria-valuetext="2025" />
@@ -134,7 +135,7 @@ const cards = [
           <dl>
             <div><dt>Where the data comes from</dt><dd><a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a>, a free and open index of research (CC0), pulled on 16 Dec 2026 between 1:50 and 2:15 am IST.</dd></div>
             <div><dt>How topics are placed</dt><dd>Topics sit closer together when their papers are tagged together, so neighbours in the sky are neighbours in research.</dd></div>
-            <div><dt>Open by default</dt><dd>A free, read-only API and an MCP server for AI assistants, and MIT-licensed code on <a href="https://github.com/sougatc/scholarsky" target="_blank" rel="noopener noreferrer">GitHub</a>.</dd></div>
+            <div><dt>Open by default</dt><dd>A free, read-only API and an MCP server for AI assistants, available in <a href="/notes/scholarsky-in-claude/">Claude's connector directory</a> and the MCP Registry, and MIT-licensed code on <a href="https://github.com/sougatc/scholarsky" target="_blank" rel="noopener noreferrer">GitHub</a>.</dd></div>
           </dl>
         </div>
       </div>
@@ -211,6 +212,7 @@ const cards = [
         <div>
           <div class="meta-label">Changelog</div>
           <ul class="plain">
+            <li>3.3.3 · 18 Dec 2026 · In Claude's connector directory and the MCP Registry</li>
             <li>3.3 · 16 Dec 2026 · Free API and MCP server</li>
             <li>3.2 · 16 Dec 2026 · Six-part review: search, data, layout and colour</li>
             <li>Next · More detail for every topic</li>
@@ -221,7 +223,7 @@ const cards = [
           <ul class="plain">
             <li>Data: OpenAlex, CC0. Text and images: CC BY-ND 4.0. Code: MIT.</li>
             <li>Made by Sougat Chakraborty, with Claude.</li>
-            <li>Not affiliated with or endorsed by OpenAlex or OurResearch.</li>
+            <li>Not affiliated with or endorsed by OpenAlex, OurResearch or Anthropic.</li>
           </ul>
         </div>
         <a href="/notes/" class="see-all">All notes <span class="arrow" aria-hidden="true">→</span></a>
@@ -394,6 +396,8 @@ const cards = [
   .ov-hero .meta-label { color: var(--ink-secondary); }
   .crumbs a { color: var(--ink-primary); }
   .kicker { margin-top: 56px; }
+  .avail { margin-top: 14px; }
+  .avail a { color: inherit; }
   .ov-hero h1 { font-weight: 400; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.04; max-width: 15ch; letter-spacing: -0.01em; }
   .lede { font-size: 1.125rem; line-height: 1.6; color: var(--ink-primary); max-width: 34rem; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
   .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
