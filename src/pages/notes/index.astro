@@ -46,7 +46,6 @@ const [lead, ...rest] = notes;
     </div>
   )}
 
-  <p class="notes-follow">New notes arrive in the <a href="/rss.xml">RSS feed</a> and on the WhatsApp channel (link in the footer).</p>
 
   <script>
     const bar = document.querySelector<HTMLElement>('[data-notes-filter]');
@@ -78,7 +77,6 @@ const [lead, ...rest] = notes;
   .note-card { display: flex; flex-direction: column; gap: 8px; }
   .note-card h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 400; }
   .notes-grid { margin-bottom: 24px; }
-  .notes-follow { font-size: 0.875rem; color: var(--ink-secondary); }
   [data-note-type][hidden] { display: none; }
   @media (max-width: 820px) { .lead { grid-template-columns: 1fr; } .lead-body { padding: 20px; } }
 </style>

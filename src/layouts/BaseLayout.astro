@@ -29,7 +29,7 @@ interface Props {
   noindex?: boolean;
   /** Deep-dives: adds Article structured data (author, dates, licence). Dates as stored, DD-MM-YYYY. */
   article?: { headline: string; datePublished: string; dateModified?: string; section?: string };
-  /** The page ends with the WhatsApp follow card (src/lib/channel.ts): the footer then leaves out its QR code. */
+  /** The page ends with the Instagram follow card (src/lib/channel.ts): the footer then leaves out its QR code. */
   storyFollow?: boolean;
 }
 const {
@@ -66,7 +66,7 @@ const graph: Record<string, unknown>[] = [
     logo: { '@type': 'ImageObject', url: `${SITE}/images/brand/icon-512.png`, width: 512, height: 512 },
     email: 'help@curios-stuff.org',
     founder: { '@id': `${SITE}/#founder` },
-    sameAs: ['https://www.instagram.com/curios.stuff', 'https://x.com/sougat18', site.whatsappChannel],
+    sameAs: ['https://www.instagram.com/curios.stuff', 'https://x.com/sougat18'],
   },
   {
     '@type': 'Person',

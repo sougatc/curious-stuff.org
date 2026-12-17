@@ -4,7 +4,7 @@
 // and shows every star lit when the reader asks for less motion.
 import BaseLayout from './BaseLayout.astro';
 import { formatDate, type NoteFrontmatter } from '../lib/notes';
-import { storyFollowHtml } from '../lib/channel';
+import { noteFollowHtml } from '../lib/channel';
 interface Props { frontmatter: NoteFrontmatter }
 const { frontmatter: fm } = Astro.props;
 const sections = fm.sections ?? [];
@@ -62,7 +62,7 @@ const sections = fm.sections ?? [];
           <ul>{fm.corrections.map(([d, t]) => <li><span class="mono">{formatDate(d)}</span> {t}</li>)}</ul>
         </section>
       )}
-      <div style="margin-top: 56px;" set:html={storyFollowHtml({ rss: true })} />
+      <div style="margin-top: 56px;" set:html={noteFollowHtml()} />
     </article>
   </div>
 
