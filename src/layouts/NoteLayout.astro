@@ -23,12 +23,14 @@ const sections = fm.sections ?? [];
       <aside class="note-rail" aria-label="Contents">
         <a href="/notes/" class="meta-label rail-back no-underline">← All notes</a>
         <div class="meta-label rail-label">Contents</div>
-        <ol class="constellation" data-constellation style={`--n:${sections.length}`}>
-          <span class="c-line" aria-hidden="true"><span class="c-fill"></span></span>
+        <div class="c-wrap" data-constellation>
+        <span class="c-line" aria-hidden="true"><span class="c-fill"></span></span>
+        <ol class="constellation">
           {sections.map(([id, label], i) => (
             <li><a href={`#${id}`} class="no-underline" data-star={id}><span class="star" aria-hidden="true"></span><span class="mono c-num">{String(i + 1).padStart(2, '0')}</span> {label}</a></li>
           ))}
         </ol>
+        </div>
         <p class="rail-hint">Each section you read lights a star.</p>
         {fm.about && (
           <div class="rail-links">
@@ -39,11 +41,11 @@ const sections = fm.sections ?? [];
     )}
 
     <article class="note">
-      <div class="meta-label">{fm.type} · {formatDate(fm.date)}{fm.readingTime ? ` · ${fm.readingTime}` : ''}</div>
+      <div class="meta-label">{fm.type} · {formatDate(fm.date)}{fm.updated ? ` · Updated ${formatDate(fm.updated)}` : ''}{fm.readingTime ? ` · ${fm.readingTime}` : ''}</div>
       <h1 class="serif note-title">{fm.title}</h1>
       <p class="note-dek serif">{fm.summary}</p>
       <div class="note-byline">
-        <span>By <a href="/card/">Sougat Chakraborty</a>, Founder and Curator</span>
+        <span>By <a href="/card/">Sougat Chakraborty</a>, founder and curator</span>
         <button type="button" class="comfort-btn note-share" data-note-share>↗ Share</button>
       </div>
       {fm.about && (
@@ -54,6 +56,12 @@ const sections = fm.sections ?? [];
       <div class="prose note-prose">
         <slot />
       </div>
+      {fm.corrections && fm.corrections.length > 0 && (
+        <section class="note-corrections" aria-labelledby="corrections-title">
+          <h2 id="corrections-title" class="meta-label">Corrections</h2>
+          <ul>{fm.corrections.map(([d, t]) => <li><span class="mono">{formatDate(d)}</span> {t}</li>)}</ul>
+        </section>
+      )}
       <div style="margin-top: 56px;" set:html={storyFollowHtml({ rss: true })} />
     </article>
   </div>
@@ -99,15 +107,19 @@ const sections = fm.sections ?? [];
   .note-wrap { display: grid; grid-template-columns: 220px minmax(0, var(--max-read)); gap: 56px; justify-content: center; }
   .note-rail { position: sticky; top: 24px; align-self: start; display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
   .rail-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-primary); }
-  .constellation { list-style: none; position: relative; display: flex; flex-direction: column; gap: 4px; padding-left: 24px; }
-  .constellation a { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 0.875rem; color: var(--ink-secondary); position: relative; }
+  .c-wrap { position: relative; }
+  .constellation { list-style: none; display: flex; flex-direction: column; gap: 2px; padding-left: 24px; }
+  .constellation a { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.875rem; color: var(--ink-secondary); position: relative; }
   .constellation .c-num { font-size: 0.8125rem; }
-  .star { position: absolute; left: -24px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; border: 1px solid var(--ink-primary); background: var(--bg-canvas); transition: transform 320ms var(--ease-out), background-color 320ms; }
+  /* The star's filled centre fades in (opacity) and the star grows (transform): no colour animation. */
+  .star { position: absolute; left: -24px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; border: 1px solid var(--ink-primary); background: var(--bg-canvas); transition: transform 320ms var(--ease-out); }
+  .star::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; background: var(--ink-primary); opacity: 0; transition: opacity 320ms var(--ease-out); }
   .constellation a.lit { color: var(--ink-primary); }
-  .constellation a.lit .star { background: var(--ink-primary); transform: scale(1.15); }
+  .constellation a.lit .star { transform: scale(1.15); }
+  .constellation a.lit .star::after { opacity: 1; }
   .c-line { position: absolute; left: 5px; top: 20px; bottom: 20px; width: 1px; background: var(--border-hairline); }
   .c-fill { position: absolute; inset: 0; background: var(--ink-primary); transform-origin: top; transform: scaleY(0); transition: transform 420ms var(--ease-out); }
-  .constellation.complete .star { transform: scale(1.35); }
+  .c-wrap.complete .star { transform: scale(1.35); }
   .rail-hint { font-size: 0.8125rem; color: var(--ink-secondary); line-height: 1.5; }
   .rail-links { display: flex; flex-direction: column; border-top: 1px solid var(--border-hairline); padding-top: 8px; }
   .rail-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
@@ -127,11 +139,14 @@ const sections = fm.sections ?? [];
   .note-prose :global(ul), .note-prose :global(ol) { margin: 0 0 1.25rem 1.2rem; }
   .note-prose :global(li) { margin-bottom: 0.4rem; }
   .note-prose :global(figure) { margin: 0 0 1.75rem; border: 1px solid var(--border-hairline); }
-  .note-prose :global(figure img), .note-prose :global(figure video) { display: block; width: 100%; height: auto; background: #0A0A0A; }
+  .note-prose :global(figure img), .note-prose :global(figure video) { display: block; width: 100%; height: auto; background: var(--bg-surface); }
   .note-prose :global(figcaption) { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.5; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); padding: 10px 12px; border-top: 1px solid var(--border-hairline); text-align: left; }
   .note-prose :global(.receipt) { font-family: var(--font-mono); font-size: 0.8125rem; white-space: nowrap; }
   .note-prose :global(blockquote) { font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.6; }
   .note-prose :global(blockquote p) { text-align: left; }
+
+  .note-corrections { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--border-hairline); }
+  .note-corrections ul { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 0.9rem; color: var(--ink-secondary); }
 
   @media (max-width: 900px) {
     .note-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }

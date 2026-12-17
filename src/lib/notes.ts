@@ -26,6 +26,8 @@ export interface NoteFrontmatter {
   about?: { label: string; href: string }[];
   /** Sections for the reading-progress constellation: [id, label]. */
   sections?: [string, string][];
+  /** Corrections, newest last: [DD-MM-YYYY, what was corrected]. Shown at the foot of the note; never silent. */
+  corrections?: [string, string][];
   status?: 'live' | 'draft';
   published?: boolean;
 }

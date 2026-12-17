@@ -5,7 +5,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getNotes, NOTE_TYPES, formatDate } from '../../lib/notes';
 const notes = getNotes();
 const [lead, ...rest] = notes;
-const shape = (t: string) => (t === 'Launch' || t === 'Update' ? '●' : t === 'Method' ? '◧' : '○');
 ---
 <BaseLayout title="Notes" description="Launches, updates and how things are made at curios-stuff.org: the story behind every new tool and deep-dive, with the receipts.">
   <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 8px;"><a href="/">Home</a> / Notes</nav>
@@ -27,7 +26,7 @@ const shape = (t: string) => (t === 'Launch' || t === 'Update' ? '●' : t === '
     <a href={lead.href} class="lead card-strong lift no-underline" data-note-type={lead.frontmatter.type} data-reveal>
       {lead.frontmatter.cover && <img src={lead.frontmatter.cover} alt="" width="1600" height="900" loading="eager" decoding="async" />}
       <div class="lead-body">
-        <div class="meta-label">{shape(lead.frontmatter.type)} {lead.frontmatter.type} · {formatDate(lead.frontmatter.date)}</div>
+        <div class="meta-label">{lead.frontmatter.type} · {formatDate(lead.frontmatter.date)}</div>
         <h2 class="serif">{lead.frontmatter.title}</h2>
         <p>{lead.frontmatter.summary}</p>
         <span class="see-all">Read the note <span class="arrow" aria-hidden="true">→</span></span>
@@ -39,7 +38,7 @@ const shape = (t: string) => (t === 'Launch' || t === 'Update' ? '●' : t === '
     <div class="grid-3 notes-grid">
       {rest.map((n, i) => (
         <a href={n.href} class="card lift no-underline note-card" data-note-type={n.frontmatter.type} data-reveal style={`--i:${i}`}>
-          <div class="meta-label">{shape(n.frontmatter.type)} {n.frontmatter.type} · {formatDate(n.frontmatter.date)}</div>
+          <div class="meta-label">{n.frontmatter.type} · {formatDate(n.frontmatter.date)}</div>
           <h2 class="serif">{n.frontmatter.title}</h2>
           <p>{n.frontmatter.summary}</p>
         </a>

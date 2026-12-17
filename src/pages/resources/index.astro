@@ -22,7 +22,7 @@ import resources from '../../../content/resources/index.json';
             ? <span class="btn-primary btn-soon" aria-disabled="true" style="margin-bottom: 12px;">Coming Soon...</span>
             : <div class="res-actions">
                 <a href={r.toolUrl} class="btn-primary">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
-                {r.overviewUrl && <a href={r.overviewUrl} class="btn-secondary">Overview and story</a>}
+                {r.overviewUrl && <a href={r.overviewUrl} class="btn-secondary">Overview and launch story</a>}
               </div>
         )}
         {r.quickstart && (

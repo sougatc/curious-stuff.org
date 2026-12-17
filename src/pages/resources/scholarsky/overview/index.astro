@@ -10,9 +10,9 @@ const years = [2000, 2005, 2010, 2015, 2020, 2025];
 const yearNotes: Record<number, string> = {
   2000: "About 1.2 million papers across today's 1,523 topics. The brightest: Japanese History and Culture.",
   2005: "About 1.8 million papers. Most of today's brightest stars are still faint.",
-  2010: 'About 2.8 million papers. Business, education and psychology start to glow.',
+  2010: 'About 2.8 million papers. Education, Sociology and Political Science start to glow.',
   2015: 'About 3.7 million papers. The brightest: Classical Studies and Philology.',
-  2020: 'About 3.9 million papers, the year of the pandemic.',
+  2020: 'About 3.9 million papers, in the first year of the pandemic.',
   2025: 'About 4.5 million papers. The brightest: Artificial Intelligence in Education, 40,223.',
 };
 const API = '/api/scholarsky/v1';
@@ -20,14 +20,14 @@ const stats = [
   { n: '1,523', l: 'research topics, in 58 subjects', r: `${API}` },
   { n: '26', l: 'years of papers, 2000 to 2025', r: `${API}` },
   { n: '8,603', l: 'journals and 14,067 scholars', r: `${API}` },
-  { n: '15', l: 'lenses to recolour the sky', r: `${API}/lenses` },
+  { n: '14', l: 'lenses to recolour the sky', r: '' },
 ];
 const questions = [
-  { q: 'Which topic is brightest in 2025?', k: 'Biggest · Education', a: 'The biggest topic in Education is "Artificial Intelligence in Education", with 40,223 papers in 2025. Between 2015 and 2018 it averaged about 175 a year.', s: 't233', r: `${API}/topics/T14414` },
+  { q: 'Which topic is brightest in 2025?', k: 'Biggest · Education', a: 'The brightest star in the whole sky is "Artificial Intelligence in Education", with 40,223 papers in 2025. Between 2015 and 2018 it averaged about 175 a year.', s: 't233', r: `${API}/topics/T14414` },
   { q: 'What did the pandemic leave behind?', k: 'New · Psychology', a: '"COVID-19 and Mental Health" barely existed before 2015, yet had 5,234 papers in 2025, the largest new topic in Psychology.', s: 't371', r: `${API}/topics/T10168` },
-  { q: 'Where is AI entering the law?', k: 'Growing · Law', a: '"Artificial Intelligence in Law" is the fastest-growing topic in Law: from about 490 papers a year in 2015 to 2018 to 3,015 in 2022 to 2025.', s: 't896', r: `${API}/topics/T13643` },
-  { q: 'Which ideas are rising in anthropology?', k: 'Growing · Anthropology', a: '"Decolonial Thought and Epistemologies" is the fastest-growing topic in Anthropology: from about 1,046 papers a year to 2,918.', s: 't923', r: `${API}/topics/T14123` },
-  { q: 'How is academic publishing changing?', k: 'Growing · Library and Information Sciences', a: '"Academic Publishing and Open Access" grew from about 2,563 papers a year in 2015 to 2018 to 4,056 in 2022 to 2025.', s: 't398', r: `${API}/topics/T13607` },
+  { q: 'Where is AI entering the law?', k: 'Growing · Law', a: '"Artificial Intelligence in Law" is the fastest-growing topic in Law: from about 490 papers a year (2015 to 2018) to about 3,015 a year (2022 to 2025).', s: 't896', r: `${API}/topics/T13643` },
+  { q: 'Which ideas are rising in anthropology?', k: 'Growing · Anthropology', a: '"Decolonial Thought and Epistemologies" is the fastest-growing topic in Anthropology: from about 1,047 papers a year (2015 to 2018) to about 2,919 a year (2022 to 2025).', s: 't923', r: `${API}/topics/T14123` },
+  { q: 'How is academic publishing changing?', k: 'Growing · Library and Information Sciences', a: '"Academic Publishing and Open Access" grew from about 2,563 papers a year (2015 to 2018) to about 4,057 a year (2022 to 2025).', s: 't398', r: `${API}/topics/T13607` },
 ];
 const day = [
   { t: '4:10 am', h: 'SSH Atlas beta', d: 'The first public version: 1,523 topics in 3D and a timeline from 2000.' },
@@ -51,11 +51,9 @@ const cards = [
   bleed
 >
   <div class="ov">
-    <section class="ov-hero" aria-labelledby="ov-title">
+    <section class="ov-hero" aria-labelledby="ov-title" data-ga-chapter="overview-hero">
       <div class="sky" aria-hidden="true">
-        {years.map((y) => (
-          <img src={y === 2025 ? `/images/scholarsky/sky/sky-${y}.webp` : undefined} data-src={`/images/scholarsky/sky/sky-${y}.webp`} data-year={y} class:list={['sky-frame', { on: y === 2025 }]} alt="" width="1600" height="900" fetchpriority={y === 2025 ? 'high' : undefined} decoding="async" />
-        ))}
+        <img src="/images/scholarsky/sky/sky-2025.webp" data-year="2025" class="sky-frame on" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
       </div>
       <div class="ov-shade" aria-hidden="true"></div>
       <div class="container hero-inner">
@@ -70,45 +68,46 @@ const cards = [
         <div class="years">
           <label for="ov-year" class="meta-label">Drag the years</label>
           <input id="ov-year" type="range" min="0" max={years.length - 1} step="1" value={years.length - 1} aria-valuetext="2025" />
-          <output for="ov-year" class="serif year-out" aria-live="polite">2025</output>
+          <output for="ov-year" class="serif year-out">2025</output>
           <p class="year-note" data-year-note>{yearNotes[2025]}</p>
         </div>
+        <script type="application/json" id="ov-years" set:html={JSON.stringify({ years, notes: yearNotes })} />
         <p class="meta-label sky-key">Every dot is a real topic, placed near the topics it shares papers with. Brighter means more papers that year.</p>
       </div>
     </section>
 
-    <section class="ov-stats" aria-label="ScholarSky in numbers">
+    <section class="ov-stats" aria-label="ScholarSky in numbers" data-ga-chapter="overview-numbers">
       <div class="container stats-grid">
         {stats.map((s) => (
           <div class="stat">
             <div class="serif stat-n">{s.n}</div>
             <div class="stat-l">{s.l}</div>
-            <a class="meta-label receipt no-underline draw-line" href={s.r}>Receipt ↗</a>
+            {s.r ? <a class="meta-label receipt no-underline draw-line" href={s.r}>Receipt&nbsp;<span aria-hidden="true">→</span></a> : <span class="meta-label receipt">In the atlas menu</span>}
           </div>
         ))}
       </div>
-      <div class="container"><p class="mono curl">$ curl https://curios-stuff.org/api/scholarsky/v1 &nbsp;→ "topics": 1523, "journals": 8603, "scholars": 14067 · source: OpenAlex, CC0</p></div>
+      <div class="container"><p class="mono curl" tabindex="0" role="region" aria-label="Example API call and its answer">$ curl https://curios-stuff.org/api/scholarsky/v1 &nbsp;{'{'} "totals": {'{'} "topics": 1523, "journals": 8603, "scholars": 14067 {'}'}, ... {'}'} &nbsp;Source: OpenAlex, CC0</p></div>
     </section>
 
-    <section class="ov-sec" aria-labelledby="ask-title" data-reveal>
+    <section class="ov-sec" aria-labelledby="ask-title" data-reveal data-ga-chapter="overview-ask">
       <div class="container ask">
         <div class="ask-left">
           <div class="meta-label">Ask the sky</div>
-          <h2 id="ask-title" class="serif">Start from a question, not a menu.</h2>
-          <p class="muted">Pick one. The answer comes from the atlas data, and one tap opens the view that shows it.</p>
+          <h2 id="ask-title" class="serif">Start with a question</h2>
+          <p class="muted">Pick one. The answer comes from the atlas data, and one click opens the view that shows it.</p>
           <div class="chips" role="group" aria-label="Questions">
             {questions.map((q, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-q={i}>{q.q}</button>)}
             <button type="button" class="chip" aria-pressed="false" data-surprise>Surprise me</button>
           </div>
         </div>
-        <div class="answer card-strong" aria-live="polite">
+        <div class="answer card-strong">
           <img src="/images/scholarsky/atlas-explore-dark.webp" alt="The ScholarSky atlas, with topics as coloured stars and a panel of ways in" width="1600" height="900" loading="lazy" decoding="async" />
           <div class="answer-body">
             <div class="meta-label" data-a-kind>{questions[0].k}</div>
-            <p class="serif answer-text" data-a-text>{questions[0].a}</p>
+            <p class="serif answer-text" data-a-text aria-live="polite">{questions[0].a}</p>
             <div class="answer-links">
               <a data-a-open href={`/resources/scholarsky/#s=${questions[0].s}`} class="draw-line">Open this view in the atlas →</a>
-              <a data-a-receipt href={questions[0].r} class="meta-label no-underline draw-line">Receipt ↗</a>
+              <a data-a-receipt href={questions[0].r} class="meta-label no-underline draw-line">Receipt&nbsp;<span aria-hidden="true">→</span></a>
             </div>
           </div>
         </div>
@@ -116,25 +115,25 @@ const cards = [
       <script type="application/json" id="ov-questions" set:html={JSON.stringify(questions)} />
     </section>
 
-    <section class="ov-sec" aria-labelledby="about-title" data-reveal>
+    <section class="ov-sec" aria-labelledby="about-title" data-reveal data-ga-chapter="overview-about">
       <div class="container">
         <h2 id="about-title" class="sr-only">About ScholarSky</h2>
         <div class="tabs" role="tablist" aria-label="About ScholarSky" data-tabs hidden>
           <button type="button" role="tab" id="tab-shows" aria-controls="panel-shows" aria-selected="true" class="serif">What it shows</button>
-          <button type="button" role="tab" id="tab-made" aria-controls="panel-made" aria-selected="false" tabindex="-1" class="serif">How it is made</button>
+          <button type="button" role="tab" id="tab-made" aria-controls="panel-made" aria-selected="false" tabindex="-1" class="serif">How it's made</button>
         </div>
-        <div class="panel" id="panel-shows" role="tabpanel" aria-labelledby="tab-shows">
+        <div class="panel" id="panel-shows" role="tabpanel" aria-labelledby="tab-shows" tabindex="0">
           <h3 class="serif panel-h">What it shows</h3>
           <figure class="card"><img src="/images/scholarsky/atlas-details-light.webp" alt="A topic card with papers per year, growth, citations and open access" width="1600" height="900" loading="lazy" decoding="async" /><figcaption class="meta-label">A topic card: growth, journals, scholars and funders</figcaption></figure>
           <dl>
             <div><dt>What you can see</dt><dd>1,523 topics in 58 subjects, how each one grew from 2000 to 2025, and the journals, scholars, institutions, publishers and funders behind them.</dd></div>
-            <div><dt>Fifteen lenses</dt><dd>Recolour the sky by author country, the Global South, open access, language, books, international collaboration and more.</dd></div>
-            <div><dt>What it does not cover</dt><dd>Only what OpenAlex indexes. Research in Indian regional languages, books and smaller publishers is under-counted, lists show the top ten rather than full rankings, and 2025 was still being indexed when the data was pulled. The Data coverage note in the atlas lists every known gap.</dd></div>
+            <div><dt>Fourteen lenses</dt><dd>Recolour the sky by author country, the Global South, open access, language, books, international collaboration and more.</dd></div>
+            <div><dt>What it doesn't cover</dt><dd>Only what OpenAlex indexes. Work in languages other than English (including Indian regional languages), books and many Global South journals are under-counted. Lists show the top ten rather than full rankings, and 2025 was still being indexed when the data was pulled. The Data coverage note in the atlas lists every known gap.</dd></div>
           </dl>
         </div>
-        <div class="panel" id="panel-made" role="tabpanel" aria-labelledby="tab-made">
-          <h3 class="serif panel-h">How it is made</h3>
-          <figure class="card"><img src="/images/scholarsky/atlas-api.webp" alt="ScholarSky's API and MCP server answering a question about a topic" width="1600" height="900" loading="lazy" decoding="async" /><figcaption class="meta-label">OpenAlex → 1,523 topics → placed by shared papers → a 3D sky → API and MCP</figcaption></figure>
+        <div class="panel" id="panel-made" role="tabpanel" aria-labelledby="tab-made" tabindex="0">
+          <h3 class="serif panel-h">How it's made</h3>
+          <figure class="card"><img src="/images/scholarsky/atlas-api.webp" alt="ScholarSky's API and MCP server answering a question about a topic" width="1600" height="900" loading="lazy" decoding="async" /><figcaption class="meta-label">The same data answers in the atlas, the API and the MCP server</figcaption></figure>
           <dl>
             <div><dt>Where the data comes from</dt><dd><a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a>, a free and open index of research (CC0), pulled on 16 Dec 2026 between 1:50 and 2:15 am IST.</dd></div>
             <div><dt>How topics are placed</dt><dd>Topics sit closer together when their papers are tagged together, so neighbours in the sky are neighbours in research.</dd></div>
@@ -144,17 +143,17 @@ const cards = [
       </div>
     </section>
 
-    <section class="ov-sec" aria-labelledby="day-title" data-reveal>
+    <section class="ov-sec" aria-labelledby="day-title" data-reveal data-ga-chapter="overview-day">
       <div class="container">
         <div class="meta-label">16 Dec 2026 · from the changelog (IST)</div>
-        <h2 id="day-title" class="serif sec-h">About 14 hours, with Claude.</h2>
+        <h2 id="day-title" class="serif sec-h">About 14 hours, with Claude</h2>
         <ol class="day">
           {day.map((d) => <li><span class="dot" aria-hidden="true"></span><span class="meta-label">{d.t}</span><strong>{d.h}</strong><span class="muted">{d.d}</span></li>)}
         </ol>
       </div>
     </section>
 
-    <section class="ov-sec" aria-labelledby="film-title" id="film" data-reveal>
+    <section class="ov-sec" aria-labelledby="film-title" id="film" data-reveal data-ga-chapter="overview-film">
       <div class="container film">
         <div>
           <div class="meta-label">The launch film</div>
@@ -167,7 +166,7 @@ const cards = [
       </div>
     </section>
 
-    <section class="ov-sec" aria-labelledby="see-title" data-reveal>
+    <section class="ov-sec" aria-labelledby="see-title" data-reveal data-ga-chapter="overview-links">
       <div class="container">
         <h2 id="see-title" class="serif sec-h">See it for yourself</h2>
         <div class="see">
@@ -183,7 +182,7 @@ const cards = [
       </div>
     </section>
 
-    <section class="ov-sec" aria-labelledby="star-title" data-reveal>
+    <section class="ov-sec" aria-labelledby="star-title" data-reveal data-ga-chapter="overview-find">
       <div class="container star">
         <div class="star-left">
           <div class="meta-label">Take a star home</div>
@@ -217,7 +216,7 @@ const cards = [
           <ul class="plain">
             <li>3.3 · 16 Dec 2026 · Free API and MCP server</li>
             <li>3.2 · 16 Dec 2026 · Six-part review: search, data, layout and colour</li>
-            <li>Next · Deeper layers for every topic</li>
+            <li>Next · More detail for every topic</li>
           </ul>
         </div>
         <div>
@@ -235,20 +234,24 @@ const cards = [
 
   <script>
     // ---- Year slider: cross-fades between pre-drawn sky frames (loaded only once the slider is touched) ----
-    const NOTES: Record<string, string> = {
-      2000: "About 1.2 million papers across today's 1,523 topics. The brightest: Japanese History and Culture.",
-      2005: "About 1.8 million papers. Most of today's brightest stars are still faint.",
-      2010: 'About 2.8 million papers. Business, education and psychology start to glow.',
-      2015: 'About 3.7 million papers. The brightest: Classical Studies and Philology.',
-      2020: 'About 3.9 million papers, the year of the pandemic.',
-      2025: 'About 4.5 million papers. The brightest: Artificial Intelligence in Education, 40,223.',
-    };
-    const frames = [...document.querySelectorAll<HTMLImageElement>('.sky-frame')];
+    const Y: { years: number[]; notes: Record<string, string> } = JSON.parse(document.getElementById('ov-years')?.textContent || '{"years":[],"notes":{}}');
+    const sky = document.querySelector<HTMLElement>('.sky');
+    const first = document.querySelector<HTMLImageElement>('.sky-frame');
+    const frames: HTMLImageElement[] = [];
     const slider = document.getElementById('ov-year') as HTMLInputElement | null;
     const out = document.querySelector<HTMLOutputElement>('.year-out');
     const note = document.querySelector<HTMLElement>('[data-year-note]');
     let loaded = false;
-    const loadAll = () => { if (loaded) return; loaded = true; frames.forEach((f) => { if (!f.getAttribute('src')) f.src = f.dataset.src!; }); };
+    // The earlier skies load only once the reader reaches for the slider.
+    const loadAll = () => {
+      if (loaded || !sky || !first) return; loaded = true;
+      Y.years.forEach((y) => {
+        if (String(y) === first.dataset.year) { frames.push(first); return; }
+        const f = first.cloneNode() as HTMLImageElement;
+        f.classList.remove('on'); f.removeAttribute('fetchpriority'); f.dataset.year = String(y); f.src = `/images/scholarsky/sky/sky-${y}.webp`;
+        sky.insertBefore(f, first); frames.push(f);
+      });
+    };
     slider?.addEventListener('pointerdown', loadAll, { once: true });
     slider?.addEventListener('focus', loadAll, { once: true });
     slider?.addEventListener('input', () => {
@@ -257,7 +260,7 @@ const cards = [
       const y = f.dataset.year!;
       frames.forEach((x) => x.classList.toggle('on', x === f));
       if (out) out.textContent = y;
-      if (note) note.textContent = NOTES[y];
+      if (note) note.textContent = Y.notes[y];
       slider.setAttribute('aria-valuetext', y);
     });
 
@@ -308,8 +311,9 @@ const cards = [
       tabs.forEach((t, i) => {
         t.addEventListener('click', () => select(t));
         t.addEventListener('keydown', (e) => {
-          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-          const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; select(n); n.focus();
+          const to: Record<string, number> = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+          if (!(e.key in to)) return;
+          e.preventDefault(); const n = tabs[to[e.key]]; select(n); n.focus();
         });
       });
       select(tabs[0]);
@@ -359,7 +363,7 @@ const cards = [
         card.querySelector('[data-sc-line]')!.textContent = line;
         (card.querySelector('[data-sc-open]') as HTMLAnchorElement).href = `/resources/scholarsky/#s=t${idx}`;
       }
-      if (status) status.textContent = scored.length > 1 ? `Best match of ${scored.length}. Not quite right? Pick a name from the list as you type.` : '';
+      if (status) status.textContent = scored.length > 1 ? `Best of ${scored.length} matches. Not quite right? Pick a name from the list as you type.` : '';
     });
     document.querySelector<HTMLButtonElement>('[data-sc-share]')?.addEventListener('click', async (e) => {
       if (!current) return;
@@ -374,27 +378,28 @@ const cards = [
 </BaseLayout>
 
 <style>
-  .ov { --sky-bg: #0A0A0A; --sky-ink: #FAFAFA; --sky-muted: #A3A3A3; --sky-line: #262626; }
   .muted { color: var(--ink-secondary); }
-  .ov-hero { position: relative; overflow: hidden; background: var(--sky-bg); color: var(--sky-ink); border-bottom: 1px solid var(--sky-line); }
+  /* The hero is always dark (a night sky in both themes), so it re-declares the dark-mode tokens: focus rings, buttons and text follow them. */
+  .ov-hero { --bg-canvas: #0A0A0A; --bg-surface: #161616; --ink-primary: #FAFAFA; --ink-secondary: #A3A3A3; --border-hairline: #262626; --border-strong: #FAFAFA;
+    position: relative; overflow: hidden; background: var(--bg-canvas); color: var(--ink-primary); border-bottom: 1px solid var(--border-hairline); }
   .sky { position: absolute; inset: 0; }
-  .sky-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; opacity: 0; transition: opacity 600ms var(--ease-out); }
+  .sky-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; opacity: 0; transition: opacity 420ms var(--ease-out); }
   .sky-frame.on { opacity: 1; }
   .ov-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.96) 0%, rgba(10,10,10,.8) 40%, rgba(10,10,10,0) 72%); }
   .hero-inner { position: relative; padding-top: 28px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 18px; }
-  .ov-hero .meta-label { color: var(--sky-muted); }
-  .crumbs a { color: var(--sky-ink); }
+  .ov-hero .meta-label { color: var(--ink-secondary); }
+  .crumbs a { color: var(--ink-primary); }
   .kicker { margin-top: 56px; }
   .ov-hero h1 { font-weight: 400; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.04; max-width: 15ch; letter-spacing: -0.01em; }
-  .lede { font-size: 1.125rem; line-height: 1.6; color: #D4D4D4; max-width: 34rem; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+  .lede { font-size: 1.125rem; line-height: 1.6; color: var(--ink-primary); max-width: 34rem; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
   .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
   .btn-inv, .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; font-weight: 600; font-size: 0.95rem; text-decoration: none; }
-  .btn-inv { background: var(--sky-ink); color: var(--sky-bg); }
-  .btn-line { border: 1px solid var(--sky-ink); color: var(--sky-ink); }
+  .btn-inv { background: var(--ink-primary); color: var(--bg-canvas); }
+  .btn-line { border: 1px solid var(--border-strong); color: var(--ink-primary); }
   .years { margin-top: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-  .years input { flex: 1 1 260px; min-width: 200px; height: 44px; accent-color: var(--sky-ink); }
+  .years input { flex: 1 1 260px; min-width: 200px; height: 44px; accent-color: var(--ink-primary); }
   .year-out { font-size: 2.4rem; line-height: 1; min-width: 4ch; }
-  .year-note { flex: 1 1 260px; max-width: 22rem; font-size: 0.9rem; color: var(--sky-muted); line-height: 1.5; }
+  .year-note { flex: 1 1 260px; max-width: 22rem; font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.5; }
   .sky-key { max-width: 60rem; }
 
   .ov-stats { border-bottom: 1px solid var(--border-hairline); }
@@ -438,11 +443,11 @@ const cards = [
   .day .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-primary); margin-top: -23px; margin-bottom: 8px; }
 
   .film { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 36px; align-items: center; }
-  .film video { width: 100%; height: auto; background: #0A0A0A; border: 1px solid var(--border-hairline); }
+  .film video { width: 100%; height: auto; background: var(--bg-surface); border: 1px solid var(--border-hairline); }
 
   .see { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .see-card { display: flex; flex-direction: column; gap: 8px; padding: 0 0 16px; }
-  .see-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #0A0A0A; }
+  .see-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--bg-surface); }
   .see-card > span { padding: 0 16px; }
   .see-h { font-size: 1.3rem; }
   .see-t { font-size: 0.9rem; line-height: 1.5; }
@@ -470,7 +475,7 @@ const cards = [
     .day li { position: relative; }
   }
   @media (max-width: 640px) {
-    .sky { position: relative; height: 250px; border-bottom: 1px solid var(--sky-line); }
+    .sky { position: relative; height: 250px; border-bottom: 1px solid var(--border-hairline); }
     .sky-frame { object-position: 60% 50%; }
     .ov-shade { display: none; }
     .hero-inner { padding-top: 16px; }

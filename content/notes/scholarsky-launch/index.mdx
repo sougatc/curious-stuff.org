@@ -2,8 +2,7 @@
 title: "We mapped the social sciences and humanities as a sky"
 slug: "scholarsky-launch"
 type: "Launch"
-date: "16-12-2026"
-updated: "18-12-2026 | 09:00 IST"
+date: "18-12-2026"
 summary: "One person, Claude and about 14 hours: how 1,523 research topics became a sky you can fly through, and what the map still cannot see."
 readingTime: "7 min read"
 image: "/images/og/scholarsky-launch.jpg"
@@ -25,56 +24,59 @@ sections:
   <video controls preload="none" playsinline poster="/media/scholarsky/scholarsky-launch-film-poster.webp" width="1280" height="720">
     <source src="/media/scholarsky/scholarsky-launch-film-720p.mp4" type="video/mp4" />
   </video>
-  <figcaption>The launch film · 1 min 12 s · hosted on this site, no tracking</figcaption>
+  <figcaption>The launch film (72 seconds), hosted on this site with no tracking</figcaption>
 </figure>
 
-<h2 id="why-a-sky"><span class="h-num">01</span> Why a sky</h2>
+<h2 id="why-a-sky" data-ga-chapter="why-a-sky"><span class="h-num">01</span> Why a sky</h2>
 
-Twenty-five years of research in the humanities and social sciences adds up to a vast trove: thousands of topics and tens of millions of papers. In 2025 alone, OpenAlex counted about 4.5 million papers across the 1,523 topics in ScholarSky <a class="receipt" href="/api/scholarsky/v1/files/map.json">[data]</a>. Most of us only ever see a thin slice of that. We know our own field, a few journals and the names that keep coming up.
+Since 2000, research in the humanities and social sciences has grown into thousands of topics and tens of millions of papers. In 2025 alone, OpenAlex counted about 4.5 million papers across the 1,523 topics in ScholarSky <a class="receipt" href="/api/scholarsky/v1/files/map.json">[data]</a>. Most of us only ever see a thin slice of that. We know our own field, a few journals and the names that keep coming up.
 
-We are all a little fascinated by the universe: how big it is, how much of it there is, how far it goes. So we drew this research as a sky. The scale is the point. You see, at a glance, how much thinking has gone into these fields since 2000, on thousands of different questions.
+Most of us are a little in awe of the night sky, of how big it is and how far it goes. That felt like the right way to show research on this scale. So Claude and I drew it as a sky, where you can see at a glance how much thinking has gone into these fields, on thousands of different questions.
 
 A sky also works as a map. Stars that sit close together share papers. Some burn brighter every year, and others fade. You can take in the whole of it, or pick one point of light and ask what it is.
 
-<h2 id="try-it"><span class="h-num">02</span> Try it here</h2>
+<h2 id="try-it" data-ga-chapter="try-it"><span class="h-num">02</span> Try it here</h2>
 
 <figure>
   <a href="/resources/scholarsky/#s=t233"><img src="/images/scholarsky/atlas-details-light.webp" alt="A ScholarSky topic card, showing papers per year, growth, citations and open access for one topic" width="1600" height="900" loading="lazy" decoding="async" /></a>
-  <figcaption>Tap the picture to open the atlas at Artificial Intelligence in Education</figcaption>
+  <figcaption>Open the picture to go straight to Artificial Intelligence in Education in the atlas</figcaption>
 </figure>
 
-Start with the brightest star of 2025. "Artificial Intelligence in Education" had 40,223 papers that year <a class="receipt" href="/api/scholarsky/v1/topics/T14414">[receipt]</a>, more than any other topic in Education. Between 2015 and 2018 it averaged about 175 a year. Drag the timeline back and watch it appear almost out of nowhere.
+Start with the brightest star of 2025. "Artificial Intelligence in Education" had 40,223 papers that year <a class="receipt" href="/api/scholarsky/v1/topics/T14414">[receipt]</a>, more than any other topic in the atlas. Between 2015 and 2018 it averaged about 175 a year. Drag the timeline back and watch it appear almost out of nowhere.
 
-Other stars tell quieter stories. "Decolonial Thought and Epistemologies" grew faster than any other topic in Anthropology, from about 1,046 papers a year in 2015 to 2018 to 2,918 in 2022 to 2025 <a class="receipt" href="/api/scholarsky/v1/topics/T14123">[receipt]</a>. Press Surprise me in the atlas for another 320 facts like these, each one opening the view that shows it.
+Other stars tell quieter stories. "Decolonial Thought and Epistemologies" grew faster than any other topic in Anthropology, from about 1,047 papers a year (2015 to 2018) to about 2,919 a year (2022 to 2025) <a class="receipt" href="/api/scholarsky/v1/topics/T14123">[receipt]</a>. Surprise me in the atlas holds more than 300 facts like these, and each one opens the view that shows it.
 
-<h2 id="fourteen-hours"><span class="h-num">03</span> Fourteen hours</h2>
+<h2 id="fourteen-hours" data-ga-chapter="fourteen-hours"><span class="h-num">03</span> Fourteen hours</h2>
 
-I built ScholarSky with Claude in about 14 hours on 16 December. The site's changelog kept the times, so here they are, as they happened (all IST):
+Claude and I built ScholarSky in about 14 hours on 16 December, from 4:10 am to 5:50 pm. The changelog kept the times, so here they are (all IST):
 
 - **4:10 am.** The first public version, still called the SSH Atlas: 1,523 topics in 3D, a timeline from 2000 to 2025, nine starting points and Surprise me.
 - **10:50 am.** Renamed ScholarSky. Every topic gained journals, publishers, scholars, institutions and funders, and scholars are recognised, not ranked.
-- **12:56 pm.** Version 3.2, after a six-part review of usability, accessibility, data and the whole journey: search across about 63,000 names, stricter data rules, a tablet layout and colours that work for colour-blind readers.
+- **12:56 pm.** Version 3.2, after a six-part review of usability, accessibility, data and the whole journey: search across more than 60,000 names, stricter data rules, a tablet layout and colours that work for colour-blind readers.
 - **1:58 pm.** Version 3.3: a free, read-only API and an MCP server, so apps and AI assistants can ask the atlas questions. Every answer credits OpenAlex.
+- **5:50 pm.** Shared links gained a preview: the 4K title frame from the launch film.
 
 Claude wrote most of the code and did much of the slow, careful checking. I decided what to build, what to leave out and what every screen should say.
 
-<h2 id="what-it-misses"><span class="h-num">04</span> What the data misses</h2>
+<h2 id="what-it-misses" data-ga-chapter="what-it-misses"><span class="h-num">04</span> What the data misses</h2>
 
-ScholarSky can only see what OpenAlex indexes. Research published in Indian regional languages, books and work from smaller publishers is under-counted. The lists show the top ten, not full rankings, and they are not a way to judge anyone: they show activity, not merit. The year 2025 was still being indexed when the data was pulled, on 16 December.
+ScholarSky can only see what OpenAlex indexes. Work in languages other than English (including Indian regional languages), books and many Global South journals are under-counted. The lists show the top ten, not full rankings. They show activity, and they are not a way to judge anyone's merit. The year 2025 was still being indexed when the data was pulled, on 16 December.
 
-The Data coverage note at the foot of the atlas lists every gap we know about. If you spot a mistake, or want your profile left out, write to [help@curios-stuff.org](mailto:help@curios-stuff.org). Corrections are made within 48 hours and logged.
+The Data coverage note at the foot of the atlas lists every gap I know about. If you spot a mistake, or want your profile left out, write to [help@curios-stuff.org](mailto:help@curios-stuff.org). I correct mistakes within 48 hours and log each one.
 
-<h2 id="open-by-default"><span class="h-num">05</span> Open by default</h2>
+<h2 id="open-by-default" data-ga-chapter="open-by-default"><span class="h-num">05</span> Open by default</h2>
 
 - **Data:** from [OpenAlex](https://openalex.org), released under CC0.
 - **API and MCP server:** free and read-only, at `/api/scholarsky/v1` and `/api/scholarsky/mcp`. The [API guide](https://github.com/sougatc/scholarsky/blob/main/docs/API.md) shows how to use them.
 - **Code:** MIT licence, on [GitHub](https://github.com/sougatc/scholarsky).
 - **Text and images:** CC BY-ND 4.0. The name and logo are not licensed.
 
-<h2 id="whats-next"><span class="h-num">06</span> What's next</h2>
+<h2 id="whats-next" data-ga-chapter="whats-next"><span class="h-num">06</span> What's next</h2>
 
-Deeper layers for every topic come next. When they ship, they get their own note here, with the same receipts. If you teach, research, fund or write about these fields, I would love to hear what you find in the sky, and what you think is missing from it.
+Next, each topic gets more detail: how its papers connect, and how its questions shift over time. When that ships, it gets its own note here, with the same receipts. If you teach, research, fund or write about these fields, I would love to hear what you find in the sky, and what you think is missing from it.
 
-> **Funding and independence.** Nobody funded ScholarSky, and nobody outside curios-stuff.org saw it before it was published. It was built with Claude, an AI model made by Anthropic, which wrote most of the code. The review before launch checked the data as well as the code.
+> **Funding and Independence.** Nobody funded ScholarSky, and nobody outside curios-stuff.org saw it before it was published.
+>
+> **Use of AI.** ScholarSky was built with Claude, an AI model made by Anthropic. Claude wrote most of the code and the first draft of this note. I checked every number in it against the live data and the API, and edited the text.
 >
 > **Cite this.** Chakraborty, S. (2026). *ScholarSky: a global atlas for the humanities and social sciences*. curios-stuff.org. https://curios-stuff.org/resources/scholarsky/
