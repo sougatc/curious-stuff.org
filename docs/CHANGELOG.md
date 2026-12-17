@@ -3,7 +3,7 @@
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
 ## `v2.0.4 | 18-12-2026 | 01:15 IST`
-- **Privacy policy page** (`/privacy/`): one place that says what the website, the ScholarSky atlas, its API and its MCP server collect, why, who else sees it (Cloudflare, Google, OpenAlex), how long it is kept and how to reach us. It adds what the About page did not say: the fair-use rate limiter sees the IP address for a minute and never stores it, short-lived server logs keep the same anonymous fields for up to seven days, Google Analytics data is kept for up to 14 months, and what happens to email. Needed for the ScholarSky listing in Anthropic's connector directory.
+- **Privacy policy page** (`/privacy/`): one place that says what the website, the ScholarSky atlas, its API and its MCP server collect, why, who else sees it (Cloudflare, Google, OpenAlex), how long it is kept and how to reach us. It adds what the About page did not say: the fair-use rate limiter sees the IP address for a minute and never stores it, short-lived server logs keep the same anonymous fields for up to seven days, Google Analytics keeps detailed data for 14 months (the property's setting, checked 18-12-2026) and Google signals and user IDs are off, and what happens to email. The opening and the Google Analytics section are in plain words, and body text is justified. Needed for the ScholarSky listing in Anthropic's connector directory.
 - **About, section 04** links to the full policy, and the footer has a Privacy link.
 
 ## `v2.0.3 | 18-12-2026 | 00:05 IST`

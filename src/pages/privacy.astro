@@ -9,13 +9,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </h1>
     <div class="prose">
       <p class="meta-label">LAST UPDATED 18 DEC 2026</p>
-      <p>curios-stuff.org is run by Sougat Chakraborty in India. This page covers the website, the ScholarSky atlas, the ScholarSky API and the ScholarSky MCP server (the connector that lets AI assistants such as Claude query the atlas). We collect as little as we can, we never sell data, and no ads run here. You do not need an account to use anything on this site.</p>
+      <p>We built curios-stuff.org to be read, not to watch its readers. This page explains, in plain words, what we learn when you visit the site or use ScholarSky (the atlas, its API and the connector that lets AI assistants such as Claude use it), why we learn it, and how long we keep it. We keep this to the minimum, we never sell data, and no ads run here. You never need an account.</p>
 
       <h2 id="website">01. The website</h2>
-      <p><strong>What we collect:</strong> Google Analytics counts which pages are visited, how far a deep-dive is read, which chapters are reached, which graphics are downloaded, clicks on our social and support links, when the visiting card is saved or shared, and how quickly each page loaded for you (timings only). Google sees your IP address, as any website does; Google Analytics 4 does not log or store IP addresses.</p>
-      <p><strong>Why:</strong> to learn which work is read and to keep the site fast. Google's advertising features are switched off.</p>
-      <p><strong>Your choice:</strong> readers in the European Union, the UK and Switzerland are not counted unless they accept the notice. To change your choice, clear this site's data in your browser.</p>
-      <p><strong>How long:</strong> up to 14 months, the longest Google Analytics allows. How Google uses this data: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com</a>.</p>
+      <p><strong>What we see:</strong> we use Google Analytics to count visits. It tells us which pages are read, how far people scroll through a deep-dive, which graphics are downloaded, which of our links are clicked, and how quickly pages load. We see these as totals (for example, "300 people read this page this week"), never as a record of what one named person did.</p>
+      <p><strong>What we do not do:</strong> we do not show ads, we do not sell data, and we do not use Google's advertising features, Google signals or user IDs. Google Analytics does not store your IP address.</p>
+      <p><strong>Your choice:</strong> if you are in the European Union, the UK or Switzerland, you are not counted unless you accept the notice. To change your choice later, clear this site's data in your browser. Anyone can also block it with a browser setting or extension.</p>
+      <p><strong>How long:</strong> Google Analytics keeps the detailed data for 14 months, after which only the totals remain. How Google handles this data: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com</a>.</p>
 
       <h2 id="scholarsky">02. ScholarSky API and MCP server</h2>
       <p>The ScholarSky API and MCP server (<code>https://curios-stuff.org/api/scholarsky/</code>) are free, read-only and need no sign-in. They serve open research metadata about topics, journals, institutions and published scholars from <a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a> (CC0). They never ask for, receive or keep personal data about you.</p>
@@ -39,3 +39,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  /* Body text is justified, as on Notes and the ScholarSky overview. */
+  .prose :global(p) { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
+</style>
