@@ -7,6 +7,8 @@ export default defineConfig({
   output: 'static',
   integrations: [mdx(), sitemap()],
   markdown: {
+    // House style uses straight quotes (CLAUDE.md, Writing rules), so Markdown and MDX keep them as written.
+    smartypants: false,
     shikiConfig: {
       theme: 'github-dark-high-contrast',
     },

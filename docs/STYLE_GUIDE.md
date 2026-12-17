@@ -1,8 +1,8 @@
 ---
 project: curios-stuff.org
 document: Style guide (design language and publishing standard)
-version: v2.0.0
-updated_date: 11-12-2026
+version: v2.1.0
+updated_date: 18-12-2026
 supersedes: DESIGN_SYSTEM_v1.2.0.md
 ---
 
@@ -51,7 +51,9 @@ Nothing renders below 13px. Numbers in tables and labels use tabular figures (`.
 ## 4. Layout and pages
 - Widths: hubs 1160px (`--max-hub`), reading 680px (`--max-read`), 24px side padding.
 - Home order: hero (label, title, buttons) → Latest Deep-Dives → Curated Themes → Pinned Open Resources → footer with "Curated by Sougat Chakraborty".
-- Header: logo, Home, Deep-Dives, Resources, About, reader settings (text size, read mode, dark mode, motion).
+- Header: logo, Home, Deep-Dives, Resources, Notes, About, reader settings (text size, read mode, dark mode, motion).
+- **Notes** (`/notes/`, `NoteLayout`): a contents rail on the left whose stars light as each section is read, then the reading column. Two deliberate differences from deep-dive prose: note body text is **justified with hyphenation** (the owner's choice for Notes), and note section headings (`h2`) are **Newsreader 400 at 1.9rem** with a mono section number, not the sans prose heading. Corrections sit at the foot of the note from the `corrections` field, with dates. Every number links to its source as a small mono "receipt".
+- **Tool overview and launch pages** (`/resources/<slug>/overview/`, ScholarSky's is the model): the hero may be an **always-dark band** (a night sky in both themes). It must re-declare the dark-mode tokens on the hero itself (`--bg-canvas`, `--bg-surface`, `--ink-primary`, `--ink-secondary`, `--border-hairline`, `--border-strong`) so text, buttons and focus rings follow them; no other hard-coded colours. The picture in it is the tool's own data, never decoration.
 - Every page gets a title (`<Page> · curios-stuff.org`), a description, a canonical URL on `https://curios-stuff.org` and link-preview tags from `BaseLayout`.
 
 ## 5. Motion

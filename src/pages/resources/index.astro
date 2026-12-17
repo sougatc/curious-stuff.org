@@ -20,7 +20,10 @@ import resources from '../../../content/resources/index.json';
         {r.toolUrl && (
           r.comingSoon
             ? <span class="btn-primary btn-soon" aria-disabled="true" style="margin-bottom: 12px;">Coming Soon...</span>
-            : <a href={r.toolUrl} class="btn-primary" style="margin-bottom: 12px;">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
+            : <div class="res-actions">
+                <a href={r.toolUrl} class="btn-primary">Open {r.title} <span class="arrow" aria-hidden="true">→</span></a>
+                {r.overviewUrl && <a href={r.overviewUrl} class="btn-secondary">Overview and launch story</a>}
+              </div>
         )}
         {r.quickstart && (
           <div class="surface mono" style="font-size: 0.8125rem; padding: 10px; margin-bottom: 12px; overflow-x: auto;">
@@ -37,5 +40,7 @@ import resources from '../../../content/resources/index.json';
 
 <style>
   /* even edges on resource summaries; hyphenation keeps word gaps small */
+  .res-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .res-actions a { min-height: 44px; }
   .res-summary { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
 </style>

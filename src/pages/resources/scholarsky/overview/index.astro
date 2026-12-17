@@ -1,0 +1,491 @@
+---
+// ScholarSky overview: the tool's front door and launch page (the atlas itself stays at /resources/scholarsky/).
+// Built from real atlas data: the hero sky frames are drawn from map.json (scripts in the scholarsky project notes),
+// and "Find your field" reads public/data/scholarsky/overview.json (scripts/scholarsky-overview-data.py).
+// Motion: opacity cross-fades only; nothing moves on its own except the slider the reader drags.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+
+const years = [2000, 2005, 2010, 2015, 2020, 2025];
+// Papers OpenAlex counted across the 1,523 topics in each year, and the brightest topic (map.json, pulled 16 Dec 2026).
+const yearNotes: Record<number, string> = {
+  2000: "About 1.2 million papers across today's 1,523 topics. The brightest: Japanese History and Culture.",
+  2005: "About 1.8 million papers. Most of today's brightest stars are still faint.",
+  2010: 'About 2.8 million papers. Education, Sociology and Political Science start to glow.',
+  2015: 'About 3.7 million papers. The brightest: Classical Studies and Philology.',
+  2020: 'About 3.9 million papers, in the first year of the pandemic.',
+  2025: 'About 4.5 million papers. The brightest: Artificial Intelligence in Education, 40,223.',
+};
+const API = '/api/scholarsky/v1';
+const stats = [
+  { n: '1,523', l: 'research topics, in 58 subjects', r: `${API}` },
+  { n: '26', l: 'years of papers, 2000 to 2025', r: `${API}` },
+  { n: '8,603', l: 'journals and 14,067 scholars', r: `${API}` },
+  { n: '14', l: 'lenses to recolour the sky', r: '' },
+];
+const questions = [
+  { q: 'Which topic is brightest in 2025?', k: 'Biggest · Education', a: 'The brightest star in the whole sky is "Artificial Intelligence in Education", with 40,223 papers in 2025. Between 2015 and 2018 it averaged about 175 a year.', s: 't233', r: `${API}/topics/T14414` },
+  { q: 'What did the pandemic leave behind?', k: 'New · Psychology', a: '"COVID-19 and Mental Health" barely existed before 2015, yet had 5,234 papers in 2025, the largest new topic in Psychology.', s: 't371', r: `${API}/topics/T10168` },
+  { q: 'Where is AI entering the law?', k: 'Growing · Law', a: '"Artificial Intelligence in Law" is the fastest-growing topic in Law: from about 490 papers a year (2015 to 2018) to about 3,015 a year (2022 to 2025).', s: 't896', r: `${API}/topics/T13643` },
+  { q: 'Which ideas are rising in anthropology?', k: 'Growing · Anthropology', a: '"Decolonial Thought and Epistemologies" is the fastest-growing topic in Anthropology: from about 1,047 papers a year (2015 to 2018) to about 2,919 a year (2022 to 2025).', s: 't923', r: `${API}/topics/T14123` },
+  { q: 'How is academic publishing changing?', k: 'Growing · Library and Information Sciences', a: '"Academic Publishing and Open Access" grew from about 2,563 papers a year (2015 to 2018) to about 4,057 a year (2022 to 2025).', s: 't398', r: `${API}/topics/T13607` },
+];
+const day = [
+  { t: '4:10 am', h: 'SSH Atlas beta', d: 'The first public version: 1,523 topics in 3D and a timeline from 2000.' },
+  { t: '10:50 am', h: 'Renamed ScholarSky', d: 'Full data for every topic. Scholars recognised, not ranked.' },
+  { t: '12:56 pm', h: 'Version 3.2', d: 'A six-part review: search, data rules, layout and colour.' },
+  { t: '1:58 pm', h: 'Version 3.3', d: 'A free API and MCP server, with credit to OpenAlex in every answer.' },
+  { t: '5:50 pm', h: 'Share preview', d: 'Shared links show the 4K title frame from the launch film.' },
+];
+const cards = [
+  { img: '/images/scholarsky/atlas-cover-dark.webp', h: 'Open the atlas', t: 'Fly through 1,523 topics on a phone or a laptop.', cta: 'Open', href: '/resources/scholarsky/' },
+  { img: '/images/scholarsky/sky/sky-2025.webp', h: 'Read the launch story', t: 'Why a sky, how it was built and what the data misses.', cta: 'Read in Notes', href: '/notes/scholarsky-launch/' },
+  { img: '/images/scholarsky/atlas-api.webp', h: 'Use the API and MCP', t: 'Query it, or connect it to Claude and other AI assistants.', cta: 'Read the guide', href: 'https://github.com/sougatc/scholarsky/blob/main/docs/API.md', ext: true },
+  { img: '/media/scholarsky/scholarsky-launch-film-poster.webp', h: 'Watch the film', t: 'The 72-second launch film, hosted on this site.', cta: 'Play', href: '#film' },
+];
+---
+<BaseLayout
+  title="ScholarSky overview: every field of the social sciences and humanities, mapped as a sky"
+  description="ScholarSky is a free 3D atlas of 1,523 research topics in the social sciences and humanities from open OpenAlex data. Follow any field from 2000 to 2025, ask the sky a question and check every number at its source."
+  image="/images/og/scholarsky-overview.jpg"
+  imageAlt="Every field of the social sciences and humanities, mapped as a sky: ScholarSky's 1,523 topics as white stars on black"
+  bleed
+>
+  <div class="ov">
+    <section class="ov-hero" aria-labelledby="ov-title" data-ga-chapter="overview-hero">
+      <div class="sky" aria-hidden="true">
+        <img src="/images/scholarsky/sky/sky-2025.webp" data-year="2025" class="sky-frame on" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+      </div>
+      <div class="ov-shade" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <nav class="meta-label crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/resources">Resources</a> / ScholarSky</nav>
+        <div class="meta-label kicker">● Live · launched 16 Dec 2026 · version 3.3</div>
+        <h1 id="ov-title" class="serif">Every field of the social sciences and humanities, <em>mapped as a sky.</em></h1>
+        <p class="lede">ScholarSky is a free 3D atlas of 1,523 research topics from open OpenAlex data. Fly through it, follow any field from 2000 to 2025, and check every number at its source.</p>
+        <div class="ctas">
+          <a href="/resources/scholarsky/" class="btn-inv lift">Open the atlas <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="/notes/scholarsky-launch/" class="btn-line lift">Read the launch story</a>
+        </div>
+        <div class="years">
+          <label for="ov-year" class="meta-label">Drag the years</label>
+          <input id="ov-year" type="range" min="0" max={years.length - 1} step="1" value={years.length - 1} aria-valuetext="2025" />
+          <output for="ov-year" class="serif year-out">2025</output>
+          <p class="year-note" data-year-note>{yearNotes[2025]}</p>
+        </div>
+        <script type="application/json" id="ov-years" set:html={JSON.stringify({ years, notes: yearNotes })} />
+        <p class="meta-label sky-key">Every dot is a real topic, placed near the topics it shares papers with. Brighter means more papers that year.</p>
+      </div>
+    </section>
+
+    <section class="ov-stats" aria-label="ScholarSky in numbers" data-ga-chapter="overview-numbers">
+      <div class="container stats-grid">
+        {stats.map((s) => (
+          <div class="stat">
+            <div class="serif stat-n">{s.n}</div>
+            <div class="stat-l">{s.l}</div>
+            {s.r ? <a class="meta-label receipt no-underline draw-line" href={s.r}>Receipt&nbsp;<span aria-hidden="true">→</span></a> : <span class="meta-label receipt">In the atlas menu</span>}
+          </div>
+        ))}
+      </div>
+      <div class="container"><p class="mono curl" tabindex="0" role="region" aria-label="Example API call and its answer">$ curl https://curios-stuff.org/api/scholarsky/v1 &nbsp;{'{'} "totals": {'{'} "topics": 1523, "journals": 8603, "scholars": 14067 {'}'}, ... {'}'} &nbsp;Source: OpenAlex, CC0</p></div>
+    </section>
+
+    <section class="ov-sec" aria-labelledby="ask-title" data-reveal data-ga-chapter="overview-ask">
+      <div class="container ask">
+        <div class="ask-left">
+          <div class="meta-label">Ask the sky</div>
+          <h2 id="ask-title" class="serif">Start with a question</h2>
+          <p class="muted">Pick one. The answer comes from the atlas data, and one click opens the view that shows it.</p>
+          <div class="chips" role="group" aria-label="Questions">
+            {questions.map((q, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-q={i}>{q.q}</button>)}
+            <button type="button" class="chip" aria-pressed="false" data-surprise>Surprise me</button>
+          </div>
+        </div>
+        <div class="answer card-strong">
+          <img src="/images/scholarsky/atlas-explore-dark.webp" alt="The ScholarSky atlas, with topics as coloured stars and a panel of ways in" width="1600" height="900" loading="lazy" decoding="async" />
+          <div class="answer-body">
+            <div class="meta-label" data-a-kind>{questions[0].k}</div>
+            <p class="serif answer-text" data-a-text aria-live="polite">{questions[0].a}</p>
+            <div class="answer-links">
+              <a data-a-open href={`/resources/scholarsky/#s=${questions[0].s}`} class="draw-line">Open this view in the atlas →</a>
+              <a data-a-receipt href={questions[0].r} class="meta-label no-underline draw-line">Receipt&nbsp;<span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script type="application/json" id="ov-questions" set:html={JSON.stringify(questions)} />
+    </section>
+
+    <section class="ov-sec" aria-labelledby="about-title" data-reveal data-ga-chapter="overview-about">
+      <div class="container">
+        <h2 id="about-title" class="sr-only">About ScholarSky</h2>
+        <div class="tabs" role="tablist" aria-label="About ScholarSky" data-tabs hidden>
+          <button type="button" role="tab" id="tab-shows" aria-controls="panel-shows" aria-selected="true" class="serif">What it shows</button>
+          <button type="button" role="tab" id="tab-made" aria-controls="panel-made" aria-selected="false" tabindex="-1" class="serif">How it's made</button>
+        </div>
+        <div class="panel" id="panel-shows" role="tabpanel" aria-labelledby="tab-shows" tabindex="0">
+          <h3 class="serif panel-h">What it shows</h3>
+          <figure class="card"><img src="/images/scholarsky/atlas-details-light.webp" alt="A topic card with papers per year, growth, citations and open access" width="1600" height="900" loading="lazy" decoding="async" /><figcaption class="meta-label">A topic card: growth, journals, scholars and funders</figcaption></figure>
+          <dl>
+            <div><dt>What you can see</dt><dd>1,523 topics in 58 subjects, how each one grew from 2000 to 2025, and the journals, scholars, institutions, publishers and funders behind them.</dd></div>
+            <div><dt>Fourteen lenses</dt><dd>Recolour the sky by author country, the Global South, open access, language, books, international collaboration and more.</dd></div>
+            <div><dt>What it doesn't cover</dt><dd>Only what OpenAlex indexes. Work in languages other than English (including Indian regional languages), books and many Global South journals are under-counted. Lists show the top ten rather than full rankings, and 2025 was still being indexed when the data was pulled. The Data coverage note in the atlas lists every known gap.</dd></div>
+          </dl>
+        </div>
+        <div class="panel" id="panel-made" role="tabpanel" aria-labelledby="tab-made" tabindex="0">
+          <h3 class="serif panel-h">How it's made</h3>
+          <figure class="card"><img src="/images/scholarsky/atlas-api.webp" alt="ScholarSky's API and MCP server answering a question about a topic" width="1600" height="900" loading="lazy" decoding="async" /><figcaption class="meta-label">The same data answers in the atlas, the API and the MCP server</figcaption></figure>
+          <dl>
+            <div><dt>Where the data comes from</dt><dd><a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a>, a free and open index of research (CC0), pulled on 16 Dec 2026 between 1:50 and 2:15 am IST.</dd></div>
+            <div><dt>How topics are placed</dt><dd>Topics sit closer together when their papers are tagged together, so neighbours in the sky are neighbours in research.</dd></div>
+            <div><dt>Open by default</dt><dd>A free, read-only API and an MCP server for AI assistants, and MIT-licensed code on <a href="https://github.com/sougatc/scholarsky" target="_blank" rel="noopener noreferrer">GitHub</a>.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="ov-sec" aria-labelledby="day-title" data-reveal data-ga-chapter="overview-day">
+      <div class="container">
+        <div class="meta-label">16 Dec 2026 · from the changelog (IST)</div>
+        <h2 id="day-title" class="serif sec-h">About 14 hours, with Claude</h2>
+        <ol class="day">
+          {day.map((d) => <li><span class="dot" aria-hidden="true"></span><span class="meta-label">{d.t}</span><strong>{d.h}</strong><span class="muted">{d.d}</span></li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="ov-sec" aria-labelledby="film-title" id="film" data-reveal data-ga-chapter="overview-film">
+      <div class="container film">
+        <div>
+          <div class="meta-label">The launch film</div>
+          <h2 id="film-title" class="serif sec-h">72 seconds across the sky</h2>
+          <p class="muted">Hosted here, so it plays without an outside player or tracking. It loads only when you press play.</p>
+        </div>
+        <video controls preload="none" playsinline poster="/media/scholarsky/scholarsky-launch-film-poster.webp" width="1280" height="720">
+          <source src="/media/scholarsky/scholarsky-launch-film-720p.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </section>
+
+    <section class="ov-sec" aria-labelledby="see-title" data-reveal data-ga-chapter="overview-links">
+      <div class="container">
+        <h2 id="see-title" class="serif sec-h">See it for yourself</h2>
+        <div class="see">
+          {cards.map((c, i) => (
+            <a href={c.href} class="card see-card lift no-underline" style={`--i:${i}`} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener noreferrer' : undefined}>
+              <img src={c.img} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+              <span class="serif see-h">{c.h}</span>
+              <span class="muted see-t">{c.t}</span>
+              <span class="meta-label">{c.cta} <span class="arrow" aria-hidden="true">→</span>{c.ext && <span class="sr-only"> (opens in a new tab)</span>}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="ov-sec" aria-labelledby="star-title" data-reveal data-ga-chapter="overview-find">
+      <div class="container star">
+        <div class="star-left">
+          <div class="meta-label">Take a star home</div>
+          <h2 id="star-title" class="serif sec-h">Find your field. Share its star.</h2>
+          <p class="muted">Type a research area. You get its place in the sky, how it has grown since 2015, and a link that opens the atlas right there, ready for WhatsApp, X or Instagram.</p>
+          <form class="star-form" data-star-form>
+            <label for="ov-field" class="sr-only">Your research area</label>
+            <input id="ov-field" type="search" list="ov-topics" placeholder="For example, urban history" autocomplete="off" />
+            <datalist id="ov-topics"></datalist>
+            <button type="submit" class="btn-primary">Find my star</button>
+          </form>
+          <p class="meta-label star-status" data-star-status aria-live="polite"></p>
+        </div>
+        <div class="star-card card-strong" data-star-card hidden>
+          <div class="meta-label" data-sc-sub></div>
+          <p class="serif sc-name" data-sc-name></p>
+          <p class="sc-line" data-sc-line></p>
+          <div class="sc-actions">
+            <a data-sc-open href="/resources/scholarsky/" class="btn-primary">Open in the atlas</a>
+            <button type="button" class="btn-secondary" data-sc-share>Share</button>
+          </div>
+          <p class="meta-label sc-note">The atlas can also download this topic as a 4K image.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ov-sec ov-foot" aria-label="Changelog and licences">
+      <div class="container foot-grid">
+        <div>
+          <div class="meta-label">Changelog</div>
+          <ul class="plain">
+            <li>3.3 · 16 Dec 2026 · Free API and MCP server</li>
+            <li>3.2 · 16 Dec 2026 · Six-part review: search, data, layout and colour</li>
+            <li>Next · More detail for every topic</li>
+          </ul>
+        </div>
+        <div>
+          <div class="meta-label">Credits and licences</div>
+          <ul class="plain">
+            <li>Data: OpenAlex, CC0. Text and images: CC BY-ND 4.0. Code: MIT.</li>
+            <li>Made by Sougat Chakraborty, with Claude.</li>
+            <li>Not affiliated with or endorsed by OpenAlex or OurResearch.</li>
+          </ul>
+        </div>
+        <a href="/notes/" class="see-all">All notes <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---- Year slider: cross-fades between pre-drawn sky frames (loaded only once the slider is touched) ----
+    const Y: { years: number[]; notes: Record<string, string> } = JSON.parse(document.getElementById('ov-years')?.textContent || '{"years":[],"notes":{}}');
+    const sky = document.querySelector<HTMLElement>('.sky');
+    const first = document.querySelector<HTMLImageElement>('.sky-frame');
+    const frames: HTMLImageElement[] = [];
+    const slider = document.getElementById('ov-year') as HTMLInputElement | null;
+    const out = document.querySelector<HTMLOutputElement>('.year-out');
+    const note = document.querySelector<HTMLElement>('[data-year-note]');
+    let loaded = false;
+    // The earlier skies load only once the reader reaches for the slider.
+    const loadAll = () => {
+      if (loaded || !sky || !first) return; loaded = true;
+      Y.years.forEach((y) => {
+        if (String(y) === first.dataset.year) { frames.push(first); return; }
+        const f = first.cloneNode() as HTMLImageElement;
+        f.classList.remove('on'); f.removeAttribute('fetchpriority'); f.dataset.year = String(y); f.src = `/images/scholarsky/sky/sky-${y}.webp`;
+        sky.insertBefore(f, first); frames.push(f);
+      });
+    };
+    slider?.addEventListener('pointerdown', loadAll, { once: true });
+    slider?.addEventListener('focus', loadAll, { once: true });
+    slider?.addEventListener('input', () => {
+      loadAll();
+      const f = frames[Number(slider.value)];
+      const y = f.dataset.year!;
+      frames.forEach((x) => x.classList.toggle('on', x === f));
+      if (out) out.textContent = y;
+      if (note) note.textContent = Y.notes[y];
+      slider.setAttribute('aria-valuetext', y);
+    });
+
+    // ---- Ask the sky ----
+    type Q = { q: string; k: string; a: string; s: string; r: string };
+    const qs: Q[] = JSON.parse(document.getElementById('ov-questions')?.textContent || '[]');
+    const kind = document.querySelector<HTMLElement>('[data-a-kind]');
+    const text = document.querySelector<HTMLElement>('[data-a-text]');
+    const open = document.querySelector<HTMLAnchorElement>('[data-a-open]');
+    const receipt = document.querySelector<HTMLAnchorElement>('[data-a-receipt]');
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.chips .chip')];
+    let facts: [string, string, string][] | null = null;
+    let topics: [string, string, number, number, number][] | null = null;
+    const loadData = async () => {
+      if (facts && topics) return;
+      const r = await fetch('/data/scholarsky/overview.json');
+      const j = await r.json(); facts = j.facts; topics = j.topics;
+    };
+    const showAnswer = (k: string, a: string, s: string, rc?: string) => {
+      if (kind) kind.textContent = k;
+      if (text) text.textContent = a;
+      if (open) open.href = `/resources/scholarsky/#s=${s}`;
+      if (receipt) { receipt.hidden = !rc; if (rc) receipt.href = rc; }
+    };
+    chips.forEach((c) => c.addEventListener('click', async () => {
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      if (c.dataset.surprise !== undefined) {
+        try { await loadData(); } catch { showAnswer('Surprise me', 'The facts could not load. Open the atlas and press Surprise me there.', ''); return; }
+        const f = facts![Math.floor(Math.random() * facts!.length)];
+        showAnswer(`Surprise me · ${f[1]}`, f[0], f[2]);
+      } else {
+        const q = qs[Number(c.dataset.q)];
+        showAnswer(q.k, q.a, q.s, q.r);
+      }
+    }));
+
+    // ---- Tabs (without JavaScript both panels simply show, one after the other) ----
+    const tabBar = document.querySelector<HTMLElement>('[data-tabs]');
+    if (tabBar) {
+      tabBar.hidden = false;
+      document.querySelectorAll('.panel-h').forEach((h) => h.classList.add('sr-only'));
+      const tabs = [...tabBar.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const select = (t: HTMLButtonElement) => tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => select(t));
+        t.addEventListener('keydown', (e) => {
+          const to: Record<string, number> = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+          if (!(e.key in to)) return;
+          e.preventDefault(); const n = tabs[to[e.key]]; select(n); n.focus();
+        });
+      });
+      select(tabs[0]);
+    }
+
+    // ---- Find your field ----
+    const form = document.querySelector<HTMLFormElement>('[data-star-form]');
+    const input = document.getElementById('ov-field') as HTMLInputElement | null;
+    const list = document.getElementById('ov-topics');
+    const status = document.querySelector<HTMLElement>('[data-star-status]');
+    const card = document.querySelector<HTMLElement>('[data-star-card]');
+    const fmt = (n: number) => n.toLocaleString('en-IN');
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    input?.addEventListener('focus', async () => {
+      try {
+        await loadData();
+        if (list && !list.childElementCount) {
+          const frag = document.createDocumentFragment();
+          topics!.forEach((t) => { const o = document.createElement('option'); o.value = t[0]; frag.appendChild(o); });
+          list.appendChild(frag);
+        }
+      } catch { /* offline: the search still tries on submit */ }
+    }, { once: true });
+    let current: { name: string; url: string; line: string } | null = null;
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = norm(input?.value || '');
+      if (!q) { if (status) status.textContent = 'Type a research area first.'; return; }
+      try { await loadData(); } catch { if (status) status.textContent = 'The topic list could not load. Try again in a moment.'; return; }
+      const words = q.split(' ');
+      const scored = topics!.map((t) => {
+        const n = norm(t[0]); const s = norm(t[1]);
+        let score = n === q ? 100 : n.startsWith(q) ? 60 : n.includes(q) ? 40 : 0;
+        score += words.filter((w) => w.length > 2 && n.includes(w)).length * 10 + words.filter((w) => w.length > 2 && s.includes(w)).length * 4;
+        return { t, score };
+      }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || b.t[2] - a.t[2]);
+      if (!scored.length) { if (status) status.textContent = 'No topic matched. Try a broader word, such as history or economics.'; if (card) card.hidden = true; return; }
+      const [name, sub, p25, p1518, idx] = scored[0].t;
+      const growth = p1518 > 0 ? Math.round(((p25 - p1518) / p1518) * 100) : null;
+      const line = `${fmt(p25)} papers in 2025` + (growth === null ? '.' : `, ${growth >= 0 ? 'up' : 'down'} ${Math.abs(growth)}% on its 2015 to 2018 average of ${fmt(p1518)} a year.`);
+      const url = `${location.origin}/resources/scholarsky/#s=t${idx}`;
+      current = { name, url, line };
+      if (card) {
+        card.hidden = false;
+        card.querySelector('[data-sc-sub]')!.textContent = `${sub} · one of 1,523 topics`;
+        card.querySelector('[data-sc-name]')!.textContent = name;
+        card.querySelector('[data-sc-line]')!.textContent = line;
+        (card.querySelector('[data-sc-open]') as HTMLAnchorElement).href = `/resources/scholarsky/#s=t${idx}`;
+      }
+      if (status) status.textContent = scored.length > 1 ? `Best of ${scored.length} matches. Not quite right? Pick a name from the list as you type.` : '';
+    });
+    document.querySelector<HTMLButtonElement>('[data-sc-share]')?.addEventListener('click', async (e) => {
+      if (!current) return;
+      const b = e.currentTarget as HTMLButtonElement;
+      const shareText = `My field in ScholarSky: ${current.name}. ${current.line}`;
+      try {
+        if (navigator.share) await navigator.share({ title: 'ScholarSky', text: shareText, url: current.url });
+        else { await navigator.clipboard.writeText(`${shareText} ${current.url}`); b.textContent = '✓ Copied'; setTimeout(() => (b.textContent = 'Share'), 1800); }
+      } catch { /* closed or blocked */ }
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .muted { color: var(--ink-secondary); }
+  /* The hero is always dark (a night sky in both themes), so it re-declares the dark-mode tokens: focus rings, buttons and text follow them. */
+  .ov-hero { --bg-canvas: #0A0A0A; --bg-surface: #161616; --ink-primary: #FAFAFA; --ink-secondary: #A3A3A3; --border-hairline: #262626; --border-strong: #FAFAFA;
+    position: relative; overflow: hidden; background: var(--bg-canvas); color: var(--ink-primary); border-bottom: 1px solid var(--border-hairline); }
+  .sky { position: absolute; inset: 0; }
+  .sky-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; opacity: 0; transition: opacity 420ms var(--ease-out); }
+  .sky-frame.on { opacity: 1; }
+  .ov-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.96) 0%, rgba(10,10,10,.8) 40%, rgba(10,10,10,0) 72%); }
+  .hero-inner { position: relative; padding-top: 28px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 18px; }
+  .ov-hero .meta-label { color: var(--ink-secondary); }
+  .crumbs a { color: var(--ink-primary); }
+  .kicker { margin-top: 56px; }
+  .ov-hero h1 { font-weight: 400; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.04; max-width: 15ch; letter-spacing: -0.01em; }
+  .lede { font-size: 1.125rem; line-height: 1.6; color: var(--ink-primary); max-width: 34rem; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn-inv, .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+  .btn-inv { background: var(--ink-primary); color: var(--bg-canvas); }
+  .btn-line { border: 1px solid var(--border-strong); color: var(--ink-primary); }
+  .years { margin-top: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .years input { flex: 1 1 260px; min-width: 200px; height: 44px; accent-color: var(--ink-primary); }
+  .year-out { font-size: 2.4rem; line-height: 1; min-width: 4ch; }
+  .year-note { flex: 1 1 260px; max-width: 22rem; font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.5; }
+  .sky-key { max-width: 60rem; }
+
+  .ov-stats { border-bottom: 1px solid var(--border-hairline); }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat { padding: 28px 20px 18px 0; display: flex; flex-direction: column; gap: 4px; }
+  .stat + .stat { border-left: 1px solid var(--border-hairline); padding-left: 20px; }
+  .stat-n { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; }
+  .stat-l { font-size: 0.9rem; color: var(--ink-secondary); }
+  .receipt { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-primary); align-self: flex-start; }
+  .curl { font-size: 0.8125rem; background: var(--bg-surface); border: 1px solid var(--border-hairline); padding: 12px 14px; margin-bottom: 24px; overflow-x: auto; white-space: nowrap; }
+
+  .ov-sec { border-bottom: 1px solid var(--border-hairline); padding: 64px 0; }
+  .sec-h, .ask-left h2 { font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.1; margin: 8px 0 16px; }
+  .ask { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+  .ask-left p { margin-bottom: 18px; text-align: justify; text-justify: inter-word; hyphens: auto; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; padding: 8px 14px; font: inherit; font-size: 0.875rem; text-align: left; background: var(--bg-canvas); color: var(--ink-primary); border: 1px solid var(--border-strong); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink-primary); color: var(--bg-canvas); }
+  .answer { padding: 0; }
+  .answer img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border-hairline); }
+  .answer-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .answer-text { font-size: 1.3rem; line-height: 1.4; }
+  .answer-links { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center; }
+  .answer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--border-hairline); margin-bottom: 28px; }
+  .tabs [role="tab"] { font-size: clamp(1.4rem, 3vw, 1.9rem); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-secondary); padding: 0 0 10px; min-height: 44px; cursor: pointer; }
+  .tabs [aria-selected="true"] { color: var(--ink-primary); border-bottom-color: var(--ink-primary); }
+  .panel { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 36px; margin-bottom: 24px; }
+  .panel[hidden] { display: none; }
+  .panel-h { grid-column: 1 / -1; font-weight: 400; font-size: 1.6rem; }
+  .panel figure { padding: 0; margin: 0; }
+  .panel figure img { display: block; width: 100%; height: auto; }
+  .panel figcaption { padding: 10px 12px; border-top: 1px solid var(--border-hairline); }
+  .panel dl { display: flex; flex-direction: column; gap: 20px; }
+  .panel dt { font-weight: 600; margin-bottom: 4px; }
+  .panel dd { color: var(--ink-secondary); font-size: 0.95rem; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+
+  .day { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; border-top: 1px solid var(--border-strong); padding-top: 18px; }
+  .day li { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+  .day .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-primary); margin-top: -23px; margin-bottom: 8px; }
+
+  .film { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 36px; align-items: center; }
+  .film video { width: 100%; height: auto; background: var(--bg-surface); border: 1px solid var(--border-hairline); }
+
+  .see { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .see-card { display: flex; flex-direction: column; gap: 8px; padding: 0 0 16px; }
+  .see-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--bg-surface); }
+  .see-card > span { padding: 0 16px; }
+  .see-h { font-size: 1.3rem; }
+  .see-t { font-size: 0.9rem; line-height: 1.5; }
+
+  .star { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .star-left p.muted { margin-bottom: 18px; text-align: justify; text-justify: inter-word; hyphens: auto; }
+  .star-form { display: flex; max-width: 30rem; }
+  .star-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); background: var(--bg-canvas); color: var(--ink-primary); }
+  .star-form .btn-primary { min-height: 48px; }
+  .star-status { margin-top: 10px; min-height: 1.5em; }
+  .star-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; }
+  .sc-name { font-size: 1.7rem; line-height: 1.2; }
+  .sc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sc-actions > * { min-height: 44px; }
+
+  .ov-foot { border-bottom: 0; padding: 40px 0 24px; }
+  .foot-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px 48px; align-items: end; }
+  .plain { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 0.9rem; color: var(--ink-secondary); }
+
+  @media (max-width: 900px) {
+    .ask, .panel, .film, .star, .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    .see { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .day { grid-template-columns: minmax(0, 1fr); border-top: 0; border-left: 1px solid var(--border-strong); padding: 0 0 0 18px; gap: 18px; }
+    .day .dot { margin: 6px 0 0 -23px; position: absolute; }
+    .day li { position: relative; }
+  }
+  @media (max-width: 640px) {
+    .sky { position: relative; height: 250px; border-bottom: 1px solid var(--border-hairline); }
+    .sky-frame { object-position: 60% 50%; }
+    .ov-shade { display: none; }
+    .hero-inner { padding-top: 16px; }
+    .crumbs { order: -1; }
+    .kicker { margin-top: 8px; }
+    .years { margin-top: 24px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat + .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--border-hairline); }
+    .see { grid-template-columns: minmax(0, 1fr); }
+    .ov-sec { padding: 44px 0; }
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+// A Note: launches, updates and how things are made (content/notes/<slug>/index.mdx).
+// The reading-progress "constellation" lights one star per section read; it uses transform and opacity only
+// and shows every star lit when the reader asks for less motion.
+import BaseLayout from './BaseLayout.astro';
+import { formatDate, type NoteFrontmatter } from '../lib/notes';
+import { storyFollowHtml } from '../lib/channel';
+interface Props { frontmatter: NoteFrontmatter }
+const { frontmatter: fm } = Astro.props;
+const sections = fm.sections ?? [];
+---
+<BaseLayout
+  title={fm.title}
+  description={fm.summary}
+  type="article"
+  image={fm.image}
+  imageAlt={fm.imageAlt}
+  article={{ headline: fm.title, datePublished: fm.date, dateModified: fm.updated, section: 'Notes' }}
+  storyFollow
+>
+  <div class="note-wrap">
+    {sections.length > 0 && (
+      <aside class="note-rail" aria-label="Contents">
+        <a href="/notes/" class="meta-label rail-back no-underline">← All notes</a>
+        <div class="meta-label rail-label">Contents</div>
+        <div class="c-wrap" data-constellation>
+        <span class="c-line" aria-hidden="true"><span class="c-fill"></span></span>
+        <ol class="constellation">
+          {sections.map(([id, label], i) => (
+            <li><a href={`#${id}`} class="no-underline" data-star={id}><span class="star" aria-hidden="true"></span><span class="mono c-num">{String(i + 1).padStart(2, '0')}</span> {label}</a></li>
+          ))}
+        </ol>
+        </div>
+        <p class="rail-hint">Each section you read lights a star.</p>
+        {fm.about && (
+          <div class="rail-links">
+            {fm.about.map((a) => <a href={a.href} class="no-underline draw-line">{a.label} <span aria-hidden="true">→</span></a>)}
+          </div>
+        )}
+      </aside>
+    )}
+
+    <article class="note">
+      <div class="meta-label">{fm.type} · {formatDate(fm.date)}{fm.updated ? ` · Updated ${formatDate(fm.updated)}` : ''}{fm.readingTime ? ` · ${fm.readingTime}` : ''}</div>
+      <h1 class="serif note-title">{fm.title}</h1>
+      <p class="note-dek serif">{fm.summary}</p>
+      <div class="note-byline">
+        <span>By <a href="/card/">Sougat Chakraborty</a>, founder and curator</span>
+        <button type="button" class="comfort-btn note-share" data-note-share>↗ Share</button>
+      </div>
+      {fm.about && (
+        <div class="note-about">
+          {fm.about.map((a) => <a href={a.href} class="btn-secondary lift">{a.label} <span class="arrow" aria-hidden="true">→</span></a>)}
+        </div>
+      )}
+      <div class="prose note-prose">
+        <slot />
+      </div>
+      {fm.corrections && fm.corrections.length > 0 && (
+        <section class="note-corrections" aria-labelledby="corrections-title">
+          <h2 id="corrections-title" class="meta-label">Corrections</h2>
+          <ul>{fm.corrections.map(([d, t]) => <li><span class="mono">{formatDate(d)}</span> {t}</li>)}</ul>
+        </section>
+      )}
+      <div style="margin-top: 56px;" set:html={storyFollowHtml({ rss: true })} />
+    </article>
+  </div>
+
+  <script>
+    const list = document.querySelector<HTMLElement>('[data-constellation]');
+    if (list) {
+      const stars = [...list.querySelectorAll<HTMLAnchorElement>('[data-star]')];
+      const fill = list.querySelector<HTMLElement>('.c-fill');
+      const seen = new Set<string>();
+      const paint = () => {
+        stars.forEach((s) => s.classList.toggle('lit', seen.has(s.dataset.star!)));
+        const n = stars.filter((s) => seen.has(s.dataset.star!)).length;
+        if (fill) fill.style.transform = `scaleY(${stars.length > 1 ? Math.max(0, n - 1) / (stars.length - 1) : 1})`;
+        list.classList.toggle('complete', n === stars.length);
+      };
+      const reduce = document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!('IntersectionObserver' in window) || reduce) { stars.forEach((s) => seen.add(s.dataset.star!)); paint(); }
+      else {
+        // A section counts as read once its heading has passed the top third of the screen.
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting || e.boundingClientRect.top < 0) {
+            const i = stars.findIndex((s) => s.dataset.star === (e.target as HTMLElement).id);
+            for (let k = 0; k <= i; k++) seen.add(stars[k].dataset.star!);
+            paint();
+          }
+        }), { rootMargin: '0px 0px -66% 0px' });
+        stars.forEach((s) => { const h = document.getElementById(s.dataset.star!); if (h) io.observe(h); });
+      }
+    }
+    const share = document.querySelector<HTMLButtonElement>('[data-note-share]');
+    share?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(location.href); share.textContent = '✓ Link copied'; setTimeout(() => (share.textContent = '↗ Share'), 1800); }
+      } catch { /* closed or blocked */ }
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .note-wrap { display: grid; grid-template-columns: 220px minmax(0, var(--max-read)); gap: 56px; justify-content: center; }
+  .note-rail { position: sticky; top: 24px; align-self: start; display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+  .rail-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-primary); }
+  .c-wrap { position: relative; }
+  .constellation { list-style: none; display: flex; flex-direction: column; gap: 2px; padding-left: 24px; }
+  .constellation a { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.875rem; color: var(--ink-secondary); position: relative; }
+  .constellation .c-num { font-size: 0.8125rem; }
+  /* The star's filled centre fades in (opacity) and the star grows (transform): no colour animation. */
+  .star { position: absolute; left: -24px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; border: 1px solid var(--ink-primary); background: var(--bg-canvas); transition: transform 320ms var(--ease-out); }
+  .star::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; background: var(--ink-primary); opacity: 0; transition: opacity 320ms var(--ease-out); }
+  .constellation a.lit { color: var(--ink-primary); }
+  .constellation a.lit .star { transform: scale(1.15); }
+  .constellation a.lit .star::after { opacity: 1; }
+  .c-line { position: absolute; left: 5px; top: 20px; bottom: 20px; width: 1px; background: var(--border-hairline); }
+  .c-fill { position: absolute; inset: 0; background: var(--ink-primary); transform-origin: top; transform: scaleY(0); transition: transform 420ms var(--ease-out); }
+  .c-wrap.complete .star { transform: scale(1.35); }
+  .rail-hint { font-size: 0.8125rem; color: var(--ink-secondary); line-height: 1.5; }
+  .rail-links { display: flex; flex-direction: column; border-top: 1px solid var(--border-hairline); padding-top: 8px; }
+  .rail-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
+
+  .note-title { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.08; margin: 10px 0 14px; font-weight: 400; }
+  .note-dek { font-size: 1.3rem; line-height: 1.5; color: var(--ink-secondary); margin-bottom: 18px; }
+  .note-byline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline); font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 20px; }
+  .note-share { min-height: 44px; padding: 6px 14px; }
+  .note-about { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+  .note-about a { min-height: 44px; }
+
+  /* Justified reading text with hyphenation, so the right edge stays even without wide gaps.
+     The note's body comes from MDX (slot content), so these rules are global inside .note-prose. */
+  .note-prose :global(p), .note-prose :global(li) { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
+  .note-prose :global(h2) { font-family: var(--font-serif); font-weight: 400; font-size: 1.9rem; line-height: 1.2; scroll-margin-top: 24px; display: flex; align-items: baseline; gap: 12px; margin: 2.4rem 0 0.9rem; }
+  .note-prose :global(.h-num) { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-secondary); }
+  .note-prose :global(ul), .note-prose :global(ol) { margin: 0 0 1.25rem 1.2rem; }
+  .note-prose :global(li) { margin-bottom: 0.4rem; }
+  .note-prose :global(figure) { margin: 0 0 1.75rem; border: 1px solid var(--border-hairline); }
+  .note-prose :global(figure img), .note-prose :global(figure video) { display: block; width: 100%; height: auto; background: var(--bg-surface); }
+  .note-prose :global(figcaption) { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.5; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); padding: 10px 12px; border-top: 1px solid var(--border-hairline); text-align: left; }
+  .note-prose :global(.receipt) { font-family: var(--font-mono); font-size: 0.8125rem; white-space: nowrap; }
+  .note-prose :global(blockquote) { font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.6; }
+  .note-prose :global(blockquote p) { text-align: left; }
+
+  .note-corrections { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--border-hairline); }
+  .note-corrections ul { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 0.9rem; color: var(--ink-secondary); }
+
+  @media (max-width: 900px) {
+    .note-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .note-rail { position: static; order: 2; margin-top: 40px; border-top: 1px solid var(--border-hairline); padding-top: 16px; }
+  }
+</style>

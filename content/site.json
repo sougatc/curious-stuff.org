@@ -1,6 +1,6 @@
 {
-  "version": "v1.15.1",
-  "buildDate": "16-12-2026",
+  "version": "v2.0.0",
+  "buildDate": "18-12-2026",
   "buildTime": "13:58 IST",
   "siteTitle": "curios-stuff.org",
   "whatsappChannel": "https://whatsapp.com/channel/0029VbEvDcaEawdyHWxkN31J",
@@ -18,6 +18,10 @@
     {
       "label": "Resources",
       "href": "/resources"
+    },
+    {
+      "label": "Notes",
+      "href": "/notes"
     },
     {
       "label": "About",
