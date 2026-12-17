@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Privacy policy" description="What curios-stuff.org, the ScholarSky atlas, its API and its MCP server collect, why, who else sees it, how long it is kept, and how to reach us.">
+  <div class="reading-col">
+    <nav class="meta-label" aria-label="Breadcrumb" style="margin-bottom: 8px;"><a href="/">Home</a> / <a href="/about/">About</a> / Privacy</nav>
+    <h1 class="serif" style="font-size: 2.5rem; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong);">
+      Privacy policy
+    </h1>
+    <div class="prose">
+      <p class="meta-label">LAST UPDATED 18 DEC 2026</p>
+      <p>We built curios-stuff.org to be read, not to watch its readers. This page explains, in plain words, what we learn when you visit the site or use ScholarSky (the atlas, its API and the connector that lets AI assistants such as Claude use it), why we learn it, and how long we keep it. We keep this to the minimum, we never sell data, and no ads run here. You never need an account.</p>
+
+      <h2 id="website">01. The website</h2>
+      <p><strong>What we see:</strong> we use Google Analytics to count visits. It tells us which pages are read, how far people scroll through a deep-dive, which graphics are downloaded, which of our links are clicked, and how quickly pages load. We see these as totals (for example, "300 people read this page this week"), never as a record of what one named person did.</p>
+      <p><strong>What we do not do:</strong> we do not show ads, we do not sell data, and we do not use Google's advertising features, Google signals or user IDs. Google Analytics does not store your IP address.</p>
+      <p><strong>Your choice:</strong> if you are in the European Union, the UK or Switzerland, you are not counted unless you accept the notice. To change your choice later, clear this site's data in your browser. Anyone can also block it with a browser setting or extension.</p>
+      <p><strong>How long:</strong> Google Analytics keeps the detailed data for 14 months, after which only the totals remain. How Google handles this data: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com</a>.</p>
+
+      <h2 id="scholarsky">02. ScholarSky API and MCP server</h2>
+      <p>The ScholarSky API and MCP server (<code>https://curios-stuff.org/api/scholarsky/</code>) are free, read-only and need no sign-in. They serve open research metadata about topics, journals, institutions and published scholars from <a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a> (CC0). They never ask for, receive or keep personal data about you.</p>
+      <p><strong>What we collect:</strong> one anonymous count for each request: the endpoint or tool used, the kind of client (for example a browser, Python or an AI assistant), the country, the status code and the response time. We do not store IP addresses, search words, the questions you ask an assistant, its answers, or any identifier.</p>
+      <p><strong>Why:</strong> to see which parts are used and to spot errors.</p>
+      <p><strong>Fair-use limit:</strong> to stop any one client flooding the service, your IP address is passed to Cloudflare's rate limiter, which counts requests over a one-minute window and then forgets them. We never log or store it.</p>
+      <p><strong>How long:</strong> the anonymous counts are kept for three months. The same anonymous fields appear in short-lived server logs, kept for up to seven days.</p>
+      <p><strong>AI assistants:</strong> when you use ScholarSky through an assistant such as Claude, the assistant's maker handles your conversation under its own privacy policy. We receive only the tool call (for example, a topic name to look up), and we do not store it.</p>
+
+      <h2 id="atlas-search">03. ScholarSky atlas search</h2>
+      <p>When the atlas cannot answer a search from its own files, your search words are sent to OpenAlex (run by the non-profit OurResearch) to look them up. Your browser connects to OpenAlex directly, so it sees your IP address, as any website does. Nothing else about you is sent, and we do not store searches.</p>
+
+      <h2 id="sharing">04. Who else sees data</h2>
+      <p>Cloudflare hosts the site, the API and the MCP server, so it processes every request (including your IP address) to deliver it, under the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare privacy policy</a>. Google processes the website analytics described above. OpenAlex receives atlas searches as described above. We share data with no one else, and we never sell it.</p>
+
+      <h2 id="email">05. Email</h2>
+      <p>If you write to us, we keep your message and address only to reply and to keep a record of the conversation. We do not add you to a mailing list.</p>
+
+      <h2 id="rights">06. Your rights and contact</h2>
+      <p>We hold no account or profile about you. To ask what we hold, to have an email deleted, or with any privacy or security question, write to <a href="mailto:help@curios-stuff.org">help@curios-stuff.org</a>. We reply within 30 days. If this policy changes, the date at the top changes and the change is listed in the site's changelog.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Body text is justified, as on Notes and the ScholarSky overview. */
+  .prose :global(p) { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
+</style>
