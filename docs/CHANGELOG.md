@@ -2,6 +2,10 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.3 | 18-12-2026 | 00:05 IST`
+- **Releases tag themselves:** after every merge to main, the **Release tags** workflow (`.github/workflows/release.yml`, `scripts/release-tags.mjs`) tags each new version from `content/site.json` on its merge commit and publishes a GitHub Release with that version's changelog section. It also catches up v2.0.0 to v2.0.2. Versions before v2.0.0 are left as they are. It can be run by hand from the Actions tab.
+- **README:** an "On the site" section linking Deep-Dives, Resources and Notes, the ScholarSky atlas, its overview page and launch story; the directory map now lists Notes, the new layouts and the workflows that exist.
+
 ## `v2.0.2 | 18-12-2026 | 00:00 IST`
 - **Follow on Instagram instead of WhatsApp, everywhere:** the footer pill and its QR code, the card at the end of every deep-dive and the card at the end of every note now say "Follow @curios.stuff on Instagram" and carry a QR code to https://www.instagram.com/curios.stuff (made with segno, checked by decoding it). The address is `instagram` in `content/site.json`; the markup is `src/lib/channel.ts`. Clicks count as `social_click` (platform Instagram, link_location footer, story or note).
 - The WhatsApp channel link is gone from the header and menu, `public/trust.txt` and the publisher's structured data. Its address stays in `site.json` (`whatsappChannel`) in case it comes back. The WhatsApp share button inside deep-dives is a share option, not a follow link, and stays.

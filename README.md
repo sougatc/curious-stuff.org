@@ -2,11 +2,27 @@
 
 > **Independent research, deep-dives, and open resources. Built in India, looking everywhere.**
 
-- **Build Version:** `v1.5.0 | 11-12-2026 | 12:44 IST`
+- **Build Version:** see `content/site.json` and [Releases](https://github.com/sougatc/curious-stuff.org/releases) (tagged automatically on every merge)
 - **Rules:** read `CLAUDE.md` and `docs/STYLE_GUIDE.md` before changing anything.
 - **Design Language:** Strict White & Black Monochrome (Swiss Editorial × Open Research Lab)
 - **Accessibility:** WCAG AAA contrast, all-age Reader Comfort Bar (`A` / `A+` / `A++`, `Atkinson Hyperlegible` Easy-Read toggle, Invert Polarity Dark Mode, `44px+` touch targets)
 - **Live Domain:** `https://curios-stuff.org/` (www redirects here)
+
+## On the site
+
+| Section | Link | What it is |
+| :--- | :--- | :--- |
+| **Deep-Dives** | [curios-stuff.org/deep-dives](https://curios-stuff.org/deep-dives/) | Long-form, data-led investigations with downloadable graphics |
+| **Resources** | [curios-stuff.org/resources](https://curios-stuff.org/resources/) | Open tools, repositories and datasets |
+| **Notes** | [curios-stuff.org/notes](https://curios-stuff.org/notes/) | The story of each launch, update and method, with links to the numbers |
+
+**Latest launch: ScholarSky**, a free 3D atlas of 1,523 research topics in the humanities and social sciences, from OpenAlex data.
+- [Open the atlas](https://curios-stuff.org/resources/scholarsky/)
+- [Overview and launch page](https://curios-stuff.org/resources/scholarsky/overview/)
+- [Launch story: "We mapped the social sciences and humanities as a sky"](https://curios-stuff.org/notes/scholarsky-launch/)
+- [Code, API and MCP server](https://github.com/sougatc/scholarsky)
+
+Follow new work on Instagram: [@curios.stuff](https://www.instagram.com/curios.stuff).
 
 ---
 
@@ -34,13 +50,15 @@ curios-stuff-web/
 ├── .github/
 │   ├── styles/CuriosStuff/       # Custom Vale editorial style rules (capitalization, bold/italic rules)
 │   └── workflows/
-│       ├── ci-qa.yml             # Automated spell, grammar, frontmatter, and SVG currentColor checks
-│       └── deploy.yml            # Injects DD-MM-YYYY | HH:MM IST build stamp & deploys
+│       ├── checks.yml            # Site checks on every pull request: house style, build, links
+│       ├── benchmarks.yml        # Monthly benchmark re-test (opens a pull request)
+│       └── release.yml           # Tags and publishes each release after a merge to main
 ├── content/                      # 100% of your editable writing & site copy lives here
 │   ├── deep-dives/
 │   │   ├── culture/              # Routes to /deep-dives/culture/[slug]
 │   │   ├── systems/              # Routes to /deep-dives/systems/[slug]
 │   │   └── technology/           # Routes to /deep-dives/technology/[slug]
+│   ├── notes/<slug>/index.mdx    # Notes: launch stories, updates, methods (routes to /notes/[slug])
 │   ├── pages/about.mdx           # Editable About page copy
 │   ├── resources/index.json      # Open-source repos, datasets, prototypes, SHA-256 hashes
 │   └── site.json                 # Single-source nav, themes, tagline, and metadata
@@ -61,9 +79,11 @@ curios-stuff-web/
 │       └── README.md             # Exact dimensions & SVG currentColor contract
 ├── src/
 │   ├── components/               # Header (with mobile menu drawer), Footer
-│   ├── layouts/                  # BaseLayout (with a `head` slot), DeepDiveLayout
+│   ├── layouts/                  # BaseLayout (with a `head` slot), DeepDiveLayout, NoteLayout
 │   ├── lib/deep-dives.ts         # Registry of all Deep-Dives (MDX essays + interactive pages)
-│   ├── pages/                    # Routing: /, /deep-dives, /deep-dives/[theme], /deep-dives/[theme]/[slug], /resources, /about, 404
+│   ├── lib/notes.ts              # Notes list and front matter (NoteFrontmatter)
+│   ├── lib/channel.ts            # Instagram follow blocks (footer, end of deep-dives and notes)
+│   ├── pages/                    # Routing: /, /deep-dives, /deep-dives/[theme], /deep-dives/[theme]/[slug], /resources, /resources/scholarsky/overview, /notes, /notes/[slug], /about, 404
 │   │   └── deep-dives/systems/who-profits-from-public-science/   # Interactive Deep-Dive
 │   ├── scripts/deep-dives/       # Page scripts for interactive Deep-Dives
 │   └── styles/                   # tokens.css, accessibility.css, global.css, deep-dives/*.css
