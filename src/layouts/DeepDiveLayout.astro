@@ -33,7 +33,7 @@ const themeName = site.themes.find((t) => t.slug === frontmatter.theme)?.name ??
       <slot />
     </div>
 
-    <div style="margin-top: 56px;" set:html={storyFollowHtml({ rss: true })} />
+    <div style="margin-top: 56px;" set:html={storyFollowHtml()} />
   </article>
 
   <script is:inline>

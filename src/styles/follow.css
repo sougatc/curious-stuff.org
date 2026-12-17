@@ -1,5 +1,5 @@
 /*
- * WhatsApp channel follow blocks (markup: src/lib/channel.ts).
+ * Instagram follow blocks (markup: src/lib/channel.ts).
  * Global on purpose: the same markup is placed inside interactive deep-dives (.wp), whose styles are scoped.
  * Site tokens only. The QR code always sits on a white plate with dark modules, in both themes, so every
  * phone camera can read it (inverted QR codes fail on some scanners).

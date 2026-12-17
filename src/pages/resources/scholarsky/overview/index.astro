@@ -15,19 +15,18 @@ const yearNotes: Record<number, string> = {
   2020: 'About 3.9 million papers, in the first year of the pandemic.',
   2025: 'About 4.5 million papers. The brightest: Artificial Intelligence in Education, 40,223.',
 };
-const API = '/api/scholarsky/v1';
 const stats = [
-  { n: '1,523', l: 'research topics, in 58 subjects', r: `${API}` },
-  { n: '26', l: 'years of papers, 2000 to 2025', r: `${API}` },
-  { n: '8,603', l: 'journals and 14,067 scholars', r: `${API}` },
-  { n: '14', l: 'lenses to recolour the sky', r: '' },
+  { n: '1,523', l: 'research topics, in 58 subjects' },
+  { n: '26', l: 'years of papers, 2000 to 2025' },
+  { n: '8,603', l: 'journals and 14,067 scholars' },
+  { n: '14', l: 'lenses to recolour the sky' },
 ];
 const questions = [
-  { q: 'Which topic is brightest in 2025?', k: 'Biggest · Education', a: 'The brightest star in the whole sky is "Artificial Intelligence in Education", with 40,223 papers in 2025. Between 2015 and 2018 it averaged about 175 a year.', s: 't233', r: `${API}/topics/T14414` },
-  { q: 'What did the pandemic leave behind?', k: 'New · Psychology', a: '"COVID-19 and Mental Health" barely existed before 2015, yet had 5,234 papers in 2025, the largest new topic in Psychology.', s: 't371', r: `${API}/topics/T10168` },
-  { q: 'Where is AI entering the law?', k: 'Growing · Law', a: '"Artificial Intelligence in Law" is the fastest-growing topic in Law: from about 490 papers a year (2015 to 2018) to about 3,015 a year (2022 to 2025).', s: 't896', r: `${API}/topics/T13643` },
-  { q: 'Which ideas are rising in anthropology?', k: 'Growing · Anthropology', a: '"Decolonial Thought and Epistemologies" is the fastest-growing topic in Anthropology: from about 1,047 papers a year (2015 to 2018) to about 2,919 a year (2022 to 2025).', s: 't923', r: `${API}/topics/T14123` },
-  { q: 'How is academic publishing changing?', k: 'Growing · Library and Information Sciences', a: '"Academic Publishing and Open Access" grew from about 2,563 papers a year (2015 to 2018) to about 4,057 a year (2022 to 2025).', s: 't398', r: `${API}/topics/T13607` },
+  { q: 'Which topic is brightest in 2025?', k: 'Biggest · Education', a: 'The brightest star in the whole sky is "Artificial Intelligence in Education", with 40,223 papers in 2025. Between 2015 and 2018 it averaged about 175 a year.', s: 't233' },
+  { q: 'What did the pandemic leave behind?', k: 'New · Psychology', a: '"COVID-19 and Mental Health" barely existed before 2015, yet had 5,234 papers in 2025, the largest new topic in Psychology.', s: 't371' },
+  { q: 'Where is AI entering the law?', k: 'Growing · Law', a: '"Artificial Intelligence in Law" is the fastest-growing topic in Law: from about 490 papers a year (2015 to 2018) to about 3,015 a year (2022 to 2025).', s: 't896' },
+  { q: 'Which ideas are rising in anthropology?', k: 'Growing · Anthropology', a: '"Decolonial Thought and Epistemologies" is the fastest-growing topic in Anthropology: from about 1,047 papers a year (2015 to 2018) to about 2,919 a year (2022 to 2025).', s: 't923' },
+  { q: 'How is academic publishing changing?', k: 'Growing · Library and Information Sciences', a: '"Academic Publishing and Open Access" grew from about 2,563 papers a year (2015 to 2018) to about 4,057 a year (2022 to 2025).', s: 't398' },
 ];
 const day = [
   { t: '4:10 am', h: 'SSH Atlas beta', d: 'The first public version: 1,523 topics in 3D and a timeline from 2000.' },
@@ -82,11 +81,10 @@ const cards = [
           <div class="stat">
             <div class="serif stat-n">{s.n}</div>
             <div class="stat-l">{s.l}</div>
-            {s.r ? <a class="meta-label receipt no-underline draw-line" href={s.r}>Receipt&nbsp;<span aria-hidden="true">→</span></a> : <span class="meta-label receipt">In the atlas menu</span>}
           </div>
         ))}
       </div>
-      <div class="container"><p class="mono curl" tabindex="0" role="region" aria-label="Example API call and its answer">$ curl https://curios-stuff.org/api/scholarsky/v1 &nbsp;{'{'} "totals": {'{'} "topics": 1523, "journals": 8603, "scholars": 14067 {'}'}, ... {'}'} &nbsp;Source: OpenAlex, CC0</p></div>
+      <div class="container"><p class="meta-label stats-src">Counts from OpenAlex (CC0), pulled 16 Dec 2026. Every number here is in the <a href="/resources/scholarsky/">atlas</a> and its free <a href="https://github.com/sougatc/scholarsky/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">API<span class="sr-only"> guide (opens in a new tab)</span></a>.</p></div>
     </section>
 
     <section class="ov-sec" aria-labelledby="ask-title" data-reveal data-ga-chapter="overview-ask">
@@ -107,7 +105,6 @@ const cards = [
             <p class="serif answer-text" data-a-text aria-live="polite">{questions[0].a}</p>
             <div class="answer-links">
               <a data-a-open href={`/resources/scholarsky/#s=${questions[0].s}`} class="draw-line">Open this view in the atlas →</a>
-              <a data-a-receipt href={questions[0].r} class="meta-label no-underline draw-line">Receipt&nbsp;<span aria-hidden="true">→</span></a>
             </div>
           </div>
         </div>
@@ -265,12 +262,11 @@ const cards = [
     });
 
     // ---- Ask the sky ----
-    type Q = { q: string; k: string; a: string; s: string; r: string };
+    type Q = { q: string; k: string; a: string; s: string };
     const qs: Q[] = JSON.parse(document.getElementById('ov-questions')?.textContent || '[]');
     const kind = document.querySelector<HTMLElement>('[data-a-kind]');
     const text = document.querySelector<HTMLElement>('[data-a-text]');
     const open = document.querySelector<HTMLAnchorElement>('[data-a-open]');
-    const receipt = document.querySelector<HTMLAnchorElement>('[data-a-receipt]');
     const chips = [...document.querySelectorAll<HTMLButtonElement>('.chips .chip')];
     let facts: [string, string, string][] | null = null;
     let topics: [string, string, number, number, number][] | null = null;
@@ -279,11 +275,10 @@ const cards = [
       const r = await fetch('/data/scholarsky/overview.json');
       const j = await r.json(); facts = j.facts; topics = j.topics;
     };
-    const showAnswer = (k: string, a: string, s: string, rc?: string) => {
+    const showAnswer = (k: string, a: string, s: string) => {
       if (kind) kind.textContent = k;
       if (text) text.textContent = a;
       if (open) open.href = `/resources/scholarsky/#s=${s}`;
-      if (receipt) { receipt.hidden = !rc; if (rc) receipt.href = rc; }
     };
     chips.forEach((c) => c.addEventListener('click', async () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
@@ -293,7 +288,7 @@ const cards = [
         showAnswer(`Surprise me · ${f[1]}`, f[0], f[2]);
       } else {
         const q = qs[Number(c.dataset.q)];
-        showAnswer(q.k, q.a, q.s, q.r);
+        showAnswer(q.k, q.a, q.s);
       }
     }));
 
@@ -408,8 +403,8 @@ const cards = [
   .stat + .stat { border-left: 1px solid var(--border-hairline); padding-left: 20px; }
   .stat-n { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; }
   .stat-l { font-size: 0.9rem; color: var(--ink-secondary); }
-  .receipt { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-primary); align-self: flex-start; }
-  .curl { font-size: 0.8125rem; background: var(--bg-surface); border: 1px solid var(--border-hairline); padding: 12px 14px; margin-bottom: 24px; overflow-x: auto; white-space: nowrap; }
+  .stats-src { padding: 14px 0 22px; text-transform: none; letter-spacing: 0; font-family: var(--font-sans); font-size: 0.875rem; }
+  .stats-src a { color: var(--ink-primary); }
 
   .ov-sec { border-bottom: 1px solid var(--border-hairline); padding: 64px 0; }
   .sec-h, .ask-left h2 { font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.1; margin: 8px 0 16px; }

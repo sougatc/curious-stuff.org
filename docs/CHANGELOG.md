@@ -2,9 +2,11 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
-## `v2.0.2 | 17-12-2026 | 23:55 IST`
-- **Notes end with an Instagram follow card** instead of the WhatsApp one: "Follow @curios.stuff on Instagram", a Follow on Instagram button and a QR code to the profile on wide screens (made with segno, checked by decoding it). The address is `instagram` in `content/site.json`; the markup is `noteFollowHtml()` in `src/lib/channel.ts`. Clicks count as `social_click` (platform Instagram, link_location note). Deep-dives and the site footer keep the WhatsApp channel.
-- **Notes index:** the line pointing to the RSS feed and the WhatsApp channel is gone.
+## `v2.0.2 | 18-12-2026 | 00:00 IST`
+- **Follow on Instagram instead of WhatsApp, everywhere:** the footer pill and its QR code, the card at the end of every deep-dive and the card at the end of every note now say "Follow @curios.stuff on Instagram" and carry a QR code to https://www.instagram.com/curios.stuff (made with segno, checked by decoding it). The address is `instagram` in `content/site.json`; the markup is `src/lib/channel.ts`. Clicks count as `social_click` (platform Instagram, link_location footer, story or note).
+- The WhatsApp channel link is gone from the header and menu, `public/trust.txt` and the publisher's structured data. Its address stays in `site.json` (`whatsappChannel`) in case it comes back. The WhatsApp share button inside deep-dives is a share option, not a follow link, and stays.
+- **ScholarSky receipts fixed:** the launch note's receipts and the overview's "Ask the sky" now open the atlas view that shows each number, instead of raw API addresses that did not open as pages. The overview's number strip drops its per-number receipt links and the `curl` code line for one plain source line (OpenAlex, CC0, pulled 16 Dec 2026, with links to the atlas and the API guide).
+- The follow cards no longer offer "Subscribe via RSS" (the feed itself stays at `/rss.xml`), and the Notes index drops its RSS and WhatsApp line.
 
 ## `v2.0.1 | 17-12-2026 | 23:40 IST`
 - **Launch note:** the Use of AI line now says the numbers were checked against the live data and the API, without claiming a person pass that had not yet happened.
