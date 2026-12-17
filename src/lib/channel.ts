@@ -72,7 +72,7 @@ export function withStoryFollow(html: string): { html: string; placed: boolean }
   return { html: out, placed: out !== html };
 }
 
-/** End of a note: a card with the Instagram follow button, RSS, and on wide screens the QR code to scan. */
+/** End of a note: a card with the Instagram follow button and, on wide screens the QR code to scan. */
 export function noteFollowHtml(): string {
   return (
     `<aside class="cs-follow" aria-labelledby="cs-follow-h" data-noexport>` +
@@ -84,7 +84,6 @@ export function noteFollowHtml(): string {
     `<a class="cs-follow-btn" href="${INSTAGRAM}" target="_blank" rel="noopener noreferrer" data-ga-social="Instagram" data-ga-location="note">` +
     `<svg class="cs-wa-glyph" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="${IG_GLYPH}"/></svg>` +
     `<span>Follow on Instagram</span><span class="sr-only"> (opens Instagram)</span></a>` +
-    `<a class="cs-follow-btn cs-follow-btn-2" href="/rss.xml">Subscribe via RSS</a>` +
     `</div></div>` +
     `<figure class="cs-qr cs-qr-lg">${qr(132, IG_QR_PATH, 29)}<figcaption>Or scan with your phone camera</figcaption></figure>` +
     `</aside>`
