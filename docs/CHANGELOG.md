@@ -2,7 +2,11 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
-## `v2.0.0 | 18-12-2026 | 09:00 IST`
+## `v2.0.1 | 17-12-2026 | 23:40 IST`
+- **Launch note:** the Use of AI line now says the numbers were checked against the live data and the API, without claiming a person pass that had not yet happened.
+- v2.0.0 went live on 17-12-2026 at 23:32 IST.
+
+## `v2.0.0 | 17-12-2026 | 23:32 IST`
 - **Notes, a new section** (`/notes/`, in the top menu between Resources and About): launches, updates, behind-the-build, method and milestone posts. Notes are MDX files in `content/notes/<slug>/index.mdx` (fields in `NoteFrontmatter`, `src/lib/notes.ts`), rendered by `src/layouts/NoteLayout.astro`. Each note has a contents rail whose stars light up as each section is read (transform and opacity only; all lit when motion is off), justified text with hyphenation, a Share button and the WhatsApp follow card. The index lists every note newest first with type filters. Notes are in the RSS feed alongside deep-dives.
 - **First note: "We mapped the social sciences and humanities as a sky"** (`/notes/scholarsky-launch/`), the ScholarSky launch story, with the 72-second launch film hosted on the site (`public/media/scholarsky/`, 720p, about 10 MB, loads only on play) and receipts that link each number to the ScholarSky API.
 - **ScholarSky overview** (`/resources/scholarsky/overview/`): the tool's front door and launch page. The atlas itself stays at `/resources/scholarsky/`, so every shared link keeps working.
