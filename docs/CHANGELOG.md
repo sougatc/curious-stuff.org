@@ -2,6 +2,9 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.9 | 18-12-2026 | 17:55 IST`
+- **"What's new in ScholarSky", Coming next:** brought in line with ScholarSky 3.4 as merged (scholarsky PRs 10 and 11). Retraction notes come from OpenAlex's retracted flag (from the Retraction Watch database), not Crossref. "Check in Scilit" links will be on scholar cards as well as journal cards, and OpenAIRE links on journal and institution cards. The items stay under Coming next until the 3.4 data is ported to this site.
+
 ## `v2.0.8 | 18-12-2026 | 14:30 IST`
 - **New living note: "What's new in ScholarSky"** (`/notes/scholarsky-whats-new/`, type Update): every change readers can see since launch, newest first, by date and ScholarSky version (16 Dec launch, 17 Dec overview, receipts, Find your field and fair-use limits, 18 Dec Claude's connector directory, MCP Registry, clearer tool descriptions and the privacy policy). A "Coming next" section lists built work that is not live yet (journal levels from the Norwegian Register, "Check in Scilit" links, retraction notes, ROR and OpenAIRE links, topic links to SocArXiv, Zenodo and Open Library) and says the numbers still come from OpenAlex alone. Share image: the existing overview card.
 - **Notes index order:** a note that sets `updated` is sorted by that date, so a living note rises to the top when it gets a new entry.
