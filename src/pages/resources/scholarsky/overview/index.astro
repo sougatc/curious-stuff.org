@@ -57,7 +57,7 @@ const cards = [
     <section class="ov-hero" aria-labelledby="ov-title" data-ga-chapter="overview-hero">
       <div class="sky" aria-hidden="true" data-loop>
         <div class="sky-stage">
-          <img src="/images/scholarsky/sky/sky-2025.webp" data-year="2025" class="sky-frame on" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+          <img src="/images/scholarsky/sky/sky-glow-2025.webp" data-year="2025" class="sky-frame on" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
           <div class="twinkles">{twinkles.map(([x, y], i) => <i style={`--x:${x}%;--y:${y}%;--i:${i}`}></i>)}</div>
         </div>
       </div>
@@ -256,7 +256,7 @@ const cards = [
       Y.years.forEach((y) => {
         if (String(y) === first.dataset.year) { frames.push(first); return; }
         const f = first.cloneNode() as HTMLImageElement;
-        f.classList.remove('on'); f.removeAttribute('fetchpriority'); f.dataset.year = String(y); f.src = `/images/scholarsky/sky/sky-${y}.webp`;
+        f.classList.remove('on'); f.removeAttribute('fetchpriority'); f.dataset.year = String(y); f.src = `/images/scholarsky/sky/sky-glow-${y}.webp`;
         first.parentElement!.insertBefore(f, first); frames.push(f);
       });
     };
