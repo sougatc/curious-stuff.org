@@ -2,6 +2,9 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.10 | 18-12-2026 | 18:06 IST`
+- **ScholarSky overview hero: the sky now moves.** The night sky drifts very slowly (a 60-second scale and pan) and 34 of the brightest real stars glint one after another with a soft glow and a thin cross flare. The glints are placed on real stars found in the sky frames, so no dot is added; they stay on their stars at every screen size and in every year on the slider. Transform and opacity only, paused off screen, and fully off with the OS reduce-motion setting or the Motion toggle.
+
 ## `v2.0.9 | 18-12-2026 | 17:55 IST`
 - **"What's new in ScholarSky", Coming next:** brought in line with ScholarSky 3.4 as merged (scholarsky PRs 10 and 11). Retraction notes come from OpenAlex's retracted flag (from the Retraction Watch database), not Crossref. "Check in Scilit" links will be on scholar cards as well as journal cards, and OpenAIRE links on journal and institution cards. The items stay under Coming next until the 3.4 data is ported to this site.
 
