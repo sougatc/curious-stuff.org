@@ -2,6 +2,10 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.15 | 18-12-2026 | 18:55 IST`
+- **ScholarSky 3.4.2** (scholarsky PR 13): in keyword cards, the "Topics where it is used most" list no longer lets long topic names overlap the subject names beside them (both columns can shrink, long words wrap, the subject name is right-aligned and capped in width). An automatic text-overlap check of every atlas card type and every site page at 1,280 or 1,400 px and 390 px found no other overlaps.
+- "What's new in ScholarSky": a 3.4.2 entry. Overview kicker and Resources card: version 3.4.2.
+
 ## `v2.0.13 | 18-12-2026 | 18:50 IST`
 - **ScholarSky 3.4.1** (scholarsky PR 12): "Verify in OpenAlex" links and the retraction note open OpenAlex's readable search page (papers and a chart by year) instead of raw API data, which looked like a broken link; atlas short links (`#s=t10`) open their card when the atlas is already open in the tab.
 - "What's new in ScholarSky": a 3.4.1 entry. Overview kicker and Resources card: version 3.4.1.
