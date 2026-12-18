@@ -52,7 +52,7 @@ The label is always exactly `Coming Soon...` and it is never a link.
 - Build it with the **curios-deep-dive** skill (current standard 1.6). It produces the pilot HTML and passes its own gates first.
 - **Interactive deep-dive:** port with `python scripts/port-deep-dive.py` (scopes the CSS under `.wp`, adds the site's phone, touch and contrast layer, writes `_content.ts`). Register it in `interactiveDeepDives` in `src/lib/deep-dives.ts`. From Healthcare Part 3 on, wrap the build HTML with `withStoryFollow()` (`src/lib/channel.ts`) and pass `storyFollow` to `BaseLayout`, so the Instagram follow card sits after the story. Its page passes `type="article"` and a 1200×630 share image to `BaseLayout`, and keeps `<meta name="deep-dive-standard">`.
 - **Essay:** add `content/deep-dives/<theme>/<slug>/index.mdx` with the front matter fields in `DeepDiveFrontmatter`.
-- Share image: 1200×630 JPEG in `public/images/og/<slug>.jpg`, dark card in the site style (see `docs/STYLE_GUIDE.md`).
+- Share image: 1200×630 JPEG in `public/images/og/<slug>.jpg`, dark card in the site style, with what must be read inside the centre 630×630 square, plus a 600×600 twin in `public/images/og/square/<slug>.jpg` for WhatsApp Desktop (see `docs/STYLE_GUIDE.md`, section 6).
 - Never edit the generated CSS (`src/styles/deep-dives/*.css`) or `_content.ts` by hand: change the pilot or the port script's `extra` layer, then re-port.
 
 ## Standards for every publication

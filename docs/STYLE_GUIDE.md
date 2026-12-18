@@ -65,6 +65,7 @@ Nothing renders below 13px. Numbers in tables and labels use tabular figures (`.
 ## 6. Share images
 1200×630 JPEG, about 100KB, in `public/images/og/`. Dark card (`#0A0A0A` with a faint dot grid), white logo lockup top left, a mono upper-case kicker, the headline in Newsreader 700, a hairline rule, and a footer with `INDEPENDENT DEEP-DIVES · FREE TO READ` and a `curios-stuff.org` pill. A deep-dive card adds its hero number and chart on the right. Pass it to `BaseLayout` with `image` and `imageAlt`.
 Keep the title and anything that must be read inside the middle 630×630 square: WhatsApp and some other apps show a square thumbnail cut from the centre. When a card changes, give it a new file name, because apps cache previews by image address.
+Every share card also has a 600×600 square twin in `public/images/og/square/` with the same file name (logo, kicker, title and, for a deep-dive, its hero number; no small print). A Cloudflare URL rewrite rule serves the twin only to WhatsApp Desktop and Web's link previewer (user agent `WhatsApp/… W` or `… N`), which always shows a small square thumbnail. A new card needs its twin in the same pull request, or Desktop previews of it get no image.
 
 ## 7. Words
 - Title Case: home title, home theme descriptions, theme names. Sentence case: everything else (deep-dive titles, headings, buttons, captions). Upper case: mono labels.
