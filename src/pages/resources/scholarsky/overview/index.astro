@@ -74,7 +74,7 @@ const cards = [
         <p class="meta-label avail">● Available in <a href="/notes/scholarsky-in-claude/">Claude's connector directory</a> and the MCP Registry</p>
         <div class="years">
           <label for="ov-year" class="meta-label">Drag the years</label>
-          <input id="ov-year" type="range" min="0" max={years.length - 1} step="1" value={years.length - 1} aria-valuetext="2025" />
+          <input id="ov-year" type="range" min="0" max={(years.length - 1) * 100} step="1" value={(years.length - 1) * 100} aria-valuetext="2025" />
           <output for="ov-year" class="serif year-out">2025</output>
           <p class="year-note" data-year-note>{yearNotes[2025]}</p>
         </div>
@@ -260,33 +260,59 @@ const cards = [
         first.parentElement!.insertBefore(f, first); frames.push(f);
       });
     };
-    const show = (i: number) => {
+    // The slider runs 0 to 500 (100 per frame), so the sky can glide: between two years the later frame fades in
+    // over the earlier one in proportion (opacity only), and the readout shows the nearest year.
+    const SPAN = 100;
+    let shownYear = '';
+    const render = (v: number, fade = false) => {
       loadAll();
-      const f = frames[i];
-      if (!f || !slider) return;
-      const y = f.dataset.year!;
-      frames.forEach((x) => x.classList.toggle('on', x === f));
-      slider.value = String(i);
-      if (out) out.textContent = y;
-      if (note) note.textContent = Y.notes[y];
-      slider.setAttribute('aria-valuetext', y);
+      if (!slider || !frames.length) return;
+      const pos = Math.max(0, Math.min(v / SPAN, frames.length - 1));
+      const i = Math.floor(pos), t = pos - i;
+      frames.forEach((x, k) => {
+        x.style.transition = fade ? '' : 'none';
+        x.style.opacity = k === i ? '1' : k === i + 1 ? String(t) : '0';
+      });
+      slider.value = String(Math.round(v));
+      const y = frames[Math.round(pos)].dataset.year!;
+      if (y !== shownYear) {
+        shownYear = y;
+        if (out) out.textContent = y;
+        if (note) note.textContent = Y.notes[y];
+        slider.setAttribute('aria-valuetext', y);
+      }
     };
-    slider?.addEventListener('input', () => { stopPlay(); show(Number(slider.value)); });
+    slider?.addEventListener('input', () => { stopPlay(); render(Number(slider.value)); });
+    // Arrow keys move a whole year at a time.
+    slider?.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault(); stopPlay();
+      const cur = Math.round(Number(slider.value) / SPAN) + d;
+      render(Math.max(0, Math.min(cur, frames.length - 1)) * SPAN, true);
+    });
 
-    // ---- The years play by themselves (2000 to 2025, a pause, again) until the reader touches the slider ----
+    // ---- The years glide by themselves (2000 to 2025, a pause, again) until the reader touches the slider ----
     // Only while the hero is on screen and the tab is visible; never with reduced motion or the Motion toggle off.
-    // The year readout is not announced while it plays, so screen readers are not interrupted every two seconds.
+    // The year readout is not announced while it plays, so screen readers are not interrupted.
     const motionOff = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hero = document.querySelector<HTMLElement>('.ov-hero');
-    let timer = 0, playing = false, stopped = false, onScreen = true, ready: Promise<unknown> | null = null;
-    const last = () => frames.length - 1;
-    const step = () => {
+    const PER_YEAR = 2600, REST = 4500;   // ms to glide one frame (five years), ms to rest on 2025
+    let raf = 0, timer = 0, playing = false, stopped = false, onScreen = true, ready: Promise<unknown> | null = null, lastT = 0;
+    const max = () => (frames.length - 1) * SPAN;
+    const tick = (now: number) => {
       if (!playing) return;
       if (motionOff()) { pausePlay(); return; }
-      const i = Number(slider!.value);
-      const n = i >= last() ? 0 : i + 1;
-      show(n);
-      timer = window.setTimeout(step, n === last() ? 4500 : 1900);
+      const dt = lastT ? Math.min(now - lastT, 100) : 0; lastT = now;
+      const v = Number(slider!.value) + (dt * SPAN) / PER_YEAR;
+      if (v >= max()) {
+        render(max());
+        lastT = 0;
+        timer = window.setTimeout(() => { if (!playing) return; render(0, true); timer = window.setTimeout(() => { if (playing) raf = requestAnimationFrame(tick); }, 1200); }, REST);
+        return;
+      }
+      render(v);
+      raf = requestAnimationFrame(tick);
     };
     const startPlay = () => {
       if (stopped || playing || !onScreen || document.hidden || motionOff() || !slider) return;
@@ -294,11 +320,20 @@ const cards = [
       out?.setAttribute('aria-live', 'off');
       loadAll();
       ready ??= Promise.all(frames.map((f) => f.decode().catch(() => {})));
-      ready.then(() => { if (playing) { clearTimeout(timer); timer = window.setTimeout(step, 2200); } });
+      ready.then(() => {
+        if (!playing) return;
+        clearTimeout(timer); cancelAnimationFrame(raf); lastT = 0;
+        // From 2025 the first run fades back to 2000, then glides up through the years.
+        timer = window.setTimeout(() => {
+          if (!playing) return;
+          if (Number(slider.value) >= max()) { render(0, true); timer = window.setTimeout(() => { if (playing) raf = requestAnimationFrame(tick); }, 1200); }
+          else raf = requestAnimationFrame(tick);
+        }, 2000);
+      });
     };
-    function pausePlay() { playing = false; clearTimeout(timer); }
+    function pausePlay() { playing = false; clearTimeout(timer); cancelAnimationFrame(raf); lastT = 0; }
     function stopPlay() { stopped = true; pausePlay(); out?.removeAttribute('aria-live'); }
-    ['pointerdown', 'keydown', 'focus'].forEach((t) => slider?.addEventListener(t, stopPlay, { once: true }));
+    ['pointerdown', 'focus'].forEach((t) => slider?.addEventListener(t, stopPlay, { once: true }));
     slider?.addEventListener('pointerdown', loadAll, { once: true });
     slider?.addEventListener('focus', loadAll, { once: true });
     if (hero && 'IntersectionObserver' in window) {
