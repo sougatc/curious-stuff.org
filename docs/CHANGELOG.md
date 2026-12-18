@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.11 | 18-12-2026 | 18:15 IST`
+- **ScholarSky 3.4 live in the atlas** (scholarsky PRs 10 and 11): journal cards show the Norwegian Register level as a badge linking to the register (4,172 journals), a note where OpenAlex flags papers as retracted (from the Retraction Watch database, 1,082 journals) and an OpenAIRE link (4,998 journals); institution cards link to ROR (type, founding year, parent) and OpenAIRE (2,303 institutions); topic cards add searches in SocArXiv, Zenodo and Open Library. The extras load from `public/data/scholarsky/extras.json` (not CC0: the Norwegian Register and OpenAIRE parts are CC BY 4.0) and sit beside the numbers, which stay OpenAlex-only. "Check in Scilit" links are in the code and appear once Scilit issues data access.
+- **"What's new in ScholarSky":** a dated 18 Dec entry for these; only the Scilit links stay under Coming next.
+- **ScholarSky overview:** version 3.4 in the kicker and changelog; the credits name the card extras' sources and licences. Resources card version v3.4 beta.
+- No new outside scripts, images or connections: the extras are plain links, so the Content-Security-Policy is unchanged.
+
 ## `v2.0.9 | 18-12-2026 | 17:55 IST`
 - **"What's new in ScholarSky", Coming next:** brought in line with ScholarSky 3.4 as merged (scholarsky PRs 10 and 11). Retraction notes come from OpenAlex's retracted flag (from the Retraction Watch database), not Crossref. "Check in Scilit" links will be on scholar cards as well as journal cards, and OpenAIRE links on journal and institution cards. The items stay under Coming next until the 3.4 data is ported to this site.
 
