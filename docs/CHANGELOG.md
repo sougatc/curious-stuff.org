@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.8 | 18-12-2026 | 14:30 IST`
+- **New living note: "What's new in ScholarSky"** (`/notes/scholarsky-whats-new/`, type Update): every change readers can see since launch, newest first, by date and ScholarSky version (16 Dec launch, 17 Dec overview, receipts, Find your field and fair-use limits, 18 Dec Claude's connector directory, MCP Registry, clearer tool descriptions and the privacy policy). A "Coming next" section lists built work that is not live yet (journal levels from the Norwegian Register, "Check in Scilit" links, retraction notes, ROR and OpenAIRE links, topic links to SocArXiv, Zenodo and Open Library) and says the numbers still come from OpenAlex alone. Share image: the existing overview card.
+- **Notes index order:** a note that sets `updated` is sorted by that date, so a living note rises to the top when it gets a new entry.
+- **ScholarSky overview:** the hero kicker now says version 3.3.3 and links to "What's new".
+- **CLAUDE.md:** a "Living notes" rule: each visible ScholarSky change gets a dated entry in the note in the release that ships it; unmerged work only under "Coming next".
+
 ## `v2.0.7 | 18-12-2026 | 11:50 IST`
 - **Square share cards for WhatsApp Desktop:** WhatsApp Desktop and Web always show a link as a small square thumbnail, which shrank the wide cards into an unreadable crop. Every share card now has a 600×600 twin in `public/images/og/square/` (same file name) with the logo, kicker, title and, for deep-dives, the hero number. A Cloudflare URL rewrite rule serves the twin only to WhatsApp's Desktop and Web previewer; phones, other apps and search engines still get the wide card.
 - The style guide and CLAUDE.md say every new share card needs its square twin.

@@ -44,7 +44,7 @@ const toTime = (d: string) => {
   return Date.UTC(yy, mm - 1, dd);
 };
 
-/** Every note that has a page, newest first. Drafts and `published: false` keep their content but get no page. */
+/** Every note that has a page, newest first (by `updated` when a living note sets it, otherwise `date`). Drafts and `published: false` keep their content but get no page. */
 export function getNotes() {
   return Object.entries(modules)
     .map(([path, mod]) => {
@@ -53,7 +53,7 @@ export function getNotes() {
       return { slug, href: `/notes/${slug}/`, frontmatter: mod.frontmatter, Content: mod.Content };
     })
     .filter((n) => n.frontmatter.published !== false && n.frontmatter.status !== 'draft')
-    .sort((a, b) => toTime(b.frontmatter.date) - toTime(a.frontmatter.date));
+    .sort((a, b) => toTime(b.frontmatter.updated ?? b.frontmatter.date) - toTime(a.frontmatter.updated ?? a.frontmatter.date));
 }
 
 export { formatDate };
