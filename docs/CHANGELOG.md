@@ -2,6 +2,9 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.6 | 18-12-2026 | 11:25 IST`
+- **Share image for "ScholarSky is now in Claude's directory" redrawn for chat apps:** WhatsApp showed the note's link with a small square thumbnail cut from the middle of the wide card, which sliced the title. The new card (`public/images/og/scholarsky-in-claude-2.jpg`) centres the logo, title, summary, example question and site pill inside the middle 630×630 square, so it reads in a square crop and as a full-width card. New file name so apps that cached the old card fetch the new one.
+
 ## `v2.0.5 | 18-12-2026 | 02:45 IST`
 - **New note: "ScholarSky is now in Claude's directory"** (`/notes/scholarsky-in-claude/`, type Update): ScholarSky's MCP server is listed in Claude's connector directory and the official MCP Registry, and its Claude Code plugin is in the directory too. The note says how to add it in Claude, Claude Code and other apps, gives example questions with a receipt, says what it does and does not do (read-only, no account, privacy link, coverage gaps) and where else it appears. It states plainly that a listing is not an endorsement by Anthropic and that curios-stuff.org is not affiliated with Anthropic.
 - **mcptry score:** the note's "Other places" section adds mcptry's 100 out of 100 score for ScholarSky (18 Dec 2026), with a receipt and a dated, self-hosted screenshot of the score panel that links to the live page.
