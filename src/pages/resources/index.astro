@@ -17,6 +17,7 @@ import resources from '../../../content/resources/index.json';
         </div>
         <h2 class="serif" style="font-size: 1.4rem; margin: 10px 0 6px;">{r.title}</h2>
         <p class="res-summary" style="font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 14px;">{r.summary}</p>
+        {r.listedIn && <p class="meta-label res-listed"><a href={r.listedIn.href}>● {r.listedIn.text}</a></p>}
         {r.toolUrl && (
           r.comingSoon
             ? <span class="btn-primary btn-soon" aria-disabled="true" style="margin-bottom: 12px;">Coming Soon...</span>
@@ -42,5 +43,7 @@ import resources from '../../../content/resources/index.json';
   /* even edges on resource summaries; hyphenation keeps word gaps small */
   .res-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
   .res-actions a { min-height: 44px; }
+  .res-listed { margin: -4px 0 14px; }
+  .res-listed a { color: inherit; display: inline-block; padding: 12px 0; }
   .res-summary { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
 </style>

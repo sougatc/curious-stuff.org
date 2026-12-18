@@ -140,6 +140,9 @@ const sections = fm.sections ?? [];
   .note-prose :global(li) { margin-bottom: 0.4rem; }
   .note-prose :global(figure) { margin: 0 0 1.75rem; border: 1px solid var(--border-hairline); }
   .note-prose :global(figure img), .note-prose :global(figure video) { display: block; width: 100%; height: auto; background: var(--bg-surface); }
+  /* A small screenshot (e.g. a score panel) sits centred on a plate the full width of the column, so it lines up with the other figures. */
+  .note-prose :global(figure.plate > a), .note-prose :global(figure.plate > .plate-inner) { display: flex; justify-content: center; padding: 28px 16px; background: var(--bg-surface); }
+  .note-prose :global(figure.plate img) { width: auto; max-width: 100%; max-height: 440px; background: none; border-radius: 16px; }
   .note-prose :global(figcaption) { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.5; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); padding: 10px 12px; border-top: 1px solid var(--border-hairline); text-align: left; }
   .note-prose :global(.receipt) { font-family: var(--font-mono); font-size: 0.8125rem; white-space: nowrap; }
   .note-prose :global(blockquote) { font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.6; }
