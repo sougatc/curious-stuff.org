@@ -70,6 +70,7 @@ Add an entry to `content/resources/index.json` (`slug`, `title`, `type`, `status
 
 ## Adding a note
 Notes (`/notes/`) tell the story of each launch, update or method: every new tool and deep-dive gets a Launch note. Add `content/notes/<slug>/index.mdx` with the fields in `NoteFrontmatter` (`src/lib/notes.ts`): `title`, `type` (Launch, Behind the build, Update, Method or Milestone), `date`, `summary`, and optionally `readingTime`, `image` (1200×630 share image), `cover`, `about` (links to the tool or deep-dive), `sections` (`[id, label]` pairs for the contents rail; give each `<h2>` the same `id` and a matching `data-ga-chapter`) and `corrections` (`[date, text]` pairs, shown at the foot). Numbers in a note link, as a small "receipt", to the page or tool view that shows them (for ScholarSky, an atlas short link such as `/resources/scholarsky/#s=t233`); never to a raw API address. `status: "draft"` or `published: false` keeps a note off the site.
+- **Living notes:** a note that keeps growing (such as `/notes/scholarsky-whats-new/`) sets `updated` to the day of its newest entry, which also moves it to the top of the Notes index. Every ScholarSky change readers can see gets a dated entry there, newest first, in the same pull request that ships it on this site (or the next one, for a change made only in the scholarsky repo). Work that is built but not live goes only under "Coming next"; never list unmerged work as live.
 
 ## Single sources of truth
 - Navigation, themes, tagline, version: `content/site.json`
