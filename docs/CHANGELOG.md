@@ -2,7 +2,7 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
-## `v2.0.12 | 18-12-2026 | 18:50 IST`
+## `v2.0.13 | 18-12-2026 | 18:50 IST`
 - **ScholarSky 3.4.1** (scholarsky PR 12): "Verify in OpenAlex" links and the retraction note open OpenAlex's readable search page (papers and a chart by year) instead of raw API data, which looked like a broken link; atlas short links (`#s=t10`) open their card when the atlas is already open in the tab.
 - "What's new in ScholarSky": a 3.4.1 entry. Overview kicker and Resources card: version 3.4.1.
 
