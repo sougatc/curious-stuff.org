@@ -433,12 +433,18 @@ const cards = [
   /* The hero is always dark (a night sky in both themes), so it re-declares the dark-mode tokens: focus rings, buttons and text follow them. */
   .ov-hero { --bg-canvas: #0A0A0A; --bg-surface: #161616; --ink-primary: #FAFAFA; --ink-secondary: #A3A3A3; --border-hairline: #262626; --border-strong: #FAFAFA;
     position: relative; overflow: hidden; background: var(--bg-canvas); color: var(--ink-primary); border-bottom: 1px solid var(--border-hairline); }
-  .sky { position: absolute; inset: 0; overflow: hidden; container-type: size; --sx: 62%; }
+  .sky { position: absolute; inset: 0; overflow: hidden; container-type: size; --sx: 62%; perspective: 1300px; perspective-origin: var(--sx) 50%; }
   /* The stage is the 16:9 frame scaled to cover the hero (like object-fit: cover, anchored at --sx across), so the
-     twinkle points stay on their stars at every screen size. It drifts very slowly: transform only. */
-  .sky-stage { position: absolute; top: 50%; left: var(--sx); width: max(100cqw, 177.78cqh); aspect-ratio: 16 / 9; translate: calc(var(--sx) * -1) -50%; transform: scale(1.03); animation: ov-drift 60s ease-in-out infinite; }
+     twinkle points stay on their stars at every screen size. It turns slowly in 3D: transform only. */
+  .sky-stage { position: absolute; top: 50%; left: var(--sx); width: max(100cqw, 177.78cqh); aspect-ratio: 16 / 9; translate: calc(var(--sx) * -1) -50%; transform: scale(1.14) rotateX(9deg) rotateY(-13deg) rotateZ(-2.5deg); animation: ov-turn 56s ease-in-out infinite; will-change: transform; }
   .sky-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--sx) 50%; opacity: 0; transition: opacity 420ms var(--ease-out); }
-  @keyframes ov-drift { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.07) translate(-1.2%, 0.8%); } }
+  /* A slow 3D turn, as if the sky were seen from a drifting ship: the whole frame tilts and swings in perspective. */
+  @keyframes ov-turn {
+    0%, 100% { transform: scale(1.14) rotateX(9deg) rotateY(-13deg) rotateZ(-2.5deg); }
+    25% { transform: scale(1.16) rotateX(-3deg) rotateY(-2deg) rotateZ(0deg) translate(1%, 1%); }
+    50% { transform: scale(1.15) rotateX(-8deg) rotateY(12deg) rotateZ(2.5deg) translate(2%, 0); }
+    75% { transform: scale(1.17) rotateX(2deg) rotateY(3deg) rotateZ(0.5deg) translate(1.5%, -1%); }
+  }
   /* Real stars glint one after another: a soft glow and a thin cross flare, opacity and transform only. */
   .twinkles i { position: absolute; left: var(--x); top: var(--y); width: 28px; height: 28px; margin: -14px 0 0 -14px; opacity: 0; transform: scale(.4);
     background: radial-gradient(circle, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.3) 22%, rgba(255,255,255,0) 60%), linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,255,255,0)) center / 100% 1px no-repeat, linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,255,255,0)) center / 1px 100% no-repeat;
@@ -448,7 +454,7 @@ const cards = [
   @keyframes ov-twinkle { 0%, 62%, 100% { opacity: 0; transform: scale(.4); } 76% { opacity: .95; transform: scale(1); } }
   @supports not (width: 1cqw) { .sky-stage { inset: 0; width: auto; translate: none; aspect-ratio: auto; } .twinkles { display: none; } }
   .sky-frame.on { opacity: 1; }
-  .ov-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.96) 0%, rgba(10,10,10,.8) 40%, rgba(10,10,10,0) 72%); }
+  .ov-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.97) 0%, rgba(10,10,10,.88) 44%, rgba(10,10,10,0) 76%); }
   .hero-inner { position: relative; padding-top: 28px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 18px; }
   .ov-hero .meta-label { color: var(--ink-secondary); }
   .crumbs a { color: var(--ink-primary); }

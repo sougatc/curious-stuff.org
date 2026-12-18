@@ -3,7 +3,7 @@
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
 ## `v2.0.16 | 18-12-2026 | 18:50 IST`
-- **ScholarSky overview hero: the sky now moves.** The night sky drifts very slowly (a 60-second scale and pan) and 34 of the brightest real stars glint one after another with a soft glow and a thin cross flare. The glints are placed on real stars found in the sky frames, so no dot is added; they stay on their stars at every screen size and in every year on the slider. Transform and opacity only, paused off screen, and fully off with the OS reduce-motion setting or the Motion toggle.
+- **ScholarSky overview hero: the sky now moves.** The night sky turns slowly in 3D (a 56-second loop of tilt, swing and spin in perspective, transform only) and 34 of the brightest real stars glint one after another with a soft glow and a thin cross flare. The glints are placed on real stars found in the sky frames, so no dot is added; they stay on their stars at every screen size and in every year on the slider. Transform and opacity only, paused off screen, and fully off with the OS reduce-motion setting or the Motion toggle.
 - **The years play by themselves:** the year slider steps from 2000 to 2025 every two seconds, rests on 2025, then starts again, so readers see the sky fill up without touching anything. It stops for good the moment the reader touches the slider, pauses off screen or in a background tab, never runs with reduced motion or the Motion toggle off, and the year readout is not announced while it plays. The hero stays black and white (Sougat's call, 18 Dec): colour remains inside the atlas.
 
 ## `v2.0.15 | 18-12-2026 | 18:55 IST`
