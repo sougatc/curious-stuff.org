@@ -2,6 +2,10 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.13 | 18-12-2026 | 18:50 IST`
+- **ScholarSky 3.4.1** (scholarsky PR 12): "Verify in OpenAlex" links and the retraction note open OpenAlex's readable search page (papers and a chart by year) instead of raw API data, which looked like a broken link; atlas short links (`#s=t10`) open their card when the atlas is already open in the tab.
+- "What's new in ScholarSky": a 3.4.1 entry. Overview kicker and Resources card: version 3.4.1.
+
 ## `v2.0.11 | 18-12-2026 | 18:15 IST`
 - **ScholarSky 3.4 live in the atlas** (scholarsky PRs 10 and 11): journal cards show the Norwegian Register level as a badge linking to the register (4,172 journals), a note where OpenAlex flags papers as retracted (from the Retraction Watch database, 1,082 journals) and an OpenAIRE link (4,998 journals); institution cards link to ROR (type, founding year, parent) and OpenAIRE (2,303 institutions); topic cards add searches in SocArXiv, Zenodo and Open Library. The extras load from `public/data/scholarsky/extras.json` (not CC0: the Norwegian Register and OpenAIRE parts are CC BY 4.0) and sit beside the numbers, which stay OpenAlex-only. "Check in Scilit" links are in the code and appear once Scilit issues data access.
 - **"What's new in ScholarSky":** a dated 18 Dec entry for these; only the Scilit links stay under Coming next.
