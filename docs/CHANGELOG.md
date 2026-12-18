@@ -2,8 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
-## `v2.0.12 | 18-12-2026 | 18:25 IST`
+## `v2.0.14 | 18-12-2026 | 18:40 IST`
 - **ScholarSky overview hero: the sky now moves.** The night sky drifts very slowly (a 60-second scale and pan) and 34 of the brightest real stars glint one after another with a soft glow and a thin cross flare. The glints are placed on real stars found in the sky frames, so no dot is added; they stay on their stars at every screen size and in every year on the slider. Transform and opacity only, paused off screen, and fully off with the OS reduce-motion setting or the Motion toggle.
+
+## `v2.0.13 | 18-12-2026 | 18:50 IST`
+- **ScholarSky 3.4.1** (scholarsky PR 12): "Verify in OpenAlex" links and the retraction note open OpenAlex's readable search page (papers and a chart by year) instead of raw API data, which looked like a broken link; atlas short links (`#s=t10`) open their card when the atlas is already open in the tab.
+- "What's new in ScholarSky": a 3.4.1 entry. Overview kicker and Resources card: version 3.4.1.
 
 ## `v2.0.11 | 18-12-2026 | 18:15 IST`
 - **ScholarSky 3.4 live in the atlas** (scholarsky PRs 10 and 11): journal cards show the Norwegian Register level as a badge linking to the register (4,172 journals), a note where OpenAlex flags papers as retracted (from the Retraction Watch database, 1,082 journals) and an OpenAIRE link (4,998 journals); institution cards link to ROR (type, founding year, parent) and OpenAIRE (2,303 institutions); topic cards add searches in SocArXiv, Zenodo and Open Library. The extras load from `public/data/scholarsky/extras.json` (not CC0: the Norwegian Register and OpenAIRE parts are CC BY 4.0) and sit beside the numbers, which stay OpenAlex-only. "Check in Scilit" links are in the code and appear once Scilit issues data access.
