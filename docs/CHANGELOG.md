@@ -2,6 +2,10 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.7 | 18-12-2026 | 11:50 IST`
+- **Square share cards for WhatsApp Desktop:** WhatsApp Desktop and Web always show a link as a small square thumbnail, which shrank the wide cards into an unreadable crop. Every share card now has a 600×600 twin in `public/images/og/square/` (same file name) with the logo, kicker, title and, for deep-dives, the hero number. A Cloudflare URL rewrite rule serves the twin only to WhatsApp's Desktop and Web previewer; phones, other apps and search engines still get the wide card.
+- The style guide and CLAUDE.md say every new share card needs its square twin.
+
 ## `v2.0.6 | 18-12-2026 | 11:25 IST`
 - **Share image for "ScholarSky is now in Claude's directory" redrawn for chat apps:** WhatsApp showed the note's link with a small square thumbnail cut from the middle of the wide card, which sliced the title. The new card (`public/images/og/scholarsky-in-claude-2.jpg`) centres the logo, title, summary, example question and site pill inside the middle 630×630 square, so it reads in a square crop and as a full-width card. New file name so apps that cached the old card fetch the new one.
 
