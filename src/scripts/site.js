@@ -74,5 +74,5 @@ addEventListener('scroll', checkJump, { passive: true }); addEventListener('resi
 // ---------- 4. Pause looping animations while they are off screen ----------
 if ('IntersectionObserver' in window) {
   const loops = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)));
-  document.querySelectorAll('.motif, .glyph').forEach((el) => loops.observe(el));
+  document.querySelectorAll('.motif, .glyph, [data-loop]').forEach((el) => loops.observe(el));
 }

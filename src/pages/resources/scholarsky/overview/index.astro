@@ -6,6 +6,10 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 
 const years = [2000, 2005, 2010, 2015, 2020, 2025];
+// Hero twinkle: 34 of the brightest real stars in the sky frames (x, y as % of the 1600×900 frame), found by
+// thresholding sky-2025.webp and keeping well-spaced bright clusters. Topics keep their place in every year, so the
+// points sit on real stars whichever year is showing. Only existing stars glint: no dot is added to the sky.
+const twinkles = [[66.55, 58.99], [47.68, 47.92], [52.61, 29.21], [77.2, 39.22], [55.36, 65.35], [57.14, 26.67], [53.23, 37.85], [62.83, 75.12], [69.11, 35.34], [51.21, 52.81], [49.54, 65.41], [43.09, 64.89], [80.31, 54.43], [59.5, 48.89], [46.25, 56.68], [60.81, 37.22], [59.56, 62.78], [72.44, 54.45], [64.06, 67.11], [75.95, 60.56], [54.73, 46.67], [40.5, 36.94], [70.28, 46.06], [65.4, 81.45], [55.62, 55.61], [65.03, 32.5], [82.84, 46.39], [42.97, 47.94], [64.12, 44.83], [56.5, 77.17], [45.37, 40.39], [70.16, 64.33], [82.09, 38.56], [61.97, 26.5]];
 // Papers OpenAlex counted across the 1,523 topics in each year, and the brightest topic (map.json, pulled 16 Dec 2026).
 const yearNotes: Record<number, string> = {
   2000: "About 1.2 million papers across today's 1,523 topics. The brightest: Japanese History and Culture.",
@@ -51,8 +55,11 @@ const cards = [
 >
   <div class="ov">
     <section class="ov-hero" aria-labelledby="ov-title" data-ga-chapter="overview-hero">
-      <div class="sky" aria-hidden="true">
-        <img src="/images/scholarsky/sky/sky-2025.webp" data-year="2025" class="sky-frame on" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+      <div class="sky" aria-hidden="true" data-loop>
+        <div class="sky-stage">
+          <img src="/images/scholarsky/sky/sky-glow-2025.webp" data-year="2025" class="sky-frame on" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+          <div class="twinkles">{twinkles.map(([x, y], i) => <i style={`--x:${x}%;--y:${y}%;--i:${i}`}></i>)}</div>
+        </div>
       </div>
       <div class="ov-shade" aria-hidden="true"></div>
       <div class="container hero-inner">
@@ -67,7 +74,7 @@ const cards = [
         <p class="meta-label avail">● Available in <a href="/notes/scholarsky-in-claude/">Claude's connector directory</a> and the MCP Registry</p>
         <div class="years">
           <label for="ov-year" class="meta-label">Drag the years</label>
-          <input id="ov-year" type="range" min="0" max={years.length - 1} step="1" value={years.length - 1} aria-valuetext="2025" />
+          <input id="ov-year" type="range" min="0" max={(years.length - 1) * 100} step="1" value={(years.length - 1) * 100} aria-valuetext="2025" />
           <output for="ov-year" class="serif year-out">2025</output>
           <p class="year-note" data-year-note>{yearNotes[2025]}</p>
         </div>
@@ -249,21 +256,92 @@ const cards = [
       Y.years.forEach((y) => {
         if (String(y) === first.dataset.year) { frames.push(first); return; }
         const f = first.cloneNode() as HTMLImageElement;
-        f.classList.remove('on'); f.removeAttribute('fetchpriority'); f.dataset.year = String(y); f.src = `/images/scholarsky/sky/sky-${y}.webp`;
-        sky.insertBefore(f, first); frames.push(f);
+        f.classList.remove('on'); f.removeAttribute('fetchpriority'); f.dataset.year = String(y); f.src = `/images/scholarsky/sky/sky-glow-${y}.webp`;
+        first.parentElement!.insertBefore(f, first); frames.push(f);
       });
     };
+    // The slider runs 0 to 500 (100 per frame), so the sky can glide: between two years the later frame fades in
+    // over the earlier one in proportion (opacity only), and the readout shows the nearest year.
+    const SPAN = 100;
+    let shownYear = '';
+    const render = (v: number, fade = false) => {
+      loadAll();
+      if (!slider || !frames.length) return;
+      const pos = Math.max(0, Math.min(v / SPAN, frames.length - 1));
+      const i = Math.floor(pos), t = pos - i;
+      frames.forEach((x, k) => {
+        x.style.transition = fade ? '' : 'none';
+        x.style.opacity = k === i ? '1' : k === i + 1 ? String(t) : '0';
+      });
+      slider.value = String(Math.round(v));
+      const y = frames[Math.round(pos)].dataset.year!;
+      if (y !== shownYear) {
+        shownYear = y;
+        if (out) out.textContent = y;
+        if (note) note.textContent = Y.notes[y];
+        slider.setAttribute('aria-valuetext', y);
+      }
+    };
+    slider?.addEventListener('input', () => { stopPlay(); render(Number(slider.value)); });
+    // Arrow keys move a whole year at a time.
+    slider?.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault(); stopPlay();
+      const cur = Math.round(Number(slider.value) / SPAN) + d;
+      render(Math.max(0, Math.min(cur, frames.length - 1)) * SPAN, true);
+    });
+
+    // ---- The years glide by themselves (2000 to 2025, a pause, again) until the reader touches the slider ----
+    // Only while the hero is on screen and the tab is visible; never with reduced motion or the Motion toggle off.
+    // The year readout is not announced while it plays, so screen readers are not interrupted.
+    const motionOff = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hero = document.querySelector<HTMLElement>('.ov-hero');
+    const PER_YEAR = 2600, REST = 4500;   // ms to glide one frame (five years), ms to rest on 2025
+    let raf = 0, timer = 0, playing = false, stopped = false, onScreen = true, ready: Promise<unknown> | null = null, lastT = 0;
+    const max = () => (frames.length - 1) * SPAN;
+    const tick = (now: number) => {
+      if (!playing) return;
+      if (motionOff()) { pausePlay(); return; }
+      const dt = lastT ? Math.min(now - lastT, 100) : 0; lastT = now;
+      const v = Number(slider!.value) + (dt * SPAN) / PER_YEAR;
+      if (v >= max()) {
+        render(max());
+        lastT = 0;
+        timer = window.setTimeout(() => { if (!playing) return; render(0, true); timer = window.setTimeout(() => { if (playing) raf = requestAnimationFrame(tick); }, 1200); }, REST);
+        return;
+      }
+      render(v);
+      raf = requestAnimationFrame(tick);
+    };
+    const startPlay = () => {
+      if (stopped || playing || !onScreen || document.hidden || motionOff() || !slider) return;
+      playing = true;
+      out?.setAttribute('aria-live', 'off');
+      loadAll();
+      ready ??= Promise.all(frames.map((f) => f.decode().catch(() => {})));
+      ready.then(() => {
+        if (!playing) return;
+        clearTimeout(timer); cancelAnimationFrame(raf); lastT = 0;
+        // From 2025 the first run fades back to 2000, then glides up through the years.
+        timer = window.setTimeout(() => {
+          if (!playing) return;
+          if (Number(slider.value) >= max()) { render(0, true); timer = window.setTimeout(() => { if (playing) raf = requestAnimationFrame(tick); }, 1200); }
+          else raf = requestAnimationFrame(tick);
+        }, 2000);
+      });
+    };
+    function pausePlay() { playing = false; clearTimeout(timer); cancelAnimationFrame(raf); lastT = 0; }
+    function stopPlay() { stopped = true; pausePlay(); out?.removeAttribute('aria-live'); }
+    ['pointerdown', 'focus'].forEach((t) => slider?.addEventListener(t, stopPlay, { once: true }));
     slider?.addEventListener('pointerdown', loadAll, { once: true });
     slider?.addEventListener('focus', loadAll, { once: true });
-    slider?.addEventListener('input', () => {
-      loadAll();
-      const f = frames[Number(slider.value)];
-      const y = f.dataset.year!;
-      frames.forEach((x) => x.classList.toggle('on', x === f));
-      if (out) out.textContent = y;
-      if (note) note.textContent = Y.notes[y];
-      slider.setAttribute('aria-valuetext', y);
-    });
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? startPlay() : pausePlay(); }, { threshold: 0.25 }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', () => (document.hidden ? pausePlay() : startPlay()));
+    const kick = () => ('requestIdleCallback' in window ? requestIdleCallback(startPlay, { timeout: 2500 }) : setTimeout(startPlay, 1200));
+    document.readyState === 'complete' ? kick() : addEventListener('load', kick, { once: true });
 
     // ---- Ask the sky ----
     type Q = { q: string; k: string; a: string; s: string };
@@ -390,10 +468,28 @@ const cards = [
   /* The hero is always dark (a night sky in both themes), so it re-declares the dark-mode tokens: focus rings, buttons and text follow them. */
   .ov-hero { --bg-canvas: #0A0A0A; --bg-surface: #161616; --ink-primary: #FAFAFA; --ink-secondary: #A3A3A3; --border-hairline: #262626; --border-strong: #FAFAFA;
     position: relative; overflow: hidden; background: var(--bg-canvas); color: var(--ink-primary); border-bottom: 1px solid var(--border-hairline); }
-  .sky { position: absolute; inset: 0; }
-  .sky-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; opacity: 0; transition: opacity 420ms var(--ease-out); }
+  .sky { position: absolute; inset: 0; overflow: hidden; container-type: size; --sx: 62%; perspective: 1300px; perspective-origin: var(--sx) 50%; }
+  /* The stage is the 16:9 frame scaled to cover the hero (like object-fit: cover, anchored at --sx across), so the
+     twinkle points stay on their stars at every screen size. It turns slowly in 3D: transform only. */
+  .sky-stage { position: absolute; top: 50%; left: var(--sx); width: max(100cqw, 177.78cqh); aspect-ratio: 16 / 9; translate: calc(var(--sx) * -1) -50%; transform: scale(1.14) rotateX(9deg) rotateY(-13deg) rotateZ(-2.5deg); animation: ov-turn 56s ease-in-out infinite; will-change: transform; }
+  .sky-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--sx) 50%; opacity: 0; transition: opacity 420ms var(--ease-out); }
+  /* A slow 3D turn, as if the sky were seen from a drifting ship: the whole frame tilts and swings in perspective. */
+  @keyframes ov-turn {
+    0%, 100% { transform: scale(1.14) rotateX(9deg) rotateY(-13deg) rotateZ(-2.5deg); }
+    25% { transform: scale(1.16) rotateX(-3deg) rotateY(-2deg) rotateZ(0deg) translate(1%, 1%); }
+    50% { transform: scale(1.15) rotateX(-8deg) rotateY(12deg) rotateZ(2.5deg) translate(2%, 0); }
+    75% { transform: scale(1.17) rotateX(2deg) rotateY(3deg) rotateZ(0.5deg) translate(1.5%, -1%); }
+  }
+  /* Real stars glint one after another: a soft glow and a thin cross flare, opacity and transform only. */
+  .twinkles i { position: absolute; left: var(--x); top: var(--y); width: 28px; height: 28px; margin: -14px 0 0 -14px; opacity: 0; transform: scale(.4);
+    background: radial-gradient(circle, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.3) 22%, rgba(255,255,255,0) 60%), linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,255,255,0)) center / 100% 1px no-repeat, linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,255,255,0)) center / 1px 100% no-repeat;
+    animation: ov-twinkle 6.4s ease-in-out infinite; animation-delay: calc(var(--i) * -1.37s); }
+  .twinkles i:nth-child(3n) { animation-duration: 8.2s; }
+  .twinkles i:nth-child(3n + 1) { animation-duration: 5.1s; }
+  @keyframes ov-twinkle { 0%, 62%, 100% { opacity: 0; transform: scale(.4); } 76% { opacity: .95; transform: scale(1); } }
+  @supports not (width: 1cqw) { .sky-stage { inset: 0; width: auto; translate: none; aspect-ratio: auto; } .twinkles { display: none; } }
   .sky-frame.on { opacity: 1; }
-  .ov-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.96) 0%, rgba(10,10,10,.8) 40%, rgba(10,10,10,0) 72%); }
+  .ov-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.97) 0%, rgba(10,10,10,.88) 44%, rgba(10,10,10,0) 76%); }
   .hero-inner { position: relative; padding-top: 28px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 18px; }
   .ov-hero .meta-label { color: var(--ink-secondary); }
   .crumbs a { color: var(--ink-primary); }
@@ -487,7 +583,7 @@ const cards = [
   }
   @media (max-width: 640px) {
     .sky { position: relative; height: 250px; border-bottom: 1px solid var(--border-hairline); }
-    .sky-frame { object-position: 60% 50%; }
+    .sky { --sx: 60%; }
     .ov-shade { display: none; }
     .hero-inner { padding-top: 16px; }
     .crumbs { order: -1; }

@@ -2,6 +2,11 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.16 | 18-12-2026 | 18:50 IST`
+- **ScholarSky overview hero: the sky now moves.** The night sky turns slowly in 3D (a 56-second loop of tilt, swing and spin in perspective, transform only) and 34 of the brightest real stars glint one after another with a soft glow and a thin cross flare. The glints are placed on real stars found in the sky frames, so no dot is added; they stay on their stars at every screen size and in every year on the slider. Transform and opacity only, paused off screen, and fully off with the OS reduce-motion setting or the Motion toggle.
+- **Stars glow more as the years go by:** the hero uses new frames (`sky-glow-YYYY.webp`, made by `scripts/scholarsky-sky-glow.py` from the plain sky frames) with a soft white glow around each star that grows from 2000 to 2025, so the sky lights up as the slider plays. Brightest stars glow most; still monochrome. The plain frames stay for the launch note cover and the cards.
+- **The years glide by themselves:** the year slider moves smoothly from 2000 to 2025 (about 13 seconds), each year's sky fading gradually into the next, rests on 2025, then starts again, so readers see the sky fill up without touching anything. It stops for good the moment the reader touches the slider, pauses off screen or in a background tab, never runs with reduced motion or the Motion toggle off, and the year readout is not announced while it plays. The hero stays black and white (Sougat's call, 18 Dec): colour remains inside the atlas.
+
 ## `v2.0.15 | 18-12-2026 | 18:55 IST`
 - **ScholarSky 3.4.2** (scholarsky PR 13): in keyword cards, the "Topics where it is used most" list no longer lets long topic names overlap the subject names beside them (both columns can shrink, long words wrap, the subject name is right-aligned and capped in width). An automatic text-overlap check of every atlas card type and every site page at 1,280 or 1,400 px and 390 px found no other overlaps.
 - "What's new in ScholarSky": a 3.4.2 entry. Overview kicker and Resources card: version 3.4.2.
