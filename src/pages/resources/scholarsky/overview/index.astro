@@ -260,17 +260,53 @@ const cards = [
         first.parentElement!.insertBefore(f, first); frames.push(f);
       });
     };
-    slider?.addEventListener('pointerdown', loadAll, { once: true });
-    slider?.addEventListener('focus', loadAll, { once: true });
-    slider?.addEventListener('input', () => {
+    const show = (i: number) => {
       loadAll();
-      const f = frames[Number(slider.value)];
+      const f = frames[i];
+      if (!f || !slider) return;
       const y = f.dataset.year!;
       frames.forEach((x) => x.classList.toggle('on', x === f));
+      slider.value = String(i);
       if (out) out.textContent = y;
       if (note) note.textContent = Y.notes[y];
       slider.setAttribute('aria-valuetext', y);
-    });
+    };
+    slider?.addEventListener('input', () => { stopPlay(); show(Number(slider.value)); });
+
+    // ---- The years play by themselves (2000 to 2025, a pause, again) until the reader touches the slider ----
+    // Only while the hero is on screen and the tab is visible; never with reduced motion or the Motion toggle off.
+    // The year readout is not announced while it plays, so screen readers are not interrupted every two seconds.
+    const motionOff = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hero = document.querySelector<HTMLElement>('.ov-hero');
+    let timer = 0, playing = false, stopped = false, onScreen = true, ready: Promise<unknown> | null = null;
+    const last = () => frames.length - 1;
+    const step = () => {
+      if (!playing) return;
+      if (motionOff()) { pausePlay(); return; }
+      const i = Number(slider!.value);
+      const n = i >= last() ? 0 : i + 1;
+      show(n);
+      timer = window.setTimeout(step, n === last() ? 4500 : 1900);
+    };
+    const startPlay = () => {
+      if (stopped || playing || !onScreen || document.hidden || motionOff() || !slider) return;
+      playing = true;
+      out?.setAttribute('aria-live', 'off');
+      loadAll();
+      ready ??= Promise.all(frames.map((f) => f.decode().catch(() => {})));
+      ready.then(() => { if (playing) { clearTimeout(timer); timer = window.setTimeout(step, 2200); } });
+    };
+    function pausePlay() { playing = false; clearTimeout(timer); }
+    function stopPlay() { stopped = true; pausePlay(); out?.removeAttribute('aria-live'); }
+    ['pointerdown', 'keydown', 'focus'].forEach((t) => slider?.addEventListener(t, stopPlay, { once: true }));
+    slider?.addEventListener('pointerdown', loadAll, { once: true });
+    slider?.addEventListener('focus', loadAll, { once: true });
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? startPlay() : pausePlay(); }, { threshold: 0.25 }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', () => (document.hidden ? pausePlay() : startPlay()));
+    const kick = () => ('requestIdleCallback' in window ? requestIdleCallback(startPlay, { timeout: 2500 }) : setTimeout(startPlay, 1200));
+    document.readyState === 'complete' ? kick() : addEventListener('load', kick, { once: true });
 
     // ---- Ask the sky ----
     type Q = { q: string; k: string; a: string; s: string };
