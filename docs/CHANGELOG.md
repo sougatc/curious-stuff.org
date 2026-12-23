@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.0.17 | 23-12-2026 | 06:15 IST`
+- **ScholarSky 3.4.3** (scholarsky PR 14): "Check in Scilit" links are on. 5,840 journal cards and 10,567 scholar cards link to the same record on Scilit (run by MDPI), from `public/data/scholarsky/scilit-links.json` (page ids only, not CC0). No Scilit figures are shown or used in any number, list or order.
+- **"What's new in ScholarSky":** a 23 Dec entry for the links, moved out of Coming next, which is now empty.
+- **ScholarSky overview:** version 3.4.3 in the kicker and changelog; the credits name Scilit. Resources card version v3.4.3 beta.
+- No new outside scripts, images or connections: the links are plain links, so the Content-Security-Policy is unchanged.
+
 ## `v2.0.16 | 18-12-2026 | 18:50 IST`
 - **ScholarSky overview hero: the sky now moves.** The night sky turns slowly in 3D (a 56-second loop of tilt, swing and spin in perspective, transform only) and 34 of the brightest real stars glint one after another with a soft glow and a thin cross flare. The glints are placed on real stars found in the sky frames, so no dot is added; they stay on their stars at every screen size and in every year on the slider. Transform and opacity only, paused off screen, and fully off with the OS reduce-motion setting or the Motion toggle.
 - **Stars glow more as the years go by:** the hero uses new frames (`sky-glow-YYYY.webp`, made by `scripts/scholarsky-sky-glow.py` from the plain sky frames) with a soft white glow around each star that grows from 2000 to 2025, so the sky lights up as the slider plays. Brightest stars glow most; still monochrome. The plain frames stay for the launch note cover and the cards.
