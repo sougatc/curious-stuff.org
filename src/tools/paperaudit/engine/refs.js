@@ -7,7 +7,7 @@ const NAME = `${PART}\\p{Lu}[\\p{L}'\\-]+`;
 const MONTH = /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?$/i;
 export const ORGS = { unicef: 'united nations children', who: 'world health organi', unesco: 'united nations educational', undp: 'united nations development', unfpa: 'united nations population', ilo: 'international labour', imf: 'international monetary', oecd: 'organisation for economic', pti: 'press trust of india', ncrb: 'national crime records', nsso: 'national sample survey', nso: 'national statistic', iips: 'international institute for population', ncert: 'national council of educational', ugc: 'university grants', rbi: 'reserve bank', hrw: 'human rights watch', ons: 'office for national statistics', moe: 'ministry of education', mhrd: 'ministry of human resource', goi: 'government of india', niti: 'niti aayog' };
 const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
-const NOTNAME = new Set(('january february march april may june july august september october november december spring summer autumn winter monday tuesday wednesday thursday friday saturday sunday in since by from until during after before between around circa the a an and of on at to for with as is was were are this that these those its their our we they it he she table figure fig section chapter article act bill law rules census survey round wave phase part panel model volume vol issue number no page pp year years early late mid fy q1 q2 q3 q4 covid olympics election elections budget source sources note notes see also however although while when where whereas thus hence therefore moreover further furthermore similarly finally first second third one two three constitution amendment order ordinance policy report plan agenda vision sdg cop version study data author authors adapted modified computed elaboration calculation calculations accessed retrieved total sample respondents percent per cent age aged male female n p hypothesis step appendix annex equation eq item items question no nr').split(' '));
+const NOTNAME = new Set(('january february march april may june july august september october november december spring summer autumn winter monday tuesday wednesday thursday friday saturday sunday in since by from until during after before between around circa the a an and of on at to for with as is was were are this that these those its their our we they it he she table figure fig section chapter article act bill law rules census survey round wave phase part panel model volume vol issue number no page pp year years early late mid fy q1 q2 q3 q4 covid olympics election elections budget source sources note notes see also however although while when where whereas thus hence therefore moreover further furthermore similarly finally first second third one two three constitution amendment order ordinance policy report plan agenda vision sdg cop version study data author authors adapted modified computed elaboration calculation calculations accessed retrieved total sample respondents percent per cent age aged male female n p hypothesis step appendix annex equation eq item items question no nr later earlier recently previously subsequently next then still yet indeed meanwhile likewise nevertheless nonetheless instead even only both many several some others recent such other another here there now today elsewhere again once perhaps certainly clearly notably').split(' '));
 const PLACE = new Set('india delhi mumbai kolkata chennai bengaluru hyderabad london paris berlin york washington beijing tokyo brussels geneva kerala bihar gujarat punjab assam odisha rajasthan maharashtra china britain england france germany america europe africa asia brazil kenya nigeria pakistan bangladesh nepal russia ukraine japan canada australia mexico spain italy'.split(' '));
 
 // ---------- splitting the list into entries ----------
@@ -133,7 +133,7 @@ const deaccentKeep = s => s.replace(/\s+/g, ' ').trim();
 // ---------- in-text citations ----------
 const LEAD = /^(?:see|cf\.?|e\.g\.,?|i\.e\.,?|for example,?|for instance,?|see also|also|and|as|in|quoted in|cited in|as cited in|following|after|from|by|inter alia,?|notably|both|especially|particularly|compare|contra|adapted from|based on|source:?|see,? for (?:example|instance),?|here|but|or|drawing on|per|according to)\s+/i;
 const YEARS = `(${Y}[a-z]?(?:\\s*[/\\[(]\\s*${Y}\\s*[)\\]]?)?(?:\\s*(?:,|;|and|&)\\s*${Y}[a-z]?(?![\\d]))*)`;
-const AUTH = `(${NAME}(?:(?:,\\s*(?:and\\s+|&\\s*)?|\\s+and\\s+|\\s*&\\s*|\\s*\\/\\s*|\\s+)(?:\\p{Lu}\\.\\s*)*${NAME}){0,9}(?:,?\\s+(?:et\\s+al|and others|and colleagues)\\.?)?)(?:'s?|s')?`;
+const AUTH = `(?<![\\p{L}])(${NAME}(?:(?:,\\s*(?:and\\s+|&\\s*)?|\\s+and\\s+|\\s*&\\s*|\\s*\\/\\s*|\\s+)(?:\\p{Lu}\\.\\s*)*${NAME}){0,9}(?:,?\\s+(?:et\\s+al|and others|and colleagues)\\.?)?)(?:'s?|s')?`;
 const reNarr = new RegExp(`${AUTH}\\s*[([]\\s*${YEARS}([^)\\]]{0,60})[)\\]]`, 'gu');
 const reIn = new RegExp(`${AUTH}\\s*[,:]?\\s*[([]?${YEARS}`, 'gu');
 
@@ -143,7 +143,9 @@ export function parseCitations(doc, refs) {
   const srcs = doc.paras.filter(p => p.cat !== 'keywords' && !(p.cat === 'front'));
   const spc = s => ' ' + deaccent(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   const orgs = refs.list.filter(r => r.corporate || / v\.? /.test(r.raw.slice(0, 80))).map(r => ({ r, n: r.corporate ? r.first : r.raw.split(/\s*\(/)[0] })).filter(o => o.n.length > 2);
+  let altId = 0;
   const push = (p, idx, len, names, years, form, tail) => {
+    const alt = /\d{4}[a-z]?\s*[\/\[(]\s*\d{4}/.test(years) ? ++altId : 0; // "1999/2001": two editions of one work
     if (/^[\u2013-]\d{2}(?!\d)/.test(p.text.slice(idx + len))) return; // a survey round such as 2022-23
     if (p.small || p.cat === 'notes') { if (/^\(\p{Lu}[\p{L} ]+,? \d{4}\)/u.test(p.text.slice(idx - 1, idx + len + 1)) && !names.includes(' ')) return; } // (Dublin, 1984) in a note
     let a = names.replace(/\s+/g, ' ').trim(); const etal = /\bet\s+al|and others|and colleagues/.test(a);
@@ -156,7 +158,7 @@ export function parseCitations(doc, refs) {
     const last = parts[parts.length - 1].split(' ').pop();
     if (MONTH.test(last) || NOTNAME.has(last.toLowerCase().replace(/[^\p{L}]/gu, ''))) return;
     if (/\b(?:Act|Bill|Rules|Census|Constitution|Code|Ordinance|Treaty|Convention|Agreement|Resolution|Directive|Regulation|Survey|Round|Award|Games|Cup|Budget|Scheme|Mission|Yojana|Judgment|Amendment|Report|Conference|Summit|Election|Elections|Commission)$/.test(a)) { if (form !== 'paren' || !/\bCommission$|\bSurvey$/.test(a)) return; }
-    for (const y of years.matchAll(new RegExp(`(${Y})([a-z])?`, 'g'))) cites.push({ names: parts, etal, year: Number(y[1]), suffix: y[2] || '', p, idx, end: idx + len, form, page: /(?::\s*\d|\bpp?\.?\s*\d|,\s*\d{1,4}(?:\s*[\u2013-]\s*\d+)?\s*$|\bch(?:ap(?:ter)?)?\.?\s*\d)/i.test(tail || ''), key: uniq(parts.flatMap(n => [fold(n), ...n.split(/[\s-]+/).filter(x => /^\p{Lu}/u.test(x)).map(fold)])), text: p.text.slice(idx, idx + len) });
+    for (const y of years.matchAll(new RegExp(`(${Y})([a-z])?`, 'g'))) cites.push({ names: parts, etal, year: Number(y[1]), suffix: y[2] || '', alt, p, idx, end: idx + len, form, page: /(?::\s*\d|\bpp?\.?\s*\d|,\s*\d{1,4}(?:\s*[\u2013-]\s*\d+)?\s*$|\bch(?:ap(?:ter)?)?\.?\s*\d)/i.test(tail || ''), key: uniq(parts.flatMap(n => [fold(n), ...n.split(/[\s-]+/).filter(x => /^\p{Lu}/u.test(x)).map(fold)])), text: p.text.slice(idx, idx + len) });
   };
   for (const p of srcs) {
     const t = p.text;
@@ -239,6 +241,14 @@ export function matchCitations(doc, refs, cit) {
     else if (named.length) mismatch.push({ c, refs: named });
     else unmatched.push(c);
   }
+  // initials used in the text for a body named in full in the list, and sentence openers glued to a name
+  for (const c of [...unmatched]) { const abbr = c.names[0].split(/\s+/).filter(x => /^[A-Z][A-Za-z]*[A-Z][A-Za-z]*$/.test(x) && x.length >= 3 && x.length <= 7 && (x.match(/[A-Z]/g) || []).length >= 2); if (!abbr.length) continue;
+    const r = list.find(r => r.corporate && (r.year === c.year || r.years.includes(c.year)) && abbr.some(x => { const X = x.toUpperCase(), n = r.first.replace(/^(?:the|U\.?\s?S\.?(?:\s?A\.?)?|U\.?\s?K\.?|United States|Government of \p{Lu}\p{L}+)[\s,.]+/iu, ''), a = acronym(n).toUpperCase(), b = n.match(/\b(?:of|for)\b.*/) ? acronym(n.replace(/^.*?\b(?:of|for)\s+/, '')).toUpperCase() : ''; const o = ORGS[x.toLowerCase()]; return a === X || b === X || (o && spaced(r.first).includes(' ' + o)); }));
+    if (r) { r.cites.push(c); c.ref = r; unmatched.splice(unmatched.indexOf(c), 1); } }
+  // a year range or a birth year after a name is a life, a reign or a period, never a citation
+  const life = c => { const y = c.p.text.slice(c.idx, c.end + 12); return new RegExp(`${c.year}\\s*[\\u2013\\u2014-]\\s*(?:\\d{2,4}|present|\\))`).test(y) || new RegExp(`\\b(?:b|d|r|c|ca|born|died|reigned|est|founded)\\.?\\s*${c.year}`, 'i').test(y); };
+  for (const c of [...unmatched]) if (life(c)) unmatched.splice(unmatched.indexOf(c), 1);
+  for (const m of [...mismatch]) if (life(m.c) || (m.c.alt && authorCites.some(d => d !== m.c && d.alt === m.c.alt && d.ref))) mismatch.splice(mismatch.indexOf(m), 1);
   // one letter out: the same work under two spellings, not two defects
   const spelling = [];
   for (const c of [...unmatched]) { if (c.corp) continue; const k = fold(c.names[0]); if (k.length < 5) continue; const r = list.find(r => !r.cites.length && !r.corporate && r.year === c.year && r.firstKeys.some(f => f.length >= 5 && lev(f, k) <= (k.length >= 9 ? 2 : 1))) || spelling.find(x => x.r.year === c.year && fold(x.c.names[0]) === k)?.r; if (r) { r.cites.push(c); c.ref = r; spelling.push({ c, r }); unmatched.splice(unmatched.indexOf(c), 1); } }
@@ -248,6 +258,25 @@ export function matchCitations(doc, refs, cit) {
     const seen = names.some(n => n && bodyFold.includes(spaced(n))) || r.maybe || (r.corporate && r.url && bodyFold.includes(spaced(r.first.split(/\s+/).slice(0, 2).join(' '))));
     (seen || !r.firstKeys.length || (!r.year && !r.nd) ? softUncited : uncited).push(r);
   }
+  // Tier A needs a sign that a person is being cited. Events, laws, films and cases also take the form "Name (year)".
+  const STRONG = /^[)\]]?,?\s*(?:(?:who|also|has|have|had|further|rightly|later|thus|similarly|therefore)\s+){0,2}(?:argu(?:e|ed|es|ing)|not(?:es|ed|ing)|suggest|writ(?:e|es|ing)|wrote|claim|contend|observ|maintain|insist|conclud|emphasi|stress|warn|caution|remind|propos|agree|disagree|theori[sz]|explain|defin|reads?\b|calls?\b|called|ma(?:kes?|de) (?:the|a|an) (?:same |similar |related |further )?(?:point|case|argument|claim))/i, WEAK = /^[)\]]?,?\s*(?:(?:who|also|has|have|had|further)\s+){0,2}(?:shows?\b|showed|shown|finds?\b|found|describ|demonstrat|report|identif|highlight|point|stud(?:y|ies|ied)|examin|analy[sz]|document|trace|develop|offer|treats?|discuss|compar|estimat|measur|uses?\b|used|sees?\b|takes?\b)/i;
+  const LEADS = /\b(?:follow(?:s|ing|ed)?|according to|draw(?:s|ing|n)? on|builds?(?:ing)? on|(?:argued|proposed|shown|developed|coined|described|found|noted) by|work of|borrow(?:s|ed|ing)? from|see|cf\.?|contra|in line with|echo(?:es|ing)?)\s+$/i;
+  const EVENTN = /\b(?:elections?|riots?|judg(?:e)?ment|case|film|novel|act|war|battle|crisis|movement|ruling|verdict|pogrom|earthquake|floods?|cyclone|hurricane|storm|pandemic|treaty|referendum|book|play|song|painting|poem|law|campaign|protests?|massacre|rebellion|mutiny|famine|festival|match|vote|polls?|attacks?|bombings?|scandal|strike|operation|programme|scheme|project|policy|speech|disaster|revolution|coup|independence|partition|emergency|summit|exhibition|album|series|judges?|court|ruled|emperor|king|queen|president|minister|poet|painter)\b/i;
+  const EVENT = new Set('brexit emergency partition independence katrina plassey vishaka holocaust watergate chernobyl fukushima bhopal godhra ayodhya babri kargil tiananmen woodstock hiroshima nagasaki vietnam korea suez windrush stonewall selma ferguson charlottesville grenfell hillsborough chilcot roe miranda obergefell shah godan sholay'.split(' '));
+  const matchedParen = authorCites.filter(c => c.ref && c.form === 'paren').length;
+  const clearCite = c => {
+    const t = c.p.text, pre = t.slice(Math.max(0, c.idx - 60), c.idx), post = t.slice(c.end, c.end + 60), nm = c.names[0], w = nm.split(/\s+/).filter(x => !/^\p{Lu}\.?$/u.test(x));
+    if (c.etal || c.page) return true; if (c.year < 1900) return false;
+    const a = Math.max(t.lastIndexOf('. ', c.idx) + 1, 0), e = t.indexOf('. ', c.end), sent = t.slice(a, c.idx) + ' ' + t.slice(c.end, e < 0 ? t.length : e);
+    if (w.some(x => EVENT.has(x.toLowerCase())) || /\b[Tt]he\s+$/.test(pre)) return false;
+    if (c.form === 'paren') { const open = t.lastIndexOf('(', c.idx), close = t.indexOf(')', c.end); if (cit.cites.some(d => d !== c && d.p === c.p && d.ref && d.idx > open && d.idx < close)) return true; }
+    if (c.names.length > 1 && c.year >= 1950 && c.names.every(n => n.split(' ').length <= 2)) return true;
+    if (w.length <= 2 && (STRONG.test(post) || LEADS.test(pre)) && !EVENTN.test(pre.split(/[,;]/).pop())) return true;
+    if (w.length !== 1 || EVENTN.test(c.form === 'paren' ? pre.slice(-32) : sent)) return false;
+    const esc = nm.replace(/[^\p{L}]/gu, '.'), named = new RegExp(`\\b(?:the|in|after|before|since|during|at|under)\\s+${esc}(?![\\p{L}])(?!\\s*[(,]?\\s*(?:et al|\\d{4}))`, 'u').test(body);
+    if (named) return false;
+    return WEAK.test(post) || (c.form === 'paren' && matchedParen >= 2);
+  };
   const definite = [], doubtful = [];
   for (const c of unmatched) {
     if (/^\d/.test(c.p.text.slice(c.end)) && /^[A-Z]{3,}$/.test(c.names[0]) || new RegExp(`\\b${c.names[0].replace(/[^\p{L}]/gu, '.')}(?:19|20)\\d{2}\\d{3,}`, 'u').test(c.p.text.slice(Math.max(0, c.idx - 4), c.end + 14))) continue; // a trial or case number
@@ -258,7 +287,8 @@ export function matchCitations(doc, refs, cit) {
     const nm = c.names[0], w = nm.split(/\s+/), lastW = w[w.length - 1];
     const inList = refFold.includes(spaced(lastW)) || (c.corp && refFold.includes(spaced(nm)));
     const odd = inList || NOTNAME.has(w[0].toLowerCase()) || w.some(x => PLACE.has(x.toLowerCase())) || (w.length > 2 && !c.corp) || /^[A-Z]{2,}$/.test(nm) || c.corp || c.p.cat === 'front' || c.p.cells > 1 || c.year > (doc.year || 2100) + 1;
-    (odd ? doubtful : definite).push(c);
+    if (/(?:\bv\.?|\bvs\.?)\s+(?:\p{Lu}[\p{L}.]*\s+)*(?:of\s+)?$/u.test(nb) || /\b(?:Board|Union|State|Republic|Battle|Siege|Treaty|Court) of\s+$/.test(nb)) continue; // the second half of a court case or an event
+    (odd || !clearCite(c) ? doubtful : definite).push(c);
   }
   const total = authorCites.length, ok = authorCites.filter(c => c.ref).length;
   return { mode: 'author', coverage: total ? ok / total : 0, unmatched: definite, doubtful, mismatch, uncited, softUncited, total, ok, spelling };

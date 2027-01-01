@@ -7,8 +7,10 @@ const PEOPLE = /respondent|participant|interviewee|informant|interlocutor|studen
 export const QUOTED = /\((?:[^()]*\b(?:1[89]|20)\d{2}[a-z]?[^()]*)\)|\[\d{1,3}(?:[,\u2013-]\s*\d{1,3})*\]|\b(?:census|NFHS|NSSO|HCES|AISHE|PLFS|NCRB|IHDS|Pew|OECD|World Bank|UNESCO|according to|national average|nationally)\b/;
 const CHANGE = /\b(?:increas|decreas|rose|risen|fell|fall(?:s|en|ing)?\b|grew|grow(?:s|th|ing)|declin|drop|jump|surge|up from|down from|higher than|lower than|compared (?:with|to)|as against|growth|inflation|interest rate|confidence (?:interval|level)|significan|margin of error|variance|percentage points?|discount|tax|GST|from \d[\d.,]*\s?(?:%|per cent) (?:in|to))/i;
 const MULTI = /\b(?:multiple (?:responses?|answers?|options?|choices?|selections?)|select(?:ed)? all|all that appl(?:y|ied)|more than one (?:option|answer|response|reason|source|platform|choice)|could (?:choose|select|tick|pick|name|give|mention) (?:several|multiple|more|up to|all|any|two|three)|not mutually exclusive|do(?:es)? not (?:add|sum)|exceeds? 100|add(?:s)? (?:up )?to more than|overlap)/i;
-const RESID = /\b(?:the rest|remaining|remainder|(?:others?|rest|some|several|few) (?:who )?(?:chose|preferred|declined|did|refused|did) not|did not (?:answer|respond|say|disclose|state|specify)|no (?:answer|response)|non-?response|prefer(?:red)? not|undisclosed|missing|not stated|unspecified|unknown|refused|declined)\b/i;
+const RESID = /\b(?:the rest|remaining|remainder|(?:others?|rest|some|several|few) (?:who )?(?:chose|preferred|declined|did|refused|did) not|did not (?:answer|respond|say|disclose|state|specify)|no (?:answer|response)|non-?response|prefer(?:red)? not|(?:chose|wished|opted) not|undisclosed|missing|not stated|unspecified|unknown|refused|declined)\b/i;
 
+// in a paper with decimal commas, 1.200 is one thousand two hundred. Same length, so positions stay right.
+const thousands = (doc, t) => doc.commaDecimal ? t.replace(/(?<![\d.,])(\d{1,3})\.(\d{3})(?![\d,])/g, '$1,$2') : t;
 export function findSample(doc) {
   const cand = [];
   const reN = new RegExp(`(?:^|[^\\p{L}])[Nn]\\s*=\\s*(${NUM})`, 'gu');
@@ -22,7 +24,7 @@ export function findSample(doc) {
     if (['notes', 'bio', 'appendix', 'front'].includes(p.cat)) continue;
     const base = (w[p.cat] || 1) * (p.small ? 0.4 : 1);
     for (const [s, e] of p.sents) {
-      const t = p.text.slice(s, e), cited = QUOTED.test(t) && !/\bN\s*=/.test(t);
+      const t = thousands(doc, p.text.slice(s, e)), cited = QUOTED.test(t) && !/\bN\s*=/.test(t);
       const add = (v, idx, len, k, unit) => { const n = toNumber(v); if (n >= 3 && n < 2e7 && !(n >= 1900 && n <= 2099 && !/,/.test(v) && k < 5)) cand.push({ n, p, s: s + idx, e: s + idx + len, w: base * k * (cited ? 0.12 : 1), unit }); };
       for (const m of t.matchAll(reN)) add(m[1], m.index, m[0].length, m[0].includes('N') ? 6 : 3, null);
       for (const m of t.matchAll(reS)) add(m[1], m.index, m[0].length, 5, null);
@@ -53,13 +55,17 @@ export function findSample(doc) {
 
 // ---- MATH-01: one split of the sample ----
 const LABEL = s => s.replace(/^[\s,;:.)\]]+|[\s,;:.(\[]+$/g, '').replace(/^(?:(?:and|while|whereas|were|was|are|is|had|have|of|the|as|who|only|just|another|about|around|nearly|followed by|by|with|respondents?|participants?|identified|reported|belonged to|came from|came|pursuing(?: an?)?|were pursuing(?: an?)?|from|to|said|answered|were from)\s+)+/gi, '').replace(/\b(?:and|while|whereas|only|just|followed by|with)$/i, '').trim();
+const PARTIAL = /\b(?:most(?:ly)?|mainly|largely|largest|chiefly|primarily|predominantly|principally|including|such as|for example|e\.g\.|notably|(?:the|a) majority|among others|top (?:two|three|four|five|\d))\b/i;
+const LEFT = new RegExp(`\\b(${NUM}|${NUMWORD})\\s+(?:(?:other|more|further)\\s+)?(?:(?:person|people|${UNIT})\\s+)?(?:who\\s+)?(?:(?:chose|preferred|wished|opted|declined|refused|did)\\s+(?:not|to)|gave no|said nothing|was missing|were missing)`, 'iu');
 export function splits(doc, sample) {
   const out = []; const N = sample.main?.n || null;
   for (const p of doc.paras) {
     if (p.after && p.cat !== 'appendix' || ['front', 'notes', 'keywords', 'bio', 'ack', 'funding', 'lit'].includes(p.cat)) continue;
     const pm = MULTI.test(p.text);
     for (let si = 0; si < p.sents.length; si++) {
-      const [s, e] = p.sents[si], t = p.text.slice(s, e);
+      const [s, e] = p.sents[si], t = thousands(doc, p.text.slice(s, e));
+      if (PARTIAL.test(t) && !/\bfollowed by\b/i.test(t)) continue;
+      const sub = /^(?:\W*)(?:of|among|amongst|within)\s+(?:all\s+)?(?:the|these|those|our|my)?\s*(?:(\d[\d,]*)\s+)?((?:[\p{L}-]+\s+){0,2}?[\p{L}-]+)\s*,/iu.exec(t); if (sub && !(sub[1] && N && toNumber(sub[1]) === N) && (sub[1] && N || !/^(?:\p{L}+ )*(?:respondents?|participants?|interviewees|informants|sample|total|whole|people|them|all|students)$/iu.test(sub[2]))) continue; // a split of one subgroup
       const ps = [...t.matchAll(PCT)].flatMap((m, k, all) => { const o = { v: parseFloat(m[1].replace(',', '.')), d: (m[1].split(/[.,]/)[1] || '').length, i: m.index, l: m[0].length };
         const after = t.slice(m.index + m[0].length, all[k + 1]?.index ?? t.length), ea = /^\s*(?:of (?:the )?\p{L}+\s+)?each\b(.*)/u.exec(after); // "10% each in X and Y" is two shares
         return ea ? Array(Math.max(1, ea[1].split(/,\s*(?:and\s+)?|\s+and\s+/).filter(x => x.trim().length > 1).length)).fill(o) : [o]; });
@@ -83,7 +89,7 @@ export function splits(doc, sample) {
       const CAP = "\\p{Lu}[\\p{L}.'-]+(?: \\p{Lu}[\\p{L}.'-]+){0,3}", mix = [...t.matchAll(new RegExp(`(${CAP})\\s*\\((\\d{1,4})\\)|\\b(\\d{1,4}|${NUMWORD})\\s+(each\\s+)?(?:(?:were|was|came)\\s+)?(?:from|in)\\s+(?:the\\s+)?(${CAP}(?:(?:,\\s*(?:and\\s+)?|\\s+and\\s+)${CAP})*)`, 'gu'))].flatMap(m => m[1] ? [{ n: Number(m[2]), l: m[1] }] : m[4] ? m[5].split(/,\s*(?:and\s+)?|\s+and\s+/).filter(Boolean).map(l => ({ n: toNumber(m[3]), l })) : [{ n: toNumber(m[3]), l: m[5].split(/,| and /)[0] }]).filter(x => x.n && !(x.n >= 1500 && x.n <= 2099));
       if (mix.length > cs3.length && mix.length >= 4) cs3.splice(0, cs3.length, ...mix.map(x => [x.l, x.l, String(x.n)]));
       if (cs3.length >= 3 && N && !QUOTED.test(t)) {
-        const ns = cs3.map(m => toNumber(m[2])), sum = ns.reduce((a, b) => a + b, 0);
+        const ns = cs3.map(m => toNumber(m[2])), left = LEFT.exec(near), sum0 = ns.reduce((a, b) => a + b, 0), sum = left && sum0 < N && sum0 + toNumber(left[1]) === N ? N : sum0;
         const cue = new RegExp(`${UNIT}|sample|states?|district|from|religio|caste|identif|belong`, 'i').test(near);
         const kind = sum === N ? 'pass' : sum < N && sum >= N * 0.45 && cue && N <= 5000 ? (MULTI.test(near) ? 'multi' : 'short') : sum > N && sum <= N * 1.1 && cue ? (MULTI.test(near) ? 'multi' : 'over') : null;
         if (kind) out.push({ type: 'count', kind, p, s, e, sum, N, parts: cs3.map(m => ({ v: toNumber(m[2]), unit: '', label: LABEL(m[1]) })), counts: ns, resid: RESID.test(near), cue });
@@ -113,9 +119,11 @@ export function countPercent(doc) {
       const big = Math.abs(real - v) > Math.max(1.01 * u, 0.15);
       out.push({ p, s: idx, e: idx + len, a, b, v, real: round(real, Math.max(1, d)), big });
     };
-    for (const m of p.text.matchAll(A)) if (!/\d/.test(m[3]) && !/\b(?:while|and|but|whereas)\b/i.test(m[3])) go(m[1], m[2], m[4], m.index, m[0].length);
+    // only when the percentage restates the count: in brackets, after "or" or "that is", or set off by commas
+    const restates = (m, q) => { const upto = m[0].slice(0, m[0].lastIndexOf(q)), post = p.text.slice(m.index + m[0].length); return /\(\s*(?:or|i\.e\.,?|that is,?)?\s*$/.test(upto) ? /^\s*(?:[),;]|of (?:the |our |all )?(?:sample|total|all|respondents|participants|them)\b)/i.test(post) : /(?:\bor|\bi\.e\.,?|\bthat is,?)\s+$/i.test(upto) ? !/^\s*of (?!(?:the |our |all )?(?:sample|total|all|respondents|participants|them)\b)/i.test(post) : /[,=]\s*$/.test(upto) && /^\s*[),;.]/.test(post); };
+    for (const m of p.text.matchAll(A)) if (restates(m, m[4]) && !/\d/.test(m[3]) && !/\b(?:while|and|but|whereas)\b/i.test(m[3])) go(m[1], m[2], m[4], m.index, m[0].length);
     for (const m of p.text.matchAll(B)) go(m[2], m[3], m[1], m.index, m[0].length);
-    for (const m of p.text.matchAll(C)) go(m[1], m[2], m[4], m.index, m[0].length);
+    for (const m of p.text.matchAll(C)) if (restates(m, m[4])) go(m[1], m[2], m[4], m.index, m[0].length);
   }
   return { out, checked };
 }
@@ -177,6 +185,7 @@ export const pR = (r, df) => Math.abs(r) >= 1 ? 0 : pT(r * Math.sqrt(df / (1 - r
 
 export function pChecks(doc) {
   const out = [], all = []; const V = '([-\\u2212\\u2013]?\\s?\\d*\\.?\\d+)', P = `[,;]?\\s*(?:\\([^)]{0,30}\\)[,;]?\\s*)?[pP]\\s*(=|<|>|\\u2264)\\s*(0?\\.\\d+|1\\.0+|0)`;
+  const CORR = /\b(?:bonferroni|holm|tukey|scheff|sidak|\u0161id\u00e1k|dunnett|games-?howell|benjamini|hochberg|false discovery|FDR|greenhouse|huynh|adjust(?:ed|ment)|correct(?:ed|ion)|bootstrap\w*|permut\w*|multiplicity|q-?values?)\b/i, inMethods = doc.by('methods').some(p => p.sents.some(([a, b]) => { const t = p.text.slice(a, b); return CORR.test(t) && /\b(?:p|tests?|comparisons?|significan|post-?hoc|degrees of freedom|ANOVA|interval|errors?|values?)\b/i.test(t); }));
   const pats = [
     ['t', new RegExp(`\\bt\\s*\\(\\s*([\\d.,]+)\\s*\\)\\s*=\\s*${V}${P}`, 'g')], ['F', new RegExp(`\\bF\\s*\\(\\s*([\\d.]+)\\s*[,;]\\s*([\\d.,]+)\\s*\\)\\s*=\\s*${V}${P}`, 'g')],
     ['chi', new RegExp(`(?:\\u03c7\\s?2|\\u03c7\\u00b2|\\u03a7\\u00b2|\\u03c7|chi-?\\s?squared?|\\bX2|X\\u00b2)(?:\\[\\^2\\])?\\s*\\(\\s*(\\d+)\\s*(?:[,;]\\s*[Nn]\\s*=\\s*[\\d,]+\\s*)?\\)\\s*=\\s*${V}${P}`, 'gi')],
@@ -191,7 +200,9 @@ export function pChecks(doc) {
     const ok = (lo, hi) => op === '=' ? hi >= pv - ph - 1e-9 && lo <= pv + ph + 1e-9 : op === '>' ? hi >= pv - 1e-9 : lo <= pv + 1e-9;
     const pass = ok(lo, hi) || (op === '=' && pv === 0 && lo < 0.0005), one = !pass && ['t', 'r', 'z'].includes(k) && ok(lo / 2, hi / 2);
     const rec = { p, s: m.index, e: m.index + m[0].length, kind: k, text: m[0], recomputed: mid, printed: `${op} ${ptxt}`, pass, one };
-    all.push(rec); if (!pass && !one) { const sigP = op === '>' ? !(pv >= 0.05) : pv < 0.05 || (op !== '=' && pv <= 0.05); rec.flip = (mid < 0.05) !== sigP && !(op === '>' && pv < 0.05); rec.close = Math.abs(mid - pv) < 0.005 && op === '='; out.push(rec); }
+    const si = p.sents.findIndex(([a, b]) => m.index >= a && m.index < b), around = p.text.slice(p.sents[Math.max(0, si - 1)]?.[0] ?? 0, p.sents[Math.min(p.sents.length - 1, si + 1)]?.[1] ?? p.text.length);
+    rec.larger = op === '=' && pv > hi; rec.corrected = !pass && !one && (rec.larger || op === '>') && (CORR.test(around) || inMethods);
+    all.push(rec); if (!pass && !one && !rec.corrected) { const sigP = op === '>' ? !(pv >= 0.05) : pv < 0.05 || (op !== '=' && pv <= 0.05); rec.flip = (mid < 0.05) !== sigP && !(op === '>' && pv < 0.05); rec.close = Math.abs(mid - pv) < 0.005 && op === '='; out.push(rec); }
   }
   return { out, all };
 }
@@ -226,7 +237,7 @@ export function grim(doc, sample) {
 export function sampleTwice(doc, sample) {
   const n = sample.main?.n; if (!n || n < 10) return null;
   const re = new RegExp(`\\b(?:total sample|sample size|final sample|overall sample|total of)\\s+(?:size\\s+)?(?:of|was|is|=)?\\s*(${NUM})(?!\\s*(?:%|per cent|percent|\\.\\d|years?))|(?<!\\p{L})N\\s*=\\s*(${NUM})|\\b(?:[Ww]e|I) (?:surveyed|interviewed|sampled)\\s+(?:a total of\\s+)?(${NUM})\\s+(?:[\\p{L}-]+\\s+){0,2}?(${UNIT})|\\b(?:survey|sample|questionnaire|study) (?:of|with|among)\\s+(${NUM})\\s+(?:[\\p{L}-]+\\s+){0,2}?(${UNIT})`, 'gu');
-  const seen = []; for (const p of doc.prose) if (['abstract', 'methods', 'results', 'conclusion', 'discussion', 'intro'].includes(p.cat)) for (const [s, e] of p.sents) { const t = p.text.slice(s, e); if (QUOTED.test(t) && !/N\s*=/.test(t) || /\b(?:pilot|pre-?test|after (?:removing|excluding|dropping|cleaning)|exclud|remov|dropped|valid|incomplete|approached|invited|sub-?sample|wave|round|interviewed|of (?:whom|which|these)|men|women|group|class|arm|control)\b/i.test(t)) continue; for (const m of t.matchAll(re)) { const v = toNumber(m[1] || m[2] || m[3] || m[5]); if (v >= 10 && v < 1e6) seen.push({ n: v, p, s: s + m.index, e: s + m.index + m[0].length, cat: p.cat }); } }
+  const seen = []; for (const p of doc.prose) if (['abstract', 'methods', 'results', 'conclusion', 'discussion', 'intro'].includes(p.cat)) for (const [s, e] of p.sents) { const t = thousands(doc, p.text.slice(s, e)); if (QUOTED.test(t) && !/N\s*=/.test(t) || /\b(?:pilot|pre-?test|after (?:removing|excluding|dropping|cleaning)|exclud|remov|dropped|valid|incomplete|approached|invited|sub-?sample|wave|round|interviewed|of (?:whom|which|these)|men|women|group|class|arm|control)\b/i.test(t)) continue; for (const m of t.matchAll(re)) { const v = toNumber(m[1] || m[2] || m[3] || m[5]); if (v >= 10 && v < 1e6) seen.push({ n: v, p, s: s + m.index, e: s + m.index + m[0].length, cat: p.cat }); } }
   const cleaned = /\b(?:exclud|removed|dropped|incomplete|invalid|discard|attrition|response rate|valid responses|usable|pilot|second (?:survey|study|sample)|study (?:1|2|two)|two (?:surveys|samples|studies|groups))/i.test(doc.mainText);
   const a = seen.find(x => x.cat === 'abstract' && x.n !== n) , b = seen.find(x => x.n === n) || (sample.main.p ? { n, ...sample.main } : null);
   if (cleaned || !a || !b || b.cat === 'abstract' || a.n / n < 0.5 || a.n / n > 2) return null;

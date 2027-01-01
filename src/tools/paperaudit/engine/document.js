@@ -287,7 +287,7 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
     if (ok.length && ok.length >= parts.length * 0.6) names.push(...ok); else if (names.length) break;
   }
   doc.authors = uniq(names).slice(0, 30);
-  const frontText = one.slice(0, stop > 0 ? Math.max(stop + 1, 1) : 20).map(l => l.t).join('\n') + '\n' + doc.paras.filter(p => ['bio'].includes(p.cat)).map(p => p.text).join('\n') + '\n' + one.slice(-14).map(l => l.t).join('\n');
+  const frontText = one.slice(0, stop > 0 ? Math.max(stop + 1, 1) : doc.kind === 'pdf' ? 20 : 6).map(l => l.t).join('\n') + '\n' + doc.paras.filter(p => ['bio'].includes(p.cat)).map(p => p.text).join('\n') + (doc.kind === 'pdf' && lines.some(l => l.page > 1) ? '\n' + one.slice(-14).filter(l => !doc.refSection?.lines?.includes?.(l)).map(l => l.t).join('\n') : '');
   const aff = []; const AFF = /((?:(?:[A-Z\u00c0-\u00de][\p{L}&.'-]*|of|for|and|the|in|de|&)[ ]+){0,7}(?:University|Institute|College|School|Academy|Universit(?:y|\u00e4t|\u00e9|ad|ade)|Universidade|Universidad|Centre|Center)(?:[ ]+(?:of|for|and|the|in|&|de|do|da|[A-Z\u00c0-\u00de][\p{L}&.'-]*)){0,7})/gu;
   for (const m of frontText.matchAll(AFF)) { const s = m[1].replace(/\s+/g, ' ').replace(/^(?:(?:of|for|and|the|in|de|&)\s+)+|(?:\s+(?:of|for|and|the|in|&|de))+$/gi, '').trim(); if (s.split(' ').length >= 2 && !/^(?:School|College|University|Institute|Center|Centre)\b.{0,3}$/.test(s)) aff.push(s); }
   doc.affiliations = uniq(aff.filter(a => !/\bPress\b/.test(a) && !doc.title.includes(a))).slice(0, 8);
