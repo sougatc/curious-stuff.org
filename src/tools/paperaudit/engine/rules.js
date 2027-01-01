@@ -213,7 +213,7 @@ export function runRules(ctx) {
   stats.canon = [];
   for (const w of canon?.works || []) {
     const sur = fold(String(w.author).split(',')[0]), ws = uniq(deaccent(w.work).toLowerCase().split(/[^a-z]+/).filter(x => x.length > 3 && !/^(?:the|and|from|with|vol)$/.test(x)));
-    const r = list.find(r => r.firstKeys?.includes(sur) && (ws.length ? ws.filter(x => deaccent(r.raw).toLowerCase().includes(x)).length / ws.length >= 0.6 : false)); if (!r) continue;
+    const r = list.find(r => r.firstKeys?.includes(sur) && (ws.length ? ws.filter(x => new RegExp(`\\b${x}\\b`).test(deaccent(r.raw).toLowerCase())).length / ws.length >= 0.6 : false)); if (!r) continue;
     const c = r.cites?.length || 0, paged = (r.cites || []).filter(x => x.page).length;
     stats.canon.push({ author: w.author, work: w.work, label: r.label, cites: c, paged, bridge: w.bridge_check || '', original: w.original_year, reprint: w.common_reprint_year });
   }

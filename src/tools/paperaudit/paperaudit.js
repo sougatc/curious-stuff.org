@@ -13,7 +13,7 @@ const url = (a, d) => new URL(root.dataset[a] || d, document.baseURI).href.repla
 const BASE = url('base', 'data/'), VENDOR = url('vendor', 'vendor/');
 const PAGES = { overview, data: dataTab, rep, fund, refs, source, words, reach, receipt };
 const ERR = {
-  no_text: ['This PDF has no text to read', 'It looks like a scan: pictures of pages, not words. Run text recognition (OCR) on it, or paste the text. We have not checked anything, so this is not a clean result.'],
+  no_text: ['This PDF has little or no text to read', 'It may be a scan: pictures of pages, not words. Run text recognition (OCR) on it, or paste the text. We have not checked anything, so this is not a clean result.'],
   password: ['This PDF is locked', 'Open it with its password, save a copy without one, and try again. Nothing was checked.'],
   corrupt: ['This file could not be opened', 'It is damaged or is not a PDF. Download it again and retry. Nothing was checked.'],
   empty: ['There is no text here', 'Add the whole paper, with its reference list. Nothing was checked.'],
@@ -109,7 +109,7 @@ async function run(files, sample) {
 }
 function drawBatch(bad) {
   const b = $('pa-batch'); b.hidden = false;
-  fill(b, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif', tabindex: -1 }, `${plural(batch.length, 'paper')} checked`), h('span', { class: 'meta-label' }, 'Kept until you close this tab')), h('div', { class: 'pa-table' }, batch.map(a => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'mono pa-rule' }, a.res.result_id), h('span', { class: 'pa-obs' }, a.res.paper.title || a.name), h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(t => h('span', { class: 'pa-tier t' + t }, `${t} ${a.res.counts[t]}`))), h('button', { type: 'button', class: 'btn-secondary', on: { click: () => open(a) } }, 'Open'))), bad.map(([n, c]) => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'pa-rule' }, 'Not checked'), h('span', { class: 'pa-obs' }, n, h('span', { class: 'pa-muted' }, ': ' + (ERR[c] || ERR.other)[0].toLowerCase() + '. ' + (ERR[c] || ERR.other)[1]))))));
+  fill(b, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif', tabindex: -1 }, `${plural(batch.length, 'paper')} checked`), h('span', { class: 'meta-label' }, 'Kept until you close this tab')), h('div', { class: 'pa-table' }, batch.map(a => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'mono pa-rule' }, a.res.result_id), h('span', { class: 'pa-obs' }, a.res.paper.title || a.name), h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(t => h('span', { class: 'pa-tier t' + t }, `${t} ${a.res.counts[t]}`))), h('button', { type: 'button', class: 'btn-secondary', on: { click: () => open(a) } }, 'Open'))), bad.map(([n, c]) => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'pa-rule' }, 'Not checked'), h('span', { class: 'pa-obs' }, n, h('span', { class: 'pa-muted' }, '. ' + (ERR[c] || ERR.other)[0] + '. ' + (ERR[c] || ERR.other)[1]))))));
   b.scrollIntoView({ block: 'start' }); b.querySelector('h2').focus({ preventScroll: true });
 }
 function remember(a) { if (a.sample) return; const L = store.get('history', []).filter(x => x.id !== a.res.result_id); L.unshift({ id: a.res.result_id, title: short(a.res.paper.title || a.name, 140), when: a.when, counts: a.res.counts }); store.set('history', L.slice(0, 20)); }
@@ -181,7 +181,7 @@ function printAll(a) {
   hideTip(); const all = h('div', { class: 'pa-printall' }), keep = new Set(a.open); a.open = new Set(a.res.findings.map(f => f.id));
   all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), overview(a), dataTab(a), rep(a), fund(a), refs(a), source(a), words(a), reach(a), receipt(a));
   for (const l of [...all.querySelectorAll('.pa-ledger')].slice(1)) l.remove(); // each finding once
-  a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const end = () => { all.remove(); document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); setTimeout(() => print(), 50);
+  a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const de = document.documentElement, was = de.dataset.theme; if (was === 'dark') de.dataset.theme = 'light'; const end = () => { all.remove(); if (was) de.dataset.theme = was; document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); setTimeout(() => print(), 50);
 }
 
 // ---------- wiring ----------
