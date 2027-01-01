@@ -1,13 +1,209 @@
-// STAND-IN: replaced by the real build.
-const root = document.getElementById('paperaudit-root');
-const out = document.getElementById('pa-out');
-document.getElementById('pa-file').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const pdfjs = await import(/* @vite-ignore */ root.dataset.vendor + 'pdfjs/pdf.min.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc = root.dataset.vendor + 'pdfjs/pdf.worker.min.mjs';
-  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-  let chars = 0;
-  for (let i = 1; i <= pdf.numPages; i++) chars += (await (await pdf.getPage(i)).getTextContent()).items.map((t) => t.str || '').join('').length;
-  out.textContent = `Read ${pdf.numPages} pages, ${chars} characters.`;
-});
+// PaperAudit interface. Everything runs in this browser tab; papers are never uploaded or stored.
+import { audit, finish, textToPages, sha256Bytes, sha256, DIMENSIONS, RULES } from './engine/audit.js';
+import { readPdf } from './engine/pdf.js';
+import { h, fill, icon, info, ist, num, plural, setTips, short, tipId } from './ui/dom.js';
+import { TIPS } from './ui/tips.js';
+import { startTips } from './ui/tip.js';
+import { TABS, overview, data as dataTab, rep, fund, refs, source, words, reach } from './ui/sections.js';
+import { receipt, checkReceipt, toJson, toMarkdown, aiPrompt, packName } from './ui/receipt.js';
+import { fkey, tier } from './ui/parts.js';
+
+const root = document.getElementById('paperaudit'), $ = id => document.getElementById(id);
+const url = (a, d) => new URL(root.dataset[a] || d, document.baseURI).href.replace(/\/?$/, '/');
+const BASE = url('base', 'data/'), VENDOR = url('vendor', 'vendor/');
+const PAGES = { overview, data: dataTab, rep, fund, refs, source, words, reach, receipt };
+const ERR = {
+  no_text: ['This PDF has no text to read', 'It looks like a scan: pictures of pages, not words. Run text recognition (OCR) on it, or paste the text. We have not checked anything, so this is not a clean result.'],
+  password: ['This PDF is locked', 'Open it with its password, save a copy without one, and try again. Nothing was checked.'],
+  corrupt: ['This file could not be opened', 'It is damaged or is not a PDF. Download it again and retry. Nothing was checked.'],
+  empty: ['There is no text here', 'Add the whole paper, with its reference list. Nothing was checked.'],
+  too_short: ['This is too short to be a paper', 'Add the full text, with its reference list. Nothing was checked.'],
+  too_big: ['This file is very large', 'Files up to 80 MB can be read here. Nothing was checked.'],
+  type: ['This kind of file cannot be read', 'Use a PDF or a plain text file, or paste the text. Nothing was checked.'],
+  load: ['The rules could not be loaded', 'Check your connection, reload the page and try again. Nothing was checked.'],
+  other: ['Something went wrong while checking this paper', 'Nothing was checked. Try pasting the text. If it happens again, please tell us which step you were on.']
+};
+setTips(TIPS); const hideTip = startTips(root);
+
+// ---------- storage: reviews, notes and a short list of earlier audits, in this browser only ----------
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('paperaudit:' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('paperaudit:' + k, JSON.stringify(v)); } catch { /* private window: keep going without saving */ } }, clear() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('paperaudit:')) localStorage.removeItem(k); } catch { /* nothing stored */ } } };
+
+let DATA = null, PDFJS = null, want = null;
+const loadData = () => DATA ||= fetch(BASE + 'bundle.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { DATA = null; throw Object.assign(new Error(), { code: 'load' }); });
+const loadPdf = () => PDFJS ||= import(VENDOR + 'pdfjs/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = VENDOR + 'pdfjs/pdf.worker.min.mjs'; return m; }).catch(() => { PDFJS = null; throw Object.assign(new Error(), { code: 'load' }); });
+const breathe = () => new Promise(r => setTimeout(r, 20));
+const status = (t, v) => { $('pa-status').textContent = t || ''; $('pa-prog').hidden = v == null; if (v != null) $('pa-prog').value = v; };
+const fail = code => { const [a, b] = ERR[code] || ERR.other; status(''); const e = $('pa-error'); e.hidden = false; fill(e, h('b', null, a), h('p', null, b)); };
+
+// ---------- one paper ----------
+class Paper {
+  constructor(o) { Object.assign(this, { open: new Set(), tab: 'overview', own: null, second: null }, o); this.off = this.res; }
+  lab = p => this.res._x.doc.label(p);
+  get canOpen() { return true; }
+  get id() { return this.res.paper.canonical_text_sha256.slice(0, 24); }
+  universe() { const u = this.own || this.res.stats.universe, n = this.res.stats.sample?.n; return u && n ? { ...u, n, ratio: Math.round(u.value / n) } : null; }
+  setUniverse(u) { this.own = u; }
+  reviews() { return store.get('rev:' + this.id, {}); }
+  setReview(k, v) { const r = this.reviews(); if (v) r[k] = v; else delete r[k]; store.set('rev:' + this.id, r); }
+  notes() { return store.get('note:' + this.id, {}); }
+  note(k) { return this.notes()[k]; }
+  setNote(k, v) { const r = this.notes(); if (v.trim()) r[k] = v; else delete r[k]; store.set('note:' + this.id, r); }
+  annex() { return store.get('annex:' + this.id, {}); }
+  setAnnex(v) { store.set('annex:' + this.id, v); }
+  link(f) { return location.href.replace(/#.*$/, '') + '#' + this.res.result_id + (f ? '/' + f : ''); }
+  async copy(text, say, msg) { try { await navigator.clipboard.writeText(text); say.textContent = msg; } catch { say.textContent = 'Copying is blocked in this browser. Select the text below.'; const t = h('textarea', { rows: 4, readonly: true }, text); say.after(t); t.select(); } }
+  go(tab, focus) { this.tab = tab; render(); if (focus === 'lookup') $('pa-lookup')?.scrollIntoView({ block: 'start' }); }
+  goFinding(id) { const f = this.res.findings.find(x => x.id === id); if (!f) return false; this.tab = 'overview'; this.open.add(id); render(false); const e = $('f-' + id.replace(/\W/g, '-')); e?.scrollIntoView({ block: 'center' }); e?.querySelector('.pa-row')?.focus({ preventScroll: true }); return true; }
+  offline() { this.res = this.off; render(); }
+  async lookup(btn, key, say) {
+    const ctl = new AbortController(); btn.disabled = true; const stop = h('button', { type: 'button', class: 'btn-secondary', on: { click: () => ctl.abort() } }, 'Stop'); btn.after(stop);
+    try {
+      const { lookup, applyLookup } = await import('./engine/metadata.js');
+      const net = await lookup(this.off, { key, signal: ctl.signal, onProgress: (a, b) => { say.textContent = `Asked ${a} of ${b}…`; } });
+      if (ctl.signal.aborted) { say.textContent = 'Stopped. The offline result is unchanged.'; return; }
+      if (!net.log.crossref.found && !net.log.crossref.missing && !net.log.openalex.found) { say.textContent = 'Neither service answered. The offline result is unchanged. Please try again later.'; return; }
+      this.res = applyLookup(this.off, net); remember(this); render(); $('pa-lookup')?.scrollIntoView({ block: 'center' });
+    } catch { say.textContent = 'The lookup did not work. The offline result is unchanged.'; } finally { btn.disabled = false; stop.remove(); }
+  }
+  async rerun(packs, say) { say.textContent = 'Running again…'; await breathe(); this.res = this.off = audit(this.input, this.data, { packs }); this.own = null; remember(this); render(false); $('pa-app').querySelector('h1')?.focus(); }
+  async compare(file, say) { try { say.textContent = 'Reading…'; const q = await readFile(file, {}); const a = this.res.paper.simhash, b = q.res.paper.simhash; this.second = { name: q.name, when: q.when, fileHash: q.fileHash, res: q.res, offId: q.res.result_id, close: near(a, b) }; render(false); } catch (e) { say.textContent = (ERR[e.code] || ERR.other).join('. '); } }
+  exportAs(k) {
+    const base = this.res.result_id;
+    if (k === 'json') save(base + '-receipt.json', toJson(this), 'application/json'); else if (k === 'md') save(base + '-report.md', toMarkdown(this), 'text/markdown'); else if (k === 'print') printAll(this);
+  }
+  async openPage(page, quote) { viewer(this, page, quote); }
+}
+const near = (a, b) => { if (!a || !b) return 0; let d = 0; const x = BigInt('0x' + a) ^ BigInt('0x' + b); for (let v = x; v; v >>= 1n) if (v & 1n) d++; const bits = a.length * 4; return Math.max(0, Math.round((1 - 2 * d / bits) * 100)); };
+function save(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' })), a = h('a', { href: u, download: name }); root.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+
+async function readFile(file, opts) {
+  const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf', isTxt = /\.(?:txt|md)$/i.test(file.name) || /^text\/plain/.test(file.type);
+  const bad = code => Object.assign(new Error(code), { code });
+  if (file.size > 8e7) throw bad('too_big'); if (!file.size) throw bad('empty');
+  const bytes = new Uint8Array(await file.arrayBuffer()), sig = String.fromCharCode(...bytes.slice(0, 1024)).includes('%PDF-');
+  if (!isPdf && !isTxt && !sig) throw bad('type'); if (isPdf && !sig) throw bad('corrupt');
+  const fileHash = sha256Bytes(bytes), size = bytes.length, d = await loadData(); let input, pdf = null;
+  if (sig) { const lib = await loadPdf(); const r = await readPdf(lib, bytes.slice(), { cMapUrl: VENDOR + 'pdfjs/cmaps/', fontUrl: VENDOR + 'pdfjs/standard_fonts/', onProgress: (a, b) => opts.onProgress?.(a, b) }); input = r.input; pdf = r.pdf; }
+  else input = textToPages(new TextDecoder('utf-8').decode(bytes));
+  opts.onCheck?.(); await breathe();
+  return new Paper({ input, pdf, data: d, res: audit(input, d, opts.packs ? { packs: opts.packs } : {}), name: file.name, fileHash, bytes: size, when: Date.now(), sample: !!opts.sample });
+}
+async function readText(text, packs) { const d = await loadData(), input = textToPages(text); await breathe(); return new Paper({ input, pdf: null, data: d, res: audit(input, d, packs ? { packs } : {}), name: 'Pasted text', fileHash: sha256(text), bytes: new TextEncoder().encode(text).length, when: Date.now() }); }
+
+// ---------- upload page ----------
+let cur = null, batch = [], auto = true, busy = false; const chosen = new Set();
+const packsNow = () => auto ? null : [...chosen];
+async function run(files, sample) {
+  if (busy || !files.length) return; busy = true; $('pa-error').hidden = true; batch = []; const bad = [];
+  for (const [i, f] of files.entries()) {
+    const lead = files.length > 1 ? `Paper ${i + 1} of ${files.length}. ` : '';
+    try {
+      status(`${lead}Opening ${f.name}…`, 3);
+      const d = await loadData(), p = packsNow(), packs = p && [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))];
+      const a = await readFile(f, { sample, packs, onProgress: (x, y) => status(`${lead}Reading page ${x} of ${y}…`, 5 + 75 * x / y), onCheck: () => status(`${lead}Running the twelve checks…`, 88) });
+      batch.push(a); if (!sample) remember(a);
+    } catch (e) { if (!e.code) console.error(e); bad.push([f.name, e.code || 'other']); }
+  }
+  busy = false; status('');
+  if (files.length === 1) { if (bad.length) fail(bad[0][1]); else open(batch[0]); } else drawBatch(bad);
+}
+function drawBatch(bad) {
+  const b = $('pa-batch'); b.hidden = false;
+  fill(b, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif', tabindex: -1 }, `${plural(batch.length, 'paper')} checked`), h('span', { class: 'meta-label' }, 'Kept until you close this tab')), h('div', { class: 'pa-table' }, batch.map(a => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'mono pa-rule' }, a.res.result_id), h('span', { class: 'pa-obs' }, a.res.paper.title || a.name), h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(t => h('span', { class: 'pa-tier t' + t }, `${t} ${a.res.counts[t]}`))), h('button', { type: 'button', class: 'btn-secondary', on: { click: () => open(a) } }, 'Open'))), bad.map(([n, c]) => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'pa-rule' }, 'Not checked'), h('span', { class: 'pa-obs' }, n, h('span', { class: 'pa-muted' }, ': ' + (ERR[c] || ERR.other)[0].toLowerCase() + '. ' + (ERR[c] || ERR.other)[1]))))));
+  b.scrollIntoView({ block: 'start' }); b.querySelector('h2').focus({ preventScroll: true });
+}
+function remember(a) { if (a.sample) return; const L = store.get('history', []).filter(x => x.id !== a.res.result_id); L.unshift({ id: a.res.result_id, title: short(a.res.paper.title || a.name, 140), when: a.when, counts: a.res.counts }); store.set('history', L.slice(0, 20)); }
+function history() {
+  const L = store.get('history', []), el = $('pa-history'); el.hidden = !L.length; if (!L.length) return;
+  fill(el, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif' }, 'Earlier audits on this device ', info('history', 'earlier audits')), h('button', { type: 'button', class: 'btn-secondary', on: { click: () => { store.clear(); history(); } } }, 'Forget all')), h('p', { class: 'pa-muted pa-small' }, 'The papers themselves are not kept. Upload a paper again to open its result; it gets the same ID.'), h('div', { class: 'pa-table' }, L.map(x => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'mono pa-rule' }, x.id), h('span', { class: 'pa-obs' }, x.title), h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(t => h('span', { class: 'pa-tier t' + t }, `${t} ${x.counts?.[t] ?? 0}`))), h('span', { class: 'mono pa-small' }, ist(x.when))))));
+}
+function chips(all) {
+  const el = $('pa-chips'), C = (label, on, f, tip, dis) => h('button', { type: 'button', class: 'pa-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), tip, disabled: dis, on: { click: f } }, on ? '✓ ' : '', label);
+  fill(el, C('Choose for me', auto, () => { auto = true; chosen.clear(); chips(all); el.querySelector('button').focus(); }, { title: 'Choose for me', meaning: 'We look for strong signs of a country in the text, such as names of laws and public bodies, and add its pack.', verify: 'The packs used are listed in the receipt, and you can change them there.' }),
+    all.map(([id, l]) => C(l, !auto && chosen.has(id), () => { auto = false; chosen.has(id) ? chosen.delete(id) : chosen.add(id); if (!chosen.size) auto = true; chips(all); [...el.children].find(b => b.textContent.includes(l))?.focus(); }, { title: l + ' pack', meaning: `Laws, official surveys and population figures for ${/United|European/.test(l) ? 'the ' : ''}${l}.`, sure: 'Entries were checked against official sources.' })));
+}
+
+// ---------- the audit screen ----------
+function open(a) { cur = a; a.tab = a.tab || 'overview'; $('pa-home').hidden = true; $('pa-app').hidden = false; if (want && want.id === a.res.result_id && want.f && a.goFinding(want.f)) { want = null; return; } render(); }
+function close() { cur = null; $('pa-app').hidden = true; $('pa-home').hidden = false; history(); try { window.history.replaceState(null, '', location.pathname + location.search); } catch { /* not allowed here */ } scrollTo(0, 0); $('pa-choose').focus({ preventScroll: true }); }
+function render(top = true) {
+  hideTip(); const a = cur, el = $('pa-app'); if (!a) return;
+  const nav = h('nav', { class: 'pa-side', 'aria-label': 'Audit sections' }, TABS.map(([k, l, d], i) => { const n = a.res.findings.filter(f => RULES[f.rule_id].tab === k).length; return h('button', { type: 'button', class: k === a.tab ? 'on' : '', 'aria-current': k === a.tab ? 'page' : null, tip: { title: l, meaning: d, sure: k === 'overview' ? '' : k === 'receipt' ? '' : n ? `${plural(n, 'finding')} here.` : 'No findings here.' }, on: { click: () => a.go(k) } }, h('span', { class: 'mono' }, i + 1), h('span', { class: 'pa-nl' }, l), n ? h('span', { class: 'mono pa-nn', 'aria-label': plural(n, 'finding') }, n) : null); }), h('p', { class: 'meta-label', tip: 'device' }, '● On this device only'), h('p', { class: 'pa-sidenote' }, 'The paper never leaves your browser.'));
+  const main = h('div', { class: 'pa-main', id: 'pa-main' }, PAGES[a.tab](a));
+  fill(el, bar(a), h('div', { class: 'container pa-bench' }, nav, main));
+  nav.querySelector('.on')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  if (top) { const y = el.getBoundingClientRect().top + scrollY - 70; if (scrollY > y) scrollTo(0, Math.max(0, y)); main.querySelector('h1')?.focus({ preventScroll: true }); }
+  try { window.history.replaceState(null, '', '#' + a.res.result_id); } catch { /* not allowed here */ }
+}
+function bar(a) {
+  const out = h('div', { class: 'pa-hits', id: 'pa-hits', hidden: true }), inp = h('input', { type: 'search', id: 'pa-search', placeholder: 'Jump to a rule, citation or page', 'aria-label': 'Jump to a rule, citation or page', autocomplete: 'off', on: { input: e => hits(a, e.target.value, out), keydown: e => { if (e.key === 'ArrowDown') { e.preventDefault(); out.querySelector('button')?.focus(); } else if (e.key === 'Enter') out.querySelector('button')?.click(); else if (e.key === 'Escape') { out.hidden = true; } } } });
+  const menu = h('div', { class: 'pa-menu', hidden: true }, [['json', 'Receipt (JSON)', 'For records and for checking later'], ['md', 'Report (Markdown)', 'To read, edit or share'], ['print', 'Print or save as PDF', 'Every section on paper'], ['ai', 'Prompt for an AI tool', 'Copied to your clipboard']].map(([k, l, d]) => h('button', { type: 'button', on: { click: () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (k === 'ai') a.copy(aiPrompt(a), say, 'Prompt copied.'); else { a.exportAs(k); if (k !== 'print') say.textContent = 'Saved to your downloads.'; } btn.focus(); } } }, h('b', null, l), h('span', null, d)))), say = h('span', { class: 'sr-only', role: 'status' });
+  const btn = h('button', { type: 'button', class: 'btn-primary', 'aria-expanded': 'false', tip: 'export', on: { click: () => { hideTip(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) menu.querySelector('button').focus(); } } }, icon('down'), 'Export');
+  menu.addEventListener('keydown', e => { const b = [...menu.children], i = b.indexOf(document.activeElement); if (e.key === 'Escape') { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); b[(i + 1) % b.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); b[(i + b.length - 1) % b.length].focus(); } });
+  return h('div', { class: 'pa-toolbar' }, h('div', { class: 'container pa-tb' }, h('button', { type: 'button', class: 'pa-tname serif', tip: { title: 'Back to the start', meaning: 'Check another paper. This result stays open only until you leave.' }, on: { click: close } }, 'PaperAudit'), h('button', { type: 'button', class: 'mono pa-rid', tip: 'resultId', 'aria-label': 'Result ID ' + a.res.result_id, on: { click: () => a.go('receipt') } }, a.res.result_id), h('span', { class: 'mono pa-lock', tip: 'locked' }, icon('lock'), 'Locked'), h('div', { class: 'pa-search' }, icon('search'), inp, info('search', 'search'), out), h('span', { class: 'mono pa-when', tip: 'when' }, ist(a.when)), batch.length > 1 && h('label', { class: 'pa-switch' }, h('span', { class: 'sr-only' }, 'Switch paper'), h('select', { on: { change: e => open(batch[Number(e.target.value)]) } }, batch.map((b, i) => h('option', { value: i, selected: b === a }, short(b.res.paper.title || b.name, 40))))), h('div', { class: 'pa-exp' }, btn, menu), h('button', { type: 'button', class: 'btn-secondary pa-new', on: { click: close } }, 'New paper'), say));
+}
+function hits(a, q, out) {
+  q = q.trim().toLowerCase(); if (!q) { out.hidden = true; return; } const R = [], doc = a.res._x.doc, pg = q.match(/^(?:p{1,2}\.?|page)\s*(\d+)$/) || q.match(/^(\d{1,4})$/);
+  const B = (l, d, f) => h('button', { type: 'button', on: { click: () => { out.hidden = true; f(); } } }, h('b', null, l), h('span', null, d));
+  if (pg) for (let i = 1; i <= (doc.pageCount || 0); i++) if (String(doc.label(i)) === pg[1]) R.push(B('Page ' + pg[1], 'Open this page', () => a.openPage(i, '')));
+  for (const f of a.res.findings) if ((f.id + ' ' + f.title + ' ' + f.observed_gap + ' ' + f.snippet_verbatim).toLowerCase().includes(q)) { R.push(B(f.id, short(f.title, 70), () => a.goFinding(f.id))); if (R.length > 6) break; }
+  let k = 0; for (const r of a.res.references) if (r.text.toLowerCase().includes(q) && k++ < 4) R.push(B(r.label, r.cites ? `Cited ${plural(r.cites, 'time')}` : 'Never cited', () => a.openPage(r.pages[0] ?? r.page, r.pages.length ? r.label.replace(/ \(.*/, '') : r.text.slice(0, 90))));
+  k = 0; if (!pg && q.length > 2) for (const l of doc.lines) { const i = l.t.toLowerCase().indexOf(q); if (i >= 0 && k++ < 4) R.push(B('p. ' + doc.label(l.page), short(l.t.slice(Math.max(0, i - 24)), 70), () => a.openPage(l.page, l.t))); if (k > 4) break; }
+  out.hidden = false; fill(out, R.length ? R.slice(0, 12) : h('p', { class: 'pa-none' }, 'Nothing found.'));
+}
+
+// ---------- page viewer with the quoted words marked ----------
+const flat = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+function marks(doc, page, quote) {
+  const q = flat(quote || ''); if (q.length < 3) return new Set(); const L = doc.lines.filter(l => l.page === page), T = L.map(l => flat(l.t)), all = T.join(''), on = new Set();
+  let at = all.indexOf(q), len = q.length; for (let k = q.length; at < 0 && k >= 12; k = Math.floor(k * 0.7)) { at = all.indexOf(q.slice(0, k)); len = k; if (at < 0) { const z = all.indexOf(q.slice(-k)); if (z >= 0) at = z; } }
+  if (at < 0) return on; let pos = 0; L.forEach((l, i) => { const a = pos, b = pos + T[i].length; if (T[i] && a < at + len && b > at) on.add(l); pos = b; }); return on;
+}
+async function viewer(a, page, quote) {
+  hideTip(); const doc = a.res._x.doc, last = doc.pageCount || 1, back = document.activeElement; let n = Math.min(Math.max(1, page || 1), last), job = 0;
+  const title = h('h2', { class: 'serif' }), body = h('div', { class: 'pa-page', tabindex: 0 }), d = h('dialog', { class: 'pa-view', 'aria-label': 'Page of the paper' }, h('div', { class: 'pa-vh' }, title, h('div', { class: 'pa-vb' }, h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Previous page', on: { click: () => { if (n > 1) { n--; draw(); } } } }, icon('back')), h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Next page', on: { click: () => { if (n < last) { n++; draw(); } } } }, icon('next')), h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Close', on: { click: () => d.close() } }, icon('close')))), body);
+  const draw = async () => {
+    const me = ++job; title.textContent = `Page ${doc.label(n)}`; const on = marks(doc, n, n === page ? quote : '');
+    if (!a.pdf) { fill(body, h('div', { class: 'pa-textpage serif' }, doc.lines.filter(l => l.page === n).map(l => h('p', null, on.has(l) ? h('mark', null, l.t) : l.t)))); body.querySelector('mark')?.scrollIntoView({ block: 'center' }); return; }
+    fill(body, h('p', { class: 'pa-none' }, 'Opening the page…'));
+    try {
+      const pg = await a.pdf.getPage(n); if (me !== job) return; const v1 = pg.getViewport({ scale: 1 }), w = Math.min(body.clientWidth - 2, 980), sc = Math.max(0.5, w / v1.width), dpr = Math.min(devicePixelRatio || 1, 2), vp = pg.getViewport({ scale: sc * dpr }), c = h('canvas', { width: Math.floor(vp.width), height: Math.floor(vp.height), role: 'img', 'aria-label': 'Page ' + doc.label(n) + ' of the paper' });
+      c.style.width = Math.floor(vp.width / dpr) + 'px'; const sheet = h('div', { class: 'pa-sheet' }, c); sheet.style.width = c.style.width; await pg.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: vp }).promise; if (me !== job) return;
+      for (const l of on) { const [x1, y1] = vp.convertToViewportPoint(l.x + v1.viewBox[0], l.y + v1.viewBox[1]), [x2] = vp.convertToViewportPoint(l.x2 + v1.viewBox[0], l.y + v1.viewBox[1]), hgt = l.size * sc * 1.25, m = h('i', { class: 'pa-hl2' }); Object.assign(m.style, { left: Math.min(x1, x2) / dpr + 'px', top: y1 / dpr - hgt * 0.8 + 'px', width: Math.abs(x2 - x1) / dpr + 'px', height: hgt + 'px' }); sheet.append(m); }
+      fill(body, sheet, on.size ? h('p', { class: 'sr-only' }, 'Marked words: ' + [...on].map(l => l.t).join(' ')) : null); const m = sheet.querySelector('.pa-hl2'); if (m) body.scrollTop = Math.max(0, m.offsetTop - body.clientHeight / 3);
+    } catch { fill(body, h('div', { class: 'pa-textpage serif' }, doc.lines.filter(l => l.page === n).map(l => h('p', null, on.has(l) ? h('mark', null, l.t) : l.t)))); }
+  };
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && n > 1) { n--; draw(); } else if (e.key === 'ArrowRight' && n < last) { n++; draw(); } });
+  d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.addEventListener('close', () => { job++; d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); });
+  root.append(d); d.showModal(); draw();
+}
+function printAll(a) {
+  hideTip(); const all = h('div', { class: 'pa-printall' }), keep = new Set(a.open); a.open = new Set(a.res.findings.map(f => f.id));
+  all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), overview(a), dataTab(a), rep(a), fund(a), refs(a), source(a), words(a), reach(a), receipt(a));
+  for (const l of [...all.querySelectorAll('.pa-ledger')].slice(1)) l.remove(); // each finding once
+  a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const end = () => { all.remove(); document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); setTimeout(() => print(), 50);
+}
+
+// ---------- wiring ----------
+const drop = $('pa-drop'), fileIn = $('pa-file');
+$('pa-choose').addEventListener('click', () => fileIn.click());
+fileIn.addEventListener('change', () => { const f = [...fileIn.files]; fileIn.value = ''; run(f); });
+for (const e of ['dragenter', 'dragover']) drop.addEventListener(e, x => { x.preventDefault(); drop.classList.add('over'); });
+for (const e of ['dragleave', 'drop']) drop.addEventListener(e, x => { x.preventDefault(); drop.classList.remove('over'); });
+drop.addEventListener('drop', e => run([...e.dataTransfer.files]));
+const mode = t => { for (const [b, on] of [[$('pa-tab-file'), !t], [$('pa-tab-text'), t]]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } drop.hidden = t; $('pa-paste').hidden = !t; $('pa-error').hidden = true; };
+$('pa-tab-file').addEventListener('click', () => mode(false)); $('pa-tab-text').addEventListener('click', () => mode(true));
+$('pa-run-text').addEventListener('click', async () => { if (busy) return; busy = true; $('pa-error').hidden = true; status('Running the twelve checks…', 70); try { const d = await loadData(), p = packsNow(); const a = await readText($('pa-text').value, p && [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))]); batch = [a]; remember(a); status(''); open(a); } catch (e) { if (!e.code) console.error(e); fail(e.code || 'other'); } finally { busy = false; } });
+async function sample() { if (busy) return; status('Opening the sample…', 5); try { const r = await fetch(BASE + 'sample-paper.pdf'); if (!r.ok) throw 0; await run([new File([await r.arrayBuffer()], 'sample-paper.pdf', { type: 'application/pdf' })], true); } catch { fail('load'); } }
+$('pa-sample').addEventListener('click', sample);
+$('pa-check').addEventListener('click', () => $('pa-check-file').click());
+$('pa-check-file').addEventListener('change', e => { if (e.target.files[0]) checkReceipt(e.target.files[0], $('pa-check-out')); e.target.value = ''; });
+document.addEventListener('keydown', e => { if (e.key === '/' && cur && !/^(?:INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !root.querySelector('dialog[open]')) { e.preventDefault(); $('pa-search')?.focus(); } });
+document.addEventListener('click', e => { for (const m of root.querySelectorAll('.pa-menu:not([hidden])')) if (!m.parentNode.contains(e.target)) { m.hidden = true; m.previousSibling.setAttribute('aria-expanded', 'false'); } const o = $('pa-hits'); if (o && !o.parentNode.contains(e.target)) o.hidden = true; });
+[...$('pa-twelve').children].forEach((li, i) => { const rs = Object.values(RULES).filter(r => r.dim === i + 1); li.tabIndex = 0; li.dataset.tip = tipId({ title: DIMENSIONS[i].name, meaning: rs.map(r => r.title).join('. ') + '.', calc: `${plural(rs.length, 'fixed rule')}, the same for every paper and every country.` }); });
+chips([['in-v0.2', 'India'], ['us-v0.2', 'United States'], ['uk-v0.2', 'United Kingdom'], ['eu-v0.2', 'European Union']]);
+loadData().then(d => chips(d.packs.filter(p => !/^global/.test(p.pack_id)).map(p => [p.pack_id, packName(p.pack_id)]).sort((a, b) => (b[1] === 'India') - (a[1] === 'India') || (a[1] < b[1] ? -1 : 1)))).catch(() => {});
+history();
+const m = decodeURIComponent(location.hash).match(/^#(PA-\d{4}-\d{4}-[0-9A-F]{8})(?:\/([A-Z]+(?:-[A-Z]+)*-\d+\.\d+))?$/);
+if (m) { want = { id: m[1], f: m[2] }; status(`This link is for result ${m[1]}${m[2] ? `, finding ${m[2]}` : ''}. Add the same paper to open it. Papers are not stored, so a link cannot carry one.`); fetch(BASE + 'sample-id.json').then(r => r.json()).then(j => { if (j.result_id === m[1]) sample(); }).catch(() => {}); }
+root.dataset.ready = '1';

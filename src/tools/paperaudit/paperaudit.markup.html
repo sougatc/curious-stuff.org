@@ -1,5 +1,55 @@
-<!-- STAND-IN: replaced by the real build. Proves the route, security policy and PDF reading. -->
-<h1>PaperAudit</h1>
-<p>Stand-in page. Choose a PDF to check that it can be read on this device.</p>
-<input type="file" id="pa-file" accept="application/pdf" aria-label="Choose a PDF">
-<p id="pa-out" role="status"></p>
+<div class="pa" id="paperaudit" data-base="data/" data-vendor="vendor/">
+  <div id="pa-home">
+    <div class="container">
+      <section class="pa-hero">
+        <div class="pa-hl">
+          <p class="meta-label">○ In progress · version 0.1</p>
+          <h1 class="serif">Check a research paper, <em>line by line.</em></h1>
+          <p class="pa-lede">Upload a humanities or social science paper. PaperAudit lists its gaps, each with the page, the exact words and a way to check it yourself.</p>
+          <dl class="pa-tiers">
+            <div><dt><span class="pa-tier tA" data-tip="tierA" tabindex="0">Tier A</span></dt><dd><b>Hard defect.</b> Anyone can reproduce it: a sum that fails, a reference that is missing.</dd></div>
+            <div><dt><span class="pa-tier tB" data-tip="tierB" tabindex="0">Tier B</span></dt><dd><b>Transparency gap.</b> Something a reader needs is not stated.</dd></div>
+            <div><dt><span class="pa-tier tC" data-tip="tierC" tabindex="0">Tier C</span></dt><dd><b>Review prompt.</b> A question for a human reader, never a verdict.</dd></div>
+          </dl>
+        </div>
+        <div class="pa-up">
+          <div class="pa-uptabs" role="group" aria-label="How to add a paper"><button type="button" class="on" aria-pressed="true" id="pa-tab-file">Upload a PDF</button><button type="button" aria-pressed="false" id="pa-tab-text">Paste text</button></div>
+          <div class="pa-drop" id="pa-drop">
+            <svg class="pa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>
+            <p class="serif">Drop a paper here</p>
+            <p class="pa-muted">PDF with readable text. Several at once is fine. Scans need text recognition first.</p>
+            <input type="file" id="pa-file" class="sr-only" accept="application/pdf,.pdf,.txt,text/plain" multiple tabindex="-1" aria-label="Choose papers to check">
+            <button type="button" class="btn-primary" id="pa-choose">Choose a file</button>
+          </div>
+          <div class="pa-paste" id="pa-paste" hidden>
+            <label class="pa-lab" for="pa-text">Paste the whole paper, with its reference list</label>
+            <textarea id="pa-text" rows="8" spellcheck="false"></textarea>
+            <button type="button" class="btn-primary" id="pa-run-text">Check this text</button>
+          </div>
+          <p class="pa-status" id="pa-status" role="status" aria-live="polite"></p>
+          <progress class="pa-prog" id="pa-prog" max="100" value="0" hidden aria-label="Progress"></progress>
+          <div class="pa-error" id="pa-error" role="alert" hidden></div>
+          <div class="pa-packs"><div class="meta-label">Context packs <button type="button" class="pa-i" data-tip="packs" aria-label="About context packs">i</button></div><div class="pa-chips" id="pa-chips"></div><p class="pa-muted pa-small">All 12 checks run for every paper. Packs add local laws and official figures.</p></div>
+          <div class="pa-upfoot"><span data-tip="device" tabindex="0"><svg class="pa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>The paper stays on your device.</span><button type="button" class="pa-link" id="pa-sample">See a sample audit →</button></div>
+        </div>
+      </section>
+      <section class="pa-block" id="pa-batch" hidden></section>
+      <section class="pa-block pa-12">
+        <div class="pa-sh"><h2 class="serif">Twelve checks, on every paper</h2><span class="meta-label">Same paper, same rules, same result ID</span></div>
+        <ol id="pa-twelve">
+          <li><span class="mono">01</span>Arithmetic</li><li><span class="mono">02</span>Funding and interests</li><li><span class="mono">03</span>Data and replicability</li><li><span class="mono">04</span>Statistics</li><li><span class="mono">05</span>Assumptions</li><li><span class="mono">06</span>Extrapolation</li><li><span class="mono">07</span>Cause and design</li><li><span class="mono">08</span>Terms and definitions</li><li><span class="mono">09</span>References</li><li><span class="mono">10</span>Source neutrality</li><li><span class="mono">11</span>Counter-evidence</li><li><span class="mono">12</span>Ethics and venue</li>
+        </ol>
+      </section>
+      <section class="pa-block pa-how">
+        <div class="pa-two">
+          <div class="pa-panel"><h2 class="serif">Fair to the author</h2><p>Nobody is being judged. Every finding shows the words in the paper, the rule behind it and a step you can do yourself. A viewpoint is never a defect, whichever side it comes from.</p></div>
+          <div class="pa-panel"><h2 class="serif">What it cannot do</h2><p>It cannot tell you that a paper is true, or read a scan, a chart or an appendix that is not in the file. Wording checks can be wrong, which is why they are questions and not verdicts.</p></div>
+        </div>
+        <div class="pa-acts"><button type="button" class="btn-secondary" id="pa-check" data-tip="check">Check a receipt</button><input type="file" id="pa-check-file" class="sr-only" accept="application/json,.json" tabindex="-1" aria-label="Choose a receipt file"><div id="pa-check-out" role="status"></div></div>
+      </section>
+      <section class="pa-block" id="pa-history" hidden></section>
+      <noscript><p>PaperAudit runs inside your browser, so it needs JavaScript.</p></noscript>
+    </div>
+  </div>
+  <div id="pa-app" hidden></div>
+</div>

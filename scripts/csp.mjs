@@ -28,8 +28,8 @@ const HOSTS = {
   downloads: ['https://cdnjs.cloudflare.com'],
   // OpenAlex free API (no key): ScholarSky looks up searches its own files cannot answer.
   openalex: ['https://api.openalex.org'],
-  // PaperAudit: optional live checks of a paper's DOIs (Crossref) and institutions (ROR). Runs only when the reader asks.
-  paperaudit: ['https://api.crossref.org', 'https://api.ror.org'],
+  // PaperAudit: optional live check of a paper's DOIs (also uses OpenAlex). Runs only when the reader asks.
+  paperaudit: ['https://api.crossref.org'],
 };
 
 function walk(dir) {
