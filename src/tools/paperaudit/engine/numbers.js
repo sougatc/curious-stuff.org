@@ -18,6 +18,11 @@ export function findSample(doc) {
   const reP = new RegExp(`\\b(?:participants?|respondents?|interviewees|informants?)\\s+(?:were|included|comprised|consisted of)\\s+(${NUM}|${NUMWORD})\\s+(?!%|per)`, 'giu');
   const reU = new RegExp(`\\b(${NUM}|${NUMWORD})\\s+(?:[\\p{L}-]+\\s+){0,4}?(${UNIT})\\b`, 'giu');
   const reV = new RegExp(`\\b(?:surveyed|interviewed|recruited|sampled|questioned|enrolled|polled|contacted)\\s+(?:a total of\\s+|about\\s+|approximately\\s+)?(${NUM}|${NUMWORD})\\s+(?:[\\p{L}-]+\\s+){0,3}?(${UNIT})`, 'giu');
+  // any plural noun after a recruiting verb, for people the list above does not name ("we surveyed 48 shopkeepers")
+  const NOTPPL = /^(?:\p{L}*-)?(?:months?|weeks?|years?|days|hours|minutes|seconds|districts|states|cities|towns|villages|countries|regions|wards|blocks|sites|pages|sections|sessions|topics|themes|items|questions|points|percent|times|parts|areas|places|books|papers|studies|variables|kilomet(?:re|er)s|acres|sources|events|issues|languages|types|groups|aspects|categories|stages|phases|rounds|periods|chapters|interviews|decades|centuries|was|has|this|its|across|various|previous|less|his|hours|libraries|hospitals|shops|markets|clinics)$/iu;
+  const reG = new RegExp(`\\b(?:surveyed|interviewed|recruited|sampled|questioned|enrolled|polled|contacted|covered|selected|chose|spoke (?:to|with)|talked (?:to|with)|(?:survey|sample|interviews?) (?:of|with))\\s+(?:a total of\\s+|about\\s+|approximately\\s+|the\\s+)?(${NUM}|${NUMWORD})\\s+((?:(?!(?:and|of|in|from|who|were|was|for|at|to|with|over|on|per|or|by)\\b)[\\p{L}-]+\\s+){0,3}?)((?:[\\p{Ll}-]{2,}s|[\\p{Ll}-]*(?:men|women|people|folk|clergy|police)))(?![\\p{L}-])`, 'gu');
+  const reH = new RegExp(`\\b(${NUM}|${NUMWORD})\\s+((?:(?!(?:and|of|in|from|who|were|was|for|at|to|with|over|on|per|or|by)\\b)[\\p{L}-]+\\s+){0,2}?)([\\p{Ll}-]{2,}s)\\s+(?:were\\s+(?:surveyed|interviewed|recruited|sampled|enrolled|polled|questioned)|took part|participated)\\b`, 'gu');
+  const isUnit = new RegExp(`^${UNIT}$`, 'i');
   const w = { methods: 6, abstract: 5, results: 3, intro: 2 };
   const interviews = [];
   for (const p of doc.paras) {
@@ -30,9 +35,11 @@ export function findSample(doc) {
       for (const m of t.matchAll(reS)) add(m[1], m.index, m[0].length, 5, null);
       for (const m of t.matchAll(reP)) if (!/^\p{Lu}/u.test(t.slice(m.index + m[0].length)) && !/\b\d{1,3}\s+\p{L}+,\s*\d{1,3}\s+\p{L}+/u.test(t.slice(m.index))) add(m[1], m.index, m[0].length, 4, null);
       for (const m of t.matchAll(reV)) if (!/^(?:one|a)$/i.test(m[1])) add(m[1], m.index, m[0].length, 4, m[2].toLowerCase());
+      if (['methods', 'abstract', 'intro', 'results'].includes(p.cat)) for (const re of [reG, reH]) for (const m of t.matchAll(re)) if (!isUnit.test(m[3]) && !NOTPPL.test(m[3]) && !/^(?:one|a)$/i.test(m[1]) && toNumber(m[1]) > 2 && !m[2].trim().split(/\s+/).some(x => NOTPPL.test(x) || isUnit.test(x))) add(m[1], m.index, m[0].length, 4, m[3].toLowerCase());
       const own = /\b(?:survey(?:ed)?|questionnaire|sample|recruit|interview|respon|participa|this study|we |our |I |data (?:were|was) collected|collected|Google Form|snowball|purposive)/i.test(t);
       for (const m of t.matchAll(reU)) {
         const before = t.slice(0, m.index), u = m[2].toLowerCase();
+        if (/^\S+\s+(?:\S+\s+)*?(?:were|was|are|is|had|have|said|did|came|chose)\s/i.test(m[0])) continue; // "20 were women" is a part, never the whole
         if (/(?:of|among|between|aged?|over|under|than|article|section|table|figure|class|grade|phase|day|for|every|one in|in|about) $/i.test(before) && !/\b(?:sample of|total of|survey of|interviews? with|responses? (?:from|of)|data (?:from|of)|consist(?:s|ed|ing) of|with|group of|among the|study of|made up of|comprising of) $/i.test(before)) continue;
         if (/\b(?:each|every|per)\b[^,;]{0,40}$/i.test(before)) continue;
         if (/^interviews?$/.test(u)) { if (own || /interview/i.test(t)) interviews.push({ n: toNumber(m[1]), p, s: s + m.index, e: s + m.index + m[0].length, w: base * (cited ? 0.1 : 1) }); continue; }
@@ -65,6 +72,16 @@ export function splits(doc, sample) {
     for (let si = 0; si < p.sents.length; si++) {
       const [s, e] = p.sents[si], t = thousands(doc, p.text.slice(s, e));
       if (PARTIAL.test(t) && !/\bfollowed by\b/i.test(t)) continue;
+      // "Of the 48 patients, 20 were women, 20 were men and 2 did not answer": a full split only when it names both sexes or a closing group
+      const ofN = new RegExp(`^\\W*Of\\s+(?:the\\s+|all\\s+|our\\s+|these\\s+|those\\s+)*(${NUM}|${NUMWORD})(?:\\s+[^.;%()\\d,]{3,50})?,\\s*(.+)$`, 'isu').exec(t);
+      if (ofN && !QUOTED.test(t) && !MULTI.test(t) && !/\bof (?:whom|which|these|them|those)\b|\b(?:both|also)\b/i.test(ofN[2])) {
+        const tot = toNumber(ofN[1]), cl = ofN[2].replace(/\([^)]*\)/g, '').replace(/[.\s]+$/, '').split(/\s*[,;]\s*(?:and\s+|while\s+)?|\s+and\s+|\s+while\s+/).filter(Boolean), one = new RegExp(`^(?:the (?:other|remaining)\\s+)?(${NUM}|${NUMWORD})\\s+(.+)$`, 'isu'), it = cl.map(c => one.exec(c)).map(m => m && { v: toNumber(m[1]), unit: '', label: LABEL(m[2]).split(' ').slice(0, 5).join(' ') || m[2], raw: m[2] });
+        const F = /^(?:(?:were|was|identified as)\s+)?(?:women|female|girls|a woman)\b/i, M = /^(?:(?:were|was|identified as)\s+)?(?:men|male|boys|a man)\b/i, END = /^(?:(?:person|people)\s+)?(?:did not|chose not|preferred not|declined|refused|gave no|were (?:non-binary|other|missing|not known))/i;
+        if (tot >= 5 && it.length >= 2 && it.every(Boolean) && (it.some(x => END.test(x.raw)) || /^(?:(?:were|was)\s+)?(?:women|female|girls|men|male|boys)$/i.test(it[it.length - 1].raw.trim())) && it.some(x => F.test(x.raw)) && it.some(x => M.test(x.raw)) && it.every(x => F.test(x.raw) || M.test(x.raw) || END.test(x.raw) || /\b(?:non-binary|trans|other|hijra|third gender)\b/i.test(x.raw))) {
+          const sum = it.reduce((a, x) => a + x.v, 0), closed = it.some(x => END.test(x.raw));
+          out.push({ type: 'count', kind: sum === tot ? 'pass' : sum < tot ? 'short' : 'over', p, s, e, sum, N: tot, parts: it.map(({ v, unit, label }) => ({ v, unit, label })), counts: it.map(x => x.v), resid: false, soft: !closed && sum < tot, cue: true, own: true }); continue;
+        }
+      }
       const sub = /^(?:\W*)(?:of|among|amongst|within)\s+(?:all\s+)?(?:the|these|those|our|my)?\s*(?:(\d[\d,]*)\s+)?((?:[\p{L}-]+\s+){0,2}?[\p{L}-]+)\s*,/iu.exec(t); if (sub && !(sub[1] && N && toNumber(sub[1]) === N) && (sub[1] && N || !/^(?:\p{L}+ )*(?:respondents?|participants?|interviewees|informants|sample|total|whole|people|them|all|students)$/iu.test(sub[2]))) continue; // a split of one subgroup
       const ps = [...t.matchAll(PCT)].flatMap((m, k, all) => { const o = { v: parseFloat(m[1].replace(',', '.')), d: (m[1].split(/[.,]/)[1] || '').length, i: m.index, l: m[0].length };
         const after = t.slice(m.index + m[0].length, all[k + 1]?.index ?? t.length), ea = /^\s*(?:of (?:the )?\p{L}+\s+)?each\b(.*)/u.exec(after); // "10% each in X and Y" is two shares
@@ -80,9 +97,10 @@ export function splits(doc, sample) {
         const kind = Math.abs(sum - 100) <= tol ? 'pass' : multi ? 'multi' : (sum >= 88 || (sum >= 80 && ints && /\band\b[^%]{0,12}$/i.test(t.slice(0, ps[ps.length - 1].i)))) && sum < 100 - tol && cue ? 'short' : sum > 100 + tol && sum <= 108 && cue ? 'over' : null;
         if (kind) out.push({ type: 'pct', kind, p, s, e, sum: round(sum, 2), parts, counts: ints ? whole.map(Math.round) : null, N: ints ? N : null, resid: RESID.test(near), cue });
       }
+      const near2 = near;
       // counts: "West Bengal (11), Kerala (6)" or "Hindu 15, Muslim 2"
       const cs = [...t.matchAll(/(\p{Lu}[\p{L}&.'\- ]{1,38}?)\s*\(\s*(?:n\s*=\s*)?(\d{1,4})\s*\)/gu)].filter(m => !(Number(m[2]) >= 1500 && Number(m[2]) <= 2099));
-      if (N && !QUOTED.test(t)) { const two = new RegExp(`\\b(\\d{1,4}|${NUMWORD})\\s+(?:\\p{L}+\\s+){0,2}?(women|female|girls|men|male|boys)\\b[^.;%]{0,40}?\\b(\\d{1,4}|${NUMWORD})\\s+(?:\\p{L}+\\s+){0,2}?(women|female|girls|men|male|boys)\\b`, 'iu').exec(t), w = x => /^(?:w|f|g)/i.test(x); if (two && w(two[2]) !== w(two[4]) && toNumber(two[1]) + toNumber(two[3]) === N) out.push({ type: 'count', kind: 'pass', p, s, e, sum: N, N, parts: [{ v: toNumber(two[1]), unit: '', label: two[2] }, { v: toNumber(two[3]), unit: '', label: two[4] }], counts: [toNumber(two[1]), toNumber(two[3])], resid: false, cue: true }); }
+      if (N && !QUOTED.test(t)) { const two = new RegExp(`\\b(\\d{1,4}|${NUMWORD})\\s+(?:\\p{L}+\\s+){0,2}?(women|female|girls|men|male|boys)\\b[^.;%]{0,40}?\\b(\\d{1,4}|${NUMWORD})\\s+(?:\\p{L}+\\s+){0,2}?(women|female|girls|men|male|boys)\\b`, 'iu').exec(t), w = x => /^(?:w|f|g)/i.test(x); if (two && w(two[2]) !== w(two[4]) && (toNumber(two[1]) + toNumber(two[3]) === N || (toNumber(two[1]) + toNumber(two[3]) >= N * 0.7 && toNumber(two[1]) + toNumber(two[3]) < N && /\b(?:the|our|this) (?:sample|respondents|participants)\b[^.;]{0,20}\b(?:had|has|included|comprised|consisted|was|were|is)\b/i.test(t) && !LEFT.test(near2) && !RESID.test(near2) && !/non-binary|\btrans|third gender|\bother\b|final sample|focus group|interviews?\b/i.test(t)))) out.push({ type: 'count', soft: toNumber(two[1]) + toNumber(two[3]) !== N, kind: toNumber(two[1]) + toNumber(two[3]) === N ? 'pass' : 'short', p, s, e, sum: toNumber(two[1]) + toNumber(two[3]), N, parts: [{ v: toNumber(two[1]), unit: '', label: two[2] }, { v: toNumber(two[3]), unit: '', label: two[4] }], counts: [toNumber(two[1]), toNumber(two[3])], resid: false, cue: true }); }
       const cs2 = cs.length >= 3 ? cs : [...t.matchAll(/(?<=^|[,:;(]\s*|\band\s+)(\p{Lu}[\p{L}&.'\- ]{1,30}?)\s+(\d{1,4})(?=\s*(?:[,;.)]|and\b|$))/gu)].filter(m => !(Number(m[2]) >= 1500 && Number(m[2]) <= 2099));
       const cs3 = cs2.length >= 3 ? [...cs2] : [...t.matchAll(new RegExp(`(?<=^|[,:;(]\\s*|\\band\\s+|\\b(?:were|included|comprised|namely)\\s+)(\\d{1,4}|${NUMWORD})\\s+(?:were |was |identified as |from |are )?((?:\\p{Lu}[\\p{L}-]+|women|men|female|male|girls|boys)(?:\\s\\p{Lu}[\\p{L}-]+)?)(?=\\s*(?:[,;.)]|and\\b|$))`, 'gu'))].map(m => Object.assign([m[0], m[2], m[1]], { index: m.index }));
       // "West Bengal (11), followed by 6 from Kerala, 2 each from Odisha and Bihar"
@@ -107,6 +125,7 @@ function partLabel(t, ps, i) {
 // ---- MATH-02: count, total and percentage printed together ----
 export function countPercent(doc) {
   const out = []; let checked = 0;
+  const OFN = new RegExp(`^\\W*Of\\s+(?:the\\s+|all\\s+|our\\s+|these\\s+|those\\s+)*(${NUM}|${NUMWORD})(?:\\s+[^.;%()\\d,]{3,50})?,\\s*`, 'iu'), IT = new RegExp(`(?:^|,\\s*(?:and\\s+)?|\\band\\s+)(${NUM}|${NUMWORD})\\s+((?:[\\p{L}'-]+\\s+){1,7}?)\\(\\s*(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)\\s*\\)(?!\\s*of\\b)`, 'giu');
   const A = new RegExp(`\\b(${NUM}|${NUMWORD})\\s+(?:out\\s+)?of\\s+(?:the\\s+|all\\s+|our\\s+)?(${NUM}|${NUMWORD})\\b([^.;%()]{0,40}?)\\(?\\s*(?:or\\s+|i\\.e\\.,?\\s+)?(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)`, 'giu');
   const B = new RegExp(`(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)\\s*[(,]\\s*(?:i\\.e\\.,?\\s+|or\\s+)?(${NUM})\\s*(?:\\/|out of|of)\\s*(?:the\\s+)?(${NUM})\\b`, 'giu');
   const C = new RegExp(`\\b(${NUM})\\s*\\/\\s*(${NUM})()\\s*[,;(=]?\\s*\\(?(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?%`, 'giu');
@@ -124,6 +143,9 @@ export function countPercent(doc) {
     // only when the percentage restates the count: in brackets, after "or" or "that is", or set off by commas
     const restates = (m, q) => { const upto = m[0].slice(0, m[0].lastIndexOf(q)), post = p.text.slice(m.index + m[0].length); return /\(\s*(?:or|i\.e\.,?|that is,?)?\s*$/.test(upto) ? /^\s*(?:[),;]|of (?:the |our |all )?(?:sample|total|all|respondents|participants|them)\b)/i.test(post) : /(?:\bor|\bi\.e\.,?|\bthat is,?)\s+$/i.test(upto) ? !/^\s*of (?!(?:the |our |all )?(?:sample|total|all|respondents|participants|them)\b)/i.test(post) : /[,=]\s*$/.test(upto) && /^\s*[),;.]/.test(post); };
     for (const m of p.text.matchAll(A)) if (restates(m, m[4]) && !/\d/.test(m[3]) && !/\b(?:while|and|but|whereas)\b/i.test(m[3])) go(m[1], m[2], m[4], m.index, m[0].length);
+    // the later counts in the same sentence: "Of the 48 patients, 20 were women (41.7%), 20 were men (41.7%)"
+    if (!weighted) for (const [a, b] of p.sents) { const t = p.text.slice(a, b), h = OFN.exec(t); if (!h || QUOTED.test(t)) continue; const rest = t.slice(h[0].length), cut = rest.search(/\bof (?:whom|which|these|them|those)\b|;/i), seen = [];
+      for (const m of (cut < 0 ? rest : rest.slice(0, cut)).matchAll(IT)) { const n = toNumber(m[1]), v = parseFloat(m[3].replace(',', '.')); if (/\b(?:of|out|and)\b/i.test(m[2]) || /^(?:women|men|girls|boys|females?|males?)\s/i.test(m[2])) continue; if (!seen.some(z => Math.abs(n / z * 100 - v) < 1)) go(m[1], h[1], m[3], a + h[0].length + m.index + m[0].indexOf(m[1]), m[0].length - m[0].indexOf(m[1])); seen.push(n); } }
     if (!weighted) for (const m of p.text.matchAll(D)) go(m[2], m[1], m[3], m.index, m[0].length);
     for (const m of p.text.matchAll(B)) go(m[2], m[3], m[1], m.index, m[0].length);
     for (const m of p.text.matchAll(C)) if (restates(m, m[4])) go(m[1], m[2], m[4], m.index, m[0].length);

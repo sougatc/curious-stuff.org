@@ -290,7 +290,8 @@ export function matchCitations(doc, refs, cit) {
     if (/(?:\bv\.?|\bvs\.?)\s+(?:\p{Lu}[\p{L}.]*\s+)*(?:of\s+)?$/u.test(nb) || /\b(?:Board|Union|State|Republic|Battle|Siege|Treaty|Court) of\s+$/.test(nb)) continue; // the second half of a court case or an event
     (odd || !clearCite(c) ? doubtful : definite).push(c);
   }
-  const total = authorCites.length, ok = authorCites.filter(c => c.ref).length;
+  // names with a year that show no sign of being an author (events, films, lives) do not count against the match, unless there are many
+  const ok = authorCites.filter(c => c.ref).length, all = ok + mismatch.length + definite.length + doubtful.length, total = ok >= 3 && doubtful.length <= 12 ? all - doubtful.length : all;
   return { mode: 'author', coverage: total ? ok / total : 0, unmatched: definite, doubtful, mismatch, uncited, softUncited, total, ok, spelling };
 }
 
