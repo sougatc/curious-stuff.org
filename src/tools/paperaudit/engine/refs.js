@@ -17,11 +17,13 @@ function entryLines(doc) {
 }
 const startsLike = t => /^(?:\[?\d{1,3}(?:\.\]|[\].)])\s*|[\u2014\u2013_-]{2,}|["'(]?(?:(?:van|von|de|der|den|di|da|del|dos|du|la|le|el|al|bin|ibn)\s)?\p{Lu}[\p{L}'.\-]*(?:,|\s\p{Lu}|\s\(|\s(?:and|&|of|for|et)\s|\.\s|\s\/))/u.test(t) || /^\d{1,3}\s+\p{Lu}/u.test(t);
 
+const WRAPPED = new Map(), doiEnd = s => s.replace(/[.,;)\]]+$/, '').toLowerCase();
 function join(ls) {
   let t = '';
   for (const l of ls) {
     const s = l.t;
     if (!t) t = s;
+    else if (/\b10\.\d{4,9}\/\S*[a-z]-$/i.test(t) && /^[a-z]/.test(s)) { const head = t.match(/\b10\.\d{4,9}\/\S*$/)[0].slice(0, -1), tail = s.match(/^\S+/)[0]; WRAPPED.set(doiEnd(head + tail), doiEnd(head + '-' + tail)); t = t.slice(0, -1) + s; } // the hyphen may belong to the DOI, so both forms are kept
     else if (/[a-z]-$/.test(t) && /^[a-z]/.test(s) && !/https?:\S*$/.test(t)) t = t.slice(0, -1) + s;
     else if (/(?:https?:\/\/|doi\.org\/|\b10\.\d{4,9}\/|www\.|doi:\s?)\S*$/i.test(t) && !/[,;)\]]$/.test(t) && !/^(?:accessed|retrieved|last|and|or|in|on|the|archived|\(|\[|[A-Z][a-z]+(?:[ ,.]|$))/.test(s) && (/[/._\-=&?%]$/.test(t) || /^[\w%./?=&#~+-]*[\d/._=&-][\w%./?=&#~+-]*(?:[\s.,;)]|$)/.test(s)) && !(/\.$/.test(t) && /^(?:19|20)\d\d\b/.test(s))) t += s;
     else if (/[\u2013/]$/.test(t) || /[A-Za-z]-$/.test(t)) t += s;
@@ -65,7 +67,7 @@ export function acronym(s) { return s.split(/[\s/-]+/).filter(w => /^[A-Z]/.test
 export function parseEntry(raw, n) {
   let t = raw.replace(/^\[?\d{1,3}(?:\.\]|[\].)])\s*/, '').replace(/^\d{1,3}\s+(?=\p{Lu})/u, '');
   const r = { n, raw, authors: [], keys: [], year: null, suffix: '', years: [], title: '', doi: null, url: null, corporate: false };
-  const d = t.match(/\b(10\.\d{4,9}\/[^\s"<>]+)/); if (d) r.doi = d[1].replace(/[.,;)\]]+$/, '').toLowerCase();
+  const d = t.match(/\b(10\.\d{4,9}\/[^\s"<>]+)/); if (d) { r.doi = doiEnd(d[1]); if (WRAPPED.has(r.doi)) r.doi_alt = WRAPPED.get(r.doi); }
   const u = t.match(/\b(?:https?:\/\/|www\.)[^\s<>"]+/i); if (u) r.url = u[0].replace(/[.,;)\]]+$/, '');
   if (/^https?:\/\/(?:dx\.)?doi\.org/i.test(r.url || '')) r.doiUrl = true;
   // year: in brackets near the front, else first bare year near the front, else last year in the entry
@@ -114,9 +116,11 @@ export function parseReferences(doc) {
   const { style, groups } = split(doc);
   const list = []; let prev = null;
   for (const g of groups) {
-    const raw = join(g); if (raw.length < 18 || !/\p{L}{3}/u.test(raw)) continue;
+    let raw = join(g); const ends = g.slice(0, -1).map(l => l.t.match(/\b10\.(?:\d{4,9}(?:\/\S*)?)?$/)?.[0]).filter(Boolean); // a DOI that runs on to the next line has no real gap
+    for (const e of ends) { const at = raw.indexOf(e + ' '), nx = at < 0 ? '' : raw.slice(at + e.length + 1).match(/^\S*/)[0]; if (/^(?:\/|10\.$)/.test(nx) || (/[./]$|\.\d{4,9}$/.test(e) && /\d/.test(nx) && !/^(?:19|20)\d\d\b/.test(nx) && !/^https?:/.test(nx))) raw = raw.slice(0, at + e.length) + raw.slice(at + e.length + 1); }
+    if (raw.length < 18 || !/\p{L}{3}/u.test(raw)) continue;
     const num = style === 'numbered' ? Number(raw.match(/^\[?(\d{1,3})/)?.[1]) : null;
-    const r = parseEntry(raw, list.length + 1); r.num = num; r.page = g[0].page; r.lines = g.map(l => l.i);
+    const r = parseEntry(raw, list.length + 1); r.num = num; r.page = g[0].page; r.lines = g.map(l => l.i); r.doiEnds = ends;
     if (r.same && prev) { r.authors = prev.authors; r.keys = prev.keys; r.first = prev.first; r.firstKeys = prev.firstKeys; r.corporate = prev.corporate; }
     r.label = `${r.corporate ? (r.first.length > 46 ? (acronym(r.first) || r.first.slice(0, 44)) : r.first) : deaccentKeep(r.first)}${!r.corporate && r.authors.length > 2 ? ' et al.' : ''} (${r.year ? r.year + r.suffix : r.nd || 'no date'})`;
     prev = r; list.push(r);
@@ -246,6 +250,7 @@ export function matchCitations(doc, refs, cit) {
   }
   const definite = [], doubtful = [];
   for (const c of unmatched) {
+    if (/^\d/.test(c.p.text.slice(c.end)) && /^[A-Z]{3,}$/.test(c.names[0]) || new RegExp(`\\b${c.names[0].replace(/[^\p{L}]/gu, '.')}(?:19|20)\\d{2}\\d{3,}`, 'u').test(c.p.text.slice(Math.max(0, c.idx - 4), c.end + 14))) continue; // a trial or case number
     const nb = c.p.text.slice(Math.max(0, c.idx - 24), c.idx), na = c.p.text.slice(c.end, c.end + 14);
     if (/[\/_]\d|[A-Z]{2,}[\/-]$|\b(?:registration|registry|approval|protocol|reference|ref|no|number|grant|trial)\b[^.;]{0,16}$/i.test(nb) || /^\s*[\/_-]\s*\d/.test(na) || /^[A-Z]{3,}[\/ -]?$/.test(c.names[0]) && /^[\/-]/.test(na)) continue; // a registration number, not a citation
     if (/\b(?:University|College|Institute|School|Hospital|IIT|Committee|Board)\b/.test(c.names.join(' ')) && /\b(?:ethic|approv|clear(?:ed|ance)|committee|IRB|IEC|thesis|dissertation|PhD)\b/i.test(c.p.text.slice(Math.max(0, c.idx - 160), c.end + 80))) continue;

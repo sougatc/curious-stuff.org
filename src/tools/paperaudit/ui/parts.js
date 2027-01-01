@@ -6,9 +6,10 @@ export const tier = t => h('span', { class: `pa-tier t${t}`, tip: 'tier' + t }, 
 export const BASIS = { deterministic: 'Exact', schema_match: 'Pack match', review_prompt: 'Prompt', needs_check: 'Needs a check', parser_degraded: 'Held back', live_record: 'DOI record' };
 export const ruleTip = (id, verify) => { const r = RULES[id]; return { title: `${id}: ${r.title}`, meaning: r.meaning, calc: r.calculation, sure: r.accuracy_and_limits, verify }; };
 export const panel = (title, tip, ...kids) => h('section', { class: 'pa-panel' }, h('div', { class: 'pa-ph' }, h('h2', { class: 'serif' }, title), tip && info(tip, title.toLowerCase())), ...kids);
+export const heads = list => list.map(([x, tip]) => h('span', null, h('span', { class: 'pa-ht', tip }, x)));
 export const none = t => h('p', { class: 'pa-none' }, t);
 export const fkey = f => `${f.rule_id}|${(f.snippet_verbatim || f.observed_gap).slice(0, 70)}`;
-export const pageBtn = (app, page, quote, label) => page == null ? h('span', { class: 'pa-loc' }, '') : h('button', { type: 'button', class: 'pa-link mono', on: { click: () => app.openPage(page, quote) }, 'aria-label': `Open page ${app.lab(page)}` }, label || 'p. ' + app.lab(page));
+export const pageBtn = (app, page, quote, label) => page == null ? h('span', { class: 'pa-loc' }, '') : h('button', { type: 'button', class: 'pa-link mono', on: { click: () => app.openPage(page, quote) }, tip: label ? 'seePage' : null, 'aria-label': label ? `${label}, page ${app.lab(page)}` : `Open page ${app.lab(page)}` }, label || 'p. ' + app.lab(page));
 
 export function findings(app, list, { tabs = true, title = 'Findings', tip = 'findings', empty = 'The rules found nothing to raise here. That is not a certificate; it only means these checks did not fire.' } = {}) {
   let mode = 'all'; const wrap = h('section', { class: 'pa-ledger' });
@@ -17,9 +18,9 @@ export function findings(app, list, { tabs = true, title = 'Findings', tip = 'fi
     const rev = app.reviews(), pend = list.filter(f => !rev[fkey(f)]).length, show = list.filter(f => mode === 'all' || mode === f.tier || (mode === 'pending' && !rev[fkey(f)]));
     const tab = (k, l, n, t) => h('button', { type: 'button', class: mode === k ? 'on' : '', 'aria-pressed': String(mode === k), tip: t, on: { click: () => { mode = k; draw(); wrap.querySelector('.pa-tabs .on')?.focus(); } } }, `${l} ${n}`);
     wrap.replaceChildren(
-      h('div', { class: 'pa-sh' }, h('h2', { class: 'serif' }, title, ' ', info(tip, title.toLowerCase())), tabs && list.length ? h('div', { class: 'pa-tabs', role: 'group', 'aria-label': 'Filter findings' }, tab('all', 'All', count.all), tab('A', 'Tier A', count.A, 'tierA'), tab('B', 'Tier B', count.B, 'tierB'), tab('C', 'Tier C', count.C, 'tierC'), tab('pending', 'Pending', pend, 'review')) : null),
+      h('div', { class: 'pa-sh' }, h('h2', { class: 'serif' }, title, ' ', info(tip, title.toLowerCase())), tabs && list.length ? h('div', { class: 'pa-tabs', role: 'group', 'aria-label': 'Filter findings' }, tab('all', 'All', count.all, 'findings'), tab('A', 'Tier A', count.A, 'tierA'), tab('B', 'Tier B', count.B, 'tierB'), tab('C', 'Tier C', count.C, 'tierC'), tab('pending', 'Pending', pend, 'review')) : null),
       !list.length ? none(empty) : h('div', { class: 'pa-table' },
-        h('div', { class: 'pa-row pa-th meta-label', 'aria-hidden': 'true' }, h('span', null, 'Rule'), h('span', null, 'Tier'), h('span', null, 'Where'), h('span', null, 'What we found'), h('span', null, 'Basis'), h('span', null, 'Your review')),
+        h('div', { class: 'pa-row pa-th meta-label', role: 'group', 'aria-label': 'Column headings' }, ...heads([['Rule', 'colRule'], ['Tier', 'colTier'], ['Where', 'colWhere'], ['What we found', 'colFound'], ['Basis', 'basis'], ['Your review', 'review']])),
         show.length ? show.map(f => row(app, f, draw)) : none('Nothing in this group.')));
   };
   wrap.redraw = draw; draw(); return wrap;

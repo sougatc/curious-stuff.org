@@ -14,7 +14,7 @@ export function fromOpenAlex(w) {
 }
 
 export async function lookup(res, { fetchImpl = (...a) => fetch(...a), key = '', onProgress = () => {}, signal, wait = 220 } = {}) {
-  const own = res.paper.doi, dois = uniq([own, ...res.references.map(r => r.doi)].filter(d => d && /^10\.\d{4,9}\/\S{2,}$/.test(d))), rec = {}, log = { crossref: { asked: 0, found: 0, missing: 0, failed: 0 }, openalex: { asked: 0, found: 0, failed: 0 } };
+  const alt = new Map(res.references.filter(r => r.doi && r.doi_alt).map(r => [r.doi, r.doi_alt])), own = res.paper.doi, dois = uniq([own, ...res.references.map(r => r.doi)].filter(d => d && /^10\.\d{4,9}\/\S{2,}$/.test(d))), rec = {}, log = { crossref: { asked: 0, found: 0, missing: 0, failed: 0 }, openalex: { asked: 0, found: 0, failed: 0 } };
   const total = dois.length + Math.ceil(dois.length / 40); let done = 0;
   const pause = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < dois.length; i += 40) { // OpenAlex takes many DOIs in one request
@@ -23,17 +23,21 @@ export async function lookup(res, { fetchImpl = (...a) => fetch(...a), key = '',
       const u = `${HOSTS[1]}/works?filter=doi:${part.map(encodeURIComponent).join('|')}&per-page=50&select=id,doi,title,publication_year,is_retracted,referenced_works,funders,awards${key ? '&api_key=' + encodeURIComponent(key) : ''}`;
       const r = await fetchImpl(u, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(String(r.status));
       for (const w of (await r.json()).results || []) { const d = clean(w.doi); if (part.includes(d)) { (rec[d] ||= {}).openalex = fromOpenAlex(w); log.openalex.found++; } }
-    } catch { log.openalex.failed += part.length; }
+    } catch { // the shared daily allowance may be used up; single records are free
+      for (const d of part) { if (signal?.aborted) break; try { const r = await fetchImpl(`${HOSTS[1]}/works/doi:${encodeURIComponent(d)}?select=id,doi,title,publication_year,is_retracted,referenced_works,funders,awards${key ? '&api_key=' + encodeURIComponent(key) : ''}`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (r.status === 404) continue; if (!r.ok) throw new Error(String(r.status)); (rec[d] ||= {}).openalex = fromOpenAlex(await r.json()); log.openalex.found++; await pause(wait / 2); } catch { log.openalex.failed += part.length - part.indexOf(d); break; } }
+    }
     onProgress(++done, total);
   }
   for (const d of dois) { // Crossref allows five single lookups a second, one at a time
     if (signal?.aborted) break; log.crossref.asked++;
-    for (let t = 0; t < 2; t++) try {
-      const r = await fetchImpl(`${HOSTS[0]}/works/${encodeURIComponent(d)}`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    for (let t = 0, form = d; t < 2; t++) try {
+      const r = await fetchImpl(`${HOSTS[0]}/works/${encodeURIComponent(form)}`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (r.status === 404 && alt.has(d) && form === d) { form = alt.get(d); t = -1; await pause(wait); continue; } // broken over a line: try it with the hyphen
+      if (r.status === 404 && alt.has(d)) { log.crossref.unsure = (log.crossref.unsure || 0) + 1; break; } // never called missing
       if (r.status === 404) { (rec[d] ||= {}).missing = true; log.crossref.missing++; break; }
       if (r.status === 429 && !t) { await pause(3000); continue; }
       if (!r.ok) throw new Error(String(r.status));
-      (rec[d] ||= {}).crossref = fromCrossref((await r.json()).message || {}); log.crossref.found++; break;
+      (rec[d] ||= {}).crossref = { ...fromCrossref((await r.json()).message || {}), ...(form !== d ? { doi: form } : {}) }; log.crossref.found++; break;
     } catch { if (t || signal?.aborted) { log.crossref.failed++; break; } await pause(wait); }
     onProgress(++done, total); await pause(wait);
   }

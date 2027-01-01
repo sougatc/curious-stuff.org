@@ -293,12 +293,13 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   doc.affiliations = uniq(aff.filter(a => !/\bPress\b/.test(a) && !doc.title.includes(a))).slice(0, 8);
   let d = rawFront.match(/\b10\.\d{4,9}\/[^\s"<>,;]+/); for (const x of rawFront.matchAll(/\b10\.\d{4,9}\/[^\s"<>,;]+/g)) if (d && x[0].toLowerCase().startsWith(d[0].toLowerCase().replace(/[.)]+$/, '')) && x[0].length > d[0].length) d = x;
   const sp = rawFront.match(/\b10\.\d{4,9}\/\S*[./]\s\d{3,}\b/);
-  doc.doiPrinted = sp ? sp[0] : d ? d[0].replace(/[.)\]]+$/, '') : null;
+  const wrapped = sp && /\n/.test(sp[0]); // a line break is layout, not a printing error
+  doc.doiPrinted = wrapped ? sp[0].replace(/\s/g, '') : sp ? sp[0] : d ? d[0].replace(/[.)\]]+$/, '') : null;
   doc.doi = doc.doiPrinted ? doc.doiPrinted.replace(/\s/g, '').replace(/[.)\]]+$/, '').toLowerCase() : null;
   const ys = [...rawFront.slice(0, 4000).matchAll(/(?:\u00a9|\(c\)|copyright|published(?: online)?|accepted|received|vol(?:ume|\.)?|issue|,|\(|\/)[^\n]{0,40}?\b(19[5-9]\d|20[0-4]\d)\b/gi)].map(m => Number(m[1]));
   const refYears = [...(doc.refSection?.paras.map(p => p.text).join(' ') || '').matchAll(/\b(19[5-9]\d|20[0-4]\d)\b/g)].map(m => Number(m[1]));
   doc.year = ys.length ? Math.max(...ys) : refYears.length ? Math.max(...refYears) : null;
-  const jl = rawFront.split('\n').find(l => /\b(?:journal|quarterly|review|studies|bulletin|proceedings|annals|economic and political weekly|working paper)\b/i.test(l) && l.length < 130 && !doc.title.includes(l) && /\b(?:vol|no\.|\d{1,3}\s*\(|issn|\d{4})/i.test(l));
+  const jl = rawFront.split('\n').find(l => /\b(?:journal|quarterly|review|studies|bulletin|proceedings|annals|economic and political weekly|working paper)\b/i.test(l) && l.length < 130 && !/^\(|^[a-z]|\(e\.g\.|et al|[a-z] \d{4}[,;)]/.test(l.trim()) && !doc.title.includes(l) && /\b(?:vol|no\.|\d{1,3}\s*\(|issn|\d{4})/i.test(l));
   doc.journal = jl ? jl.replace(/\s+/g, ' ').trim().slice(0, 130) : null;
   const kw = doc.paras.find(p => p.cat === 'keywords');
   doc.keywords = kw ? kw.text.split(/\s*[;,|\u00b7\u2022]\s*/).map(s => s.replace(/\.$/, '').trim()).filter(s => s.length > 2 && s.length < 60).slice(0, 15) : [];
