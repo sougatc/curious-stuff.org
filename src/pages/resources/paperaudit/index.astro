@@ -1,0 +1,20 @@
+---
+// PaperAudit: a transparency and replicability check for humanities and social science papers, a full-screen tool.
+// Markup, styles and script live in src/tools/paperaudit/. Reference data is in public/data/paperaudit/ and
+// pdf.js (self-hosted) in public/vendor/paperaudit/. Papers are read in the browser and never uploaded.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import markup from '../../../tools/paperaudit/paperaudit.markup.html?raw';
+import '../../../tools/paperaudit/paperaudit.css';
+---
+<BaseLayout
+  title="PaperAudit: check a research paper's evidence, line by line"
+  description="PaperAudit reads a humanities or social science paper in your browser and lists the gaps anyone can check: sums, sources, data, funding and scope. Papers never leave your device."
+  image="/images/og/paperaudit.jpg"
+  imageAlt="PaperAudit: check a research paper's evidence, line by line"
+  app
+>
+  <div id="paperaudit-root" data-base="/data/paperaudit/" data-vendor="/vendor/paperaudit/" data-brand="/images/brand/" set:html={markup} />
+</BaseLayout>
+<script>
+  import '../../../tools/paperaudit/paperaudit.js';
+</script>

@@ -2,6 +2,12 @@
 
 All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM-YYYY | HH:MM IST`.
 
+## `v2.1.0 | 02-01-2027 | 02:30 IST`
+- **New tool: PaperAudit (first draft)** at `/resources/paperaudit/`: checks a humanities or social science paper for gaps anyone can verify, and shows the page, the quote and how to check each one. It runs in the browser; papers are never uploaded. Page in `src/pages/resources/paperaudit/`, code in `src/tools/paperaudit/`, reference data in `public/data/paperaudit/`, pdf.js 6.5.438 (Apache-2.0) self-hosted in `public/vendor/paperaudit/` and loaded only when a PDF is opened.
+- **Resources:** a PaperAudit card, marked as a draft. Share image and square twin: `paperaudit.jpg`.
+- **Content-Security-Policy:** `api.crossref.org` and `api.ror.org` added to the allowed connections, for live checks the reader asks for.
+- **Privacy policy and About:** what PaperAudit does with papers and what a live check sends.
+
 ## `v2.0.17 | 23-12-2026 | 06:15 IST`
 - **ScholarSky 3.4.3** (scholarsky PR 14): "Check in Scilit" links are on. 5,840 journal cards and 10,567 scholar cards link to the same record on Scilit (run by MDPI), from `public/data/scholarsky/scilit-links.json` (page ids only, not CC0). No Scilit figures are shown or used in any number, list or order.
 - **"What's new in ScholarSky":** a 23 Dec entry for the links, moved out of Coming next, which is now empty.

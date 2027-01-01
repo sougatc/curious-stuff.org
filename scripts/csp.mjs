@@ -28,6 +28,8 @@ const HOSTS = {
   downloads: ['https://cdnjs.cloudflare.com'],
   // OpenAlex free API (no key): ScholarSky looks up searches its own files cannot answer.
   openalex: ['https://api.openalex.org'],
+  // PaperAudit: optional live checks of a paper's DOIs (Crossref) and institutions (ROR). Runs only when the reader asks.
+  paperaudit: ['https://api.crossref.org', 'https://api.ror.org'],
 };
 
 function walk(dir) {
@@ -70,7 +72,7 @@ const policy = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${HOSTS.analyticsImg.join(' ')}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${HOSTS.analyticsConnect.join(' ')} ${HOSTS.downloads.join(' ')} ${HOSTS.openalex.join(' ')}`,
+  `connect-src 'self' ${HOSTS.analyticsConnect.join(' ')} ${HOSTS.downloads.join(' ')} ${HOSTS.openalex.join(' ')} ${HOSTS.paperaudit.join(' ')}`,
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

@@ -1,5 +1,16 @@
 [
   {
+    "slug": "paperaudit",
+    "title": "PaperAudit",
+    "type": "Tool",
+    "status": "Draft",
+    "statusShape": "○",
+    "license": "MIT · rule packs CC BY 4.0",
+    "version": "v0.1.0 draft",
+    "summary": "Checks a humanities or social science paper for gaps anyone can verify: sums that do not add up, missing sources and data, undeclared funding, and claims that go further than the sample. Every finding shows the page, the quote and how to check it. Papers are read in your browser and never uploaded.",
+    "toolUrl": "/resources/paperaudit/"
+  },
+  {
     "slug": "scholarsky",
     "title": "ScholarSky",
     "type": "Tool",
