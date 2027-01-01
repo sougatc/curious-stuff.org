@@ -110,6 +110,8 @@ export function countPercent(doc) {
   const A = new RegExp(`\\b(${NUM}|${NUMWORD})\\s+(?:out\\s+)?of\\s+(?:the\\s+|all\\s+|our\\s+)?(${NUM}|${NUMWORD})\\b([^.;%()]{0,40}?)\\(?\\s*(?:or\\s+|i\\.e\\.,?\\s+)?(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)`, 'giu');
   const B = new RegExp(`(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)\\s*[(,]\\s*(?:i\\.e\\.,?\\s+|or\\s+)?(${NUM})\\s*(?:\\/|out of|of)\\s*(?:the\\s+)?(${NUM})\\b`, 'giu');
   const C = new RegExp(`\\b(${NUM})\\s*\\/\\s*(${NUM})()\\s*[,;(=]?\\s*\\(?(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?%`, 'giu');
+  // "Of the 48 students, 30 (62.5%)": only with the percentage alone in brackets right after the count, and never in a weighted survey
+  const D = new RegExp(`(?:^|[.;:]\\s+|\\bthat\\s+)Of\\s+(?:the\\s+|all\\s+|our\\s+|these\\s+|those\\s+)*(${NUM}|${NUMWORD})\\s+[^.;%()\\d,]{3,50},\\s*(?:only\\s+|about\\s+|just\\s+)?(${NUM}|${NUMWORD})\\s*(?:\\p{L}+\\s*)?\\(\\s*(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)\\s*\\)`, 'giu'), weighted = doc.paras.some(p => /\bweight(?:ed|ing|s)\b|\bvalid (?:per ?cent|n|responses)\b/i.test(p.text));
   for (const p of doc.paras) {
     if (p.cat === 'notes') continue;
     const go = (x, n, q, idx, len) => {
@@ -122,6 +124,7 @@ export function countPercent(doc) {
     // only when the percentage restates the count: in brackets, after "or" or "that is", or set off by commas
     const restates = (m, q) => { const upto = m[0].slice(0, m[0].lastIndexOf(q)), post = p.text.slice(m.index + m[0].length); return /\(\s*(?:or|i\.e\.,?|that is,?)?\s*$/.test(upto) ? /^\s*(?:[),;]|of (?:the |our |all )?(?:sample|total|all|respondents|participants|them)\b)/i.test(post) : /(?:\bor|\bi\.e\.,?|\bthat is,?)\s+$/i.test(upto) ? !/^\s*of (?!(?:the |our |all )?(?:sample|total|all|respondents|participants|them)\b)/i.test(post) : /[,=]\s*$/.test(upto) && /^\s*[),;.]/.test(post); };
     for (const m of p.text.matchAll(A)) if (restates(m, m[4]) && !/\d/.test(m[3]) && !/\b(?:while|and|but|whereas)\b/i.test(m[3])) go(m[1], m[2], m[4], m.index, m[0].length);
+    if (!weighted) for (const m of p.text.matchAll(D)) go(m[2], m[1], m[3], m.index, m[0].length);
     for (const m of p.text.matchAll(B)) go(m[2], m[3], m[1], m.index, m[0].length);
     for (const m of p.text.matchAll(C)) if (restates(m, m[4])) go(m[1], m[2], m[4], m.index, m[0].length);
   }
