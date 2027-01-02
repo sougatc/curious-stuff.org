@@ -4,10 +4,11 @@ import { readPdf } from './engine/pdf.js';
 import { h, fill, icon, info, ist, num, plural, setTips, short, tipId } from './ui/dom.js';
 import { TIPS } from './ui/tips.js';
 import { startTips } from './ui/tip.js';
-import { TABS, overview, data as dataTab, rep, fund, refs, source, words, reach } from './ui/sections.js';
+import { TABS, overview, data as dataTab, rep, fund, refs, source, words, reach, lookupPanel } from './ui/sections.js';
 import { report, journalRows, checkReport, toJson, toMarkdown, aiPrompt, packName } from './ui/report.js';
 import { reportPdf } from './ui/pdfreport.js';
 import { guide, nextStep } from './ui/guide.js';
+import { forLanguage } from './ui/lang.js';
 import { fkey, tier } from './ui/parts.js';
 import { feedbackLink } from './ui/feedback.js';
 import { mountJournal, journalReady } from './ui/journal.js';
@@ -19,7 +20,7 @@ import { grade } from './ocr/grade.js';
 const root = document.getElementById('paperaudit'), $ = id => document.getElementById(id);
 const url = (a, d) => new URL(root.dataset[a] || d, document.baseURI).href.replace(/\/?$/, '/');
 const BASE = url('base', 'data/'), VENDOR = url('vendor', 'vendor/');
-const PAGES = { overview, data: dataTab, rep, fund, refs, source, words, reach, report };
+const PAGES = forLanguage({ overview, data: dataTab, rep, fund, refs, source, words, reach, report }, lookupPanel);
 const ERR = {
   no_text: ['This PDF has little or no text to read', 'You can paste the text instead. We have not checked anything, so this is not a clean result.'],
   password: ['This PDF is locked', 'Open it with its password, save a copy without one, and try again. Nothing was checked.'],
@@ -203,7 +204,7 @@ async function viewer(a, page, quote) {
 addEventListener('beforeprint', () => { if (cur && !document.documentElement.classList.contains('pa-printing')) printAll(cur); });
 function printAll(a) {
   hideTip(); const all = h('div', { class: 'pa-printall' }), keep = new Set(a.open); a.open = new Set(a.res.findings.map(f => f.id));
-  all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), overview(a), dataTab(a), rep(a), fund(a), refs(a), source(a), words(a), reach(a), report(a));
+  all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), ...Object.values(PAGES).map(f => f(a)));
   for (const l of [...all.querySelectorAll('.pa-ledger')].slice(1)) l.remove(); // each finding once
   a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const de = document.documentElement, was = de.dataset.theme; if (was === 'dark') de.dataset.theme = 'light'; const end = () => { all.remove(); if (was) de.dataset.theme = was; document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); try { const c = new CSSStyleSheet(); c.replaceSync(`@page { @bottom-left { content: "PaperAudit | ${a.res.result_id}"; font: 9pt sans-serif; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt sans-serif; } }`); document.adoptedStyleSheets = [...document.adoptedStyleSheets, c]; addEventListener('afterprint', () => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(x => x !== c); }, { once: true }); } catch { /* an older browser prints without them */ }
   return end;

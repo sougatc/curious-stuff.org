@@ -3,6 +3,7 @@ import { buildDocument, textToPages } from './document.js';
 import { parseReferences, parseCitations, matchCitations } from './refs.js';
 import { runRules } from './rules.js';
 import { RULES, DIMENSIONS } from './catalogue.js';
+import { detectLanguage, scopeOf, allowed, limitStats } from './lang.js';
 import { sha256, sha256Bytes, stableJson, uniq, escRe } from './text.js';
 
 export const ENGINE_VERSION = '0.1.0';
@@ -47,6 +48,7 @@ export function audit(input, data, opts = {}) {
   if (doc.chars < 40) throw new PaperError(input.kind === 'pdf' ? 'no_text' : 'empty', 'No text could be read.');
   if (doc.kind === 'pdf' && cpp < MIN_CHARS) throw new PaperError('no_text', 'This PDF has almost no text that can be read.');
   if (doc.chars < 1200) throw new PaperError('too_short', 'This is too short to be a paper.');
+  doc.lang = detectLanguage(doc);
   const detected = detectPacks(doc, data.packs), active = uniq(opts.packs || detected).sort();
   const packs = data.packs.filter(p => active.includes(p.pack_id));
   step('match', { title: doc.title, pages: doc.pageCount || null, characters: doc.chars, packs: active }); const refs = parseReferences(doc), cit = parseCitations(doc, refs), match = matchCitations(doc, refs, cit), gate = parserGate(doc, refs, match);
@@ -60,8 +62,8 @@ export function audit(input, data, opts = {}) {
 }
 
 export function finish(x) {
-  const { doc, refs, gate, stats, active, detected, data, meta } = x;
-  const all = x.findings.concat(meta?.findings || []);
+  const { doc, refs, gate, active, detected, data, meta } = x, scope = scopeOf(doc.lang?.code || 'en'), stats = limitStats(x.stats, scope);
+  const all = x.findings.concat(meta?.findings || []).filter(f => allowed(scope, f)); // only checks that work in the paper's language
   const order = { A: 0, B: 1, C: 2 }, ids = Object.keys(RULES);
   all.sort((a, b) => order[a.tier] - order[b.tier] || ids.indexOf(a.rule_id) - ids.indexOf(b.rule_id) || (a.pages[0] ?? 999) - (b.pages[0] ?? 999) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const seen = new Map();
@@ -84,7 +86,7 @@ export function finish(x) {
   const result_id = `PA-${d.slice(0, 4)}-${d.slice(5, 7)}${d.slice(8, 10)}-${audit_key.slice(0, 8).toUpperCase()}`;
   const counts = { A: 0, B: 0, C: 0 }; for (const f of findings) counts[f.tier]++;
   const dims = DIMENSIONS.map(k => { const fs = findings.filter(f => f.dimension_id === k.id); return { id: k.id, name: k.name, tab: k.tab, A: fs.filter(f => f.tier === 'A').length, B: fs.filter(f => f.tier === 'B').length, C: fs.filter(f => f.tier === 'C').length, rules: Object.values(RULES).filter(r => r.dim === k.id).length }; });
-  const paper = { title: doc.title, authors: doc.authors, affiliations: doc.affiliations, journal: doc.journal, year: doc.year, doi: doc.doi, doi_printed: doc.doiPrinted, pages: doc.pageCount, page_labels: doc.pageCount ? [doc.label(1), doc.label(doc.pageCount)] : null, reference_count: refs.list.length, reference_style: refs.style, canonical_text_sha256: doc.canonical_text_sha256, layout_sha256: doc.layout_sha256, simhash: doc.simhash, characters: doc.chars, decimal_comma: doc.commaDecimal };
+  const paper = { title: doc.title, authors: doc.authors, affiliations: doc.affiliations, journal: doc.journal, year: doc.yearPrinted, doi: doc.doi, doi_printed: doc.doiPrinted, pages: doc.pageCount, page_labels: doc.pageCount ? [doc.label(1), doc.label(doc.pageCount)] : null, reference_count: refs.list.length, reference_style: refs.style, canonical_text_sha256: doc.canonical_text_sha256, layout_sha256: doc.layout_sha256, simhash: doc.simhash, characters: doc.chars, decimal_comma: doc.commaDecimal, language: { ...scope, ...(doc.lang?.also ? { also: doc.lang.also } : {}) } };
   const reflist = refs.list.map(r => ({ n: r.n, num: r.num ?? null, label: r.label, title: r.title, year: r.year, doi: r.doi, ...(r.doi_alt ? { doi_alt: r.doi_alt } : {}), url: r.url, page: r.page, cites: r.cites?.length || 0, pages: uniq((r.cites || []).map(c => doc.pageOf(c.p, c.idx)).filter(v => v != null)), cls: r.src?.cls, orientation: r.src?.orientation, why: r.src?.why, basis: r.src?.basis || '', text: r.raw.slice(0, 400), live: meta?.byRef?.[r.n] || null }));
   const locked = { paper, parser: { confidence_pct: gate.score, tier_a_allowed: gate.tierA, notes: gate.notes, footnote_route: gate.footnotes, chars_per_page: doc.charsPerPage, ...(doc.ocr ? { scan: { level: doc.ocr.grade.level, label: doc.ocr.grade.label, expected: doc.ocr.grade.expected, unsure_share: doc.ocr.grade.unsure, pages_read: doc.ocr.pages.length, corrected_by_reader: !!doc.ocr.corrected } } : {}) }, findings, counts, dimensions: dims };
   return { schema: 'paperaudit-report/1', result_id, audit_key, revision: meta ? 2 : 1, findings_sha256: sha256(stableJson(locked)), manifest, packs: { active, detected, coverage: active.some(a => !/^global/.test(a)) ? 'country_pack' : 'global_only' }, ...locked, stats: clean(stats), references: reflist, network: meta?.network || null, _x: x };

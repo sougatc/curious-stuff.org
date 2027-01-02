@@ -1,5 +1,6 @@
 // Shows what is happening to a paper while it is read and checked. Every line comes from a real step; nothing is timed or made up.
 import { h, fill, num, plural } from './dom.js';
+import { checksWord, limited } from './langtext.js';
 export const size = b => b < 1e6 ? `${num(Math.max(1, Math.round(b / 1e3)))} KB` : `${(b / 1e6).toFixed(1)} MB`;
 export const secs = ms => ms < 950 ? 'under a second' : ms < 90e3 ? plural(Math.round(ms / 1e3), 'second') : plural(Math.round(ms / 6e4), 'minute');
 export const words = r => (r._x?.doc.mainText.match(/\S+/g) || []).length;
@@ -36,7 +37,7 @@ export function livePanel(el) {
 // above the report: what just happened to the file, and how well it was read if that matters
 export function sessionLine(a) {
   const s = a.session, w = a.grade && !a.res.parser.scan && textWarning(a.grade), fix = a.correct && a.res.parser.scan; /* a recognised scan already has its own note on this screen */ if (!s && !w && !fix) return null;
-  return h('div', null, s && h('p', { class: 'pl-line' }, h('b', null, '✓ What just happened: '), `we opened ${a.name}, read ${s.pages ? plural(s.pages, 'page') + ' and ' : ''}${plural(s.words, 'word')}, and ran all twelve checks${s.refs ? `, with ${plural(s.refs, 'reference')} compared,` : ''} in ${secs(s.ms)}. The file did not leave this device.`),
+  return h('div', null, s && h('p', { class: 'pl-line' }, h('b', null, '✓ What just happened: '), `we opened ${a.name}, read ${s.pages ? plural(s.pages, 'page') + ' and ' : ''}${plural(s.words, 'word')}, and ${checksWord(a.res)}${s.refs && !limited(a.res) ? `, with ${plural(s.refs, 'reference')} compared,` : ''} in ${secs(s.ms)}. The file did not leave this device.`),
     fix && h('div', { class: 'pl-read' }, h('p', null, h('button', { type: 'button', class: 'btn-secondary', on: { click: () => a.correct() } }, 'See and correct what was read'), h('span', { class: 'pa-muted pa-small' }, a.res.parser.scan.corrected_by_reader ? 'This report uses the words as you corrected them, so it has its own ID.' : 'Shows each page beside the words read from it. A corrected paper is checked again and gets a new ID.'))),
     w && h('div', { class: 'pl-read' }, warnBox(w), a.reread && h('p', null, h('button', { type: 'button', class: 'btn-secondary', on: { click: () => a.reread() } }, 'Read it again from the page pictures'), h('span', { class: 'pa-muted pa-small' }, 'This takes a few seconds for each page and makes a new report.'))));
 }

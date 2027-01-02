@@ -1,5 +1,6 @@
 // Arithmetic and statistics checks.
 import { NUM, NUMWORD, toNumber, round, uniq } from './text.js';
+import { points } from './lang.js';
 
 const PCT = /(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:%|per\s?cent\b|percent\b)/gi;
 const UNIT = "(?:respondents?|participants?|interviewees?|informants?|interlocutors?|students?|women|men|people|persons|individuals|adults|youths?|children|households?|teachers?|workers?|farmers?|voters?|patients?|scholars?|households|families|employees|users|girls|boys|mothers|migrants|citizens|subjects|officials|activists|journalists|leaders|members|undergraduates|graduates|villagers|residents|schools|firms|companies|articles|documents|tweets|posts|cases|speeches|judgments|interviews|responses|questionnaires|observations)";
@@ -216,7 +217,7 @@ export function pChecks(doc) {
     ['chi', new RegExp(`(?:\\u03c7\\s?2|\\u03c7\\u00b2|\\u03a7\\u00b2|\\u03c7|chi-?\\s?squared?|\\bX2|X\\u00b2)(?:\\[\\^2\\])?\\s*\\(\\s*(\\d+)\\s*(?:[,;]\\s*[Nn]\\s*=\\s*[\\d,]+\\s*)?\\)\\s*=\\s*${V}${P}`, 'gi')],
     ['r', new RegExp(`\\br\\s*\\(\\s*(\\d+)\\s*\\)\\s*=\\s*${V}${P}`, 'g')], ['z', new RegExp(`\\b[zZ]\\s*=\\s*${V}${P}`, 'g')]
   ];
-  for (const p of doc.paras) for (const [k, re] of pats) for (const m of p.text.matchAll(re)) {
+  for (const p of doc.paras) for (const [k, re] of pats) for (const m of points(doc, p.text).matchAll(re)) {
     const g = m.slice(1), ptxt = g.pop(), op = g.pop(), vtxt = g.pop().replace(/[\u2212\u2013]/, '-').replace(/\s/g, ''), v = Math.abs(Number(vtxt)), d = (vtxt.split('.')[1] || '').length, h = 0.5 * 10 ** -d;
     const df = g.map(x => Number(String(x).replace(/,/g, ''))), f = x => k === 't' ? pT(x, df[0]) : k === 'F' ? pF(x, df[0], df[1]) : k === 'chi' ? pChi(x, df[0]) : k === 'r' ? pR(Math.min(0.9999, x), df[0]) : pZ(x);
     if (!Number.isFinite(v) || df.some(x => !(x > 0))) continue;
@@ -234,8 +235,8 @@ export function pChecks(doc) {
 export function impossible(doc) {
   const out = [];
   for (const p of doc.paras) {
-    for (const m of p.text.matchAll(/(?<![\p{L}\d])[pP]\s*=\s*([1-9]\d*\.\d+|[2-9])(?![\d%])/gu)) if (Number(m[1]) > 1) out.push({ p, s: m.index, e: m.index + m[0].length, why: `p = ${m[1]} is above 1, which a probability cannot be.` });
-    for (const m of p.text.matchAll(/(?<![\p{L}\d])r\s*(?:\(\d+\))?\s*=\s*[-\u2212]?([1-9]\d*\.\d+)(?![\d%])/gu)) if (Number(m[1]) > 1 && Number(m[1]) < 100) out.push({ p, s: m.index, e: m.index + m[0].length, why: `r = ${m[1]} is above 1, which a correlation cannot be.` });
+    for (const m of points(doc, p.text).matchAll(/(?<![\p{L}\d])[pP]\s*=\s*([1-9]\d*\.\d+|[2-9])(?![\d%])/gu)) if (Number(m[1]) > 1) out.push({ p, s: m.index, e: m.index + m[0].length, why: `p = ${m[1]} is above 1, which a probability cannot be.` });
+    for (const m of points(doc, p.text).matchAll(/(?<![\p{L}\d])r\s*(?:\(\d+\))?\s*=\s*[-\u2212]?([1-9]\d*\.\d+)(?![\d%])/gu)) if (Number(m[1]) > 1 && Number(m[1]) < 100) out.push({ p, s: m.index, e: m.index + m[0].length, why: `r = ${m[1]} is above 1, which a correlation cannot be.` });
     for (const m of p.text.matchAll(/(=|:|\bof|\bwas)\s*([-\u2212]?\d+\.\d+)\s*[%]?\s*[,;(\[]{0,2}\s*95\s?%\s*(?:CI|confidence interval)\s*[:=,]?\s*[([]?\s*([-\u2212]?\d+\.\d+)\s*%?\s*(?:,|;|to|\u2013|-)\s*([-\u2212]?\d+\.\d+)/g)) { const n = x => Number(x.replace('\u2212', '-')); const [a, lo, hi] = [n(m[2]), n(m[3]), n(m[4])]; if (lo < hi && (a < lo || a > hi)) out.push({ p, s: m.index, e: m.index + m[0].length, why: `The estimate ${m[2]} lies outside its own 95% interval (${m[3]} to ${m[4]}).` }); }
   }
   return out;

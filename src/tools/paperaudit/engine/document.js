@@ -273,7 +273,7 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
     for (const sz of sizes) {
       const run = []; for (const l of zone) { if (Math.abs(l.size - sz) < 0.6 && !(doc.scan && run.length)) run.push(l); else if (run.length && l.t.length > 2) break; }
       // on a scan the measured letter sizes wobble, so a long first line goes on into the next one when that sits closer than the line after it
-      if (doc.scan && run.length) for (let k = zone.indexOf(run[run.length - 1]); run.length < 4 && zone[k + 2]; k++) { const [u, v, w] = [zone[k], zone[k + 1], zone[k + 2]]; if (u.x2 < 0.75 * (u.pw || 595) || !(u.y - v.y < 0.8 * (v.y - w.y)) || u.y - v.y > 2 * u.size) break; run.push(v); }
+      if (doc.scan && run.length) for (let k = zone.indexOf(run[run.length - 1]); run.length < 4;) { const u = zone[k], v = zone[k + 1]; if (!v) break; const gap = u.y - v.y, w = zone.slice(k + 2).find(q => v.y - q.y > gap * 0.5); if (!w || u.x2 - u.x < 0.6 * (u.pw || 595) || gap <= 0 || gap > 0.82 * (v.y - w.y) || gap > 2.2 * u.size) break; run.push(v); k++; }
       const t = run.map(l => l.t).join(' ').replace(/\[\^[^\]]*\]/g, '');
       if (t.split(/\s+/).length >= 3) { title = t; doc.titleEnd = run[run.length - 1].i; break; }
     }
@@ -288,7 +288,7 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   const join2 = []; for (const l of between) { const q = join2[join2.length - 1]; if (q && /(?:,|\band|&|\band \p{Lu}\p{L}+|, \p{Lu}\p{L}+)$/u.test(q.t) && !INST.test(l.t) && /^\p{Lu}/u.test(l.t) && l.t.length < 80) q.t += ' ' + l.t; else join2.push({ t: l.t }); }
   for (const l of join2) {
     if (INST.test(l.t) || INST2.test(l.t) || l.t.length > 220) { if (names.length) break; continue; }
-    const parts = l.t.replace(/^by\s+/i, '').replace(/\[\^[^\]]*\]/g, ' ').replace(/\s\*\s*(?=,|$)/g, '').replace(/(\p{Ll})[\d*\u2020\u2021,]+(?=\s|,|$)/gu, '$1,').replace(/[*\u2020\u2021\u00a7\d]/g, ' ').split(/\s*(?:,|;|&|\band\b|\u00b7|\||\u2022)\s*/).map(s => s.trim()).filter(Boolean);
+    const parts = l.t.replace(/^by\s+/i, '').replace(/\[\^[^\]]*\]/g, ' ').replace(/\s\*\s*(?=,|$)/g, '').replace(/(\p{Ll})[\d*\u2020\u2021,]+(?=\s|,|$)/gu, '$1,').replace(/[*\u2020\u2021\u00a7\d]/g, ' ').split(/\s*(?:,|;|&|\band\b|\u00b7|\||\u2022)\s*/).map(s => s.trim()).filter(s => s && !/^(?:M\.? ?A|B\.? ?A|M\.? ?Sc|B\.? ?Sc|M\.? ?Phil|Ph\.? ?D|D\.? ?Phil|D\.? ?Litt|LL\.? ?[BMD]|M\.? ?D|F\.? ?R\.? ?S|I\.? ?C\.? ?S|C\.? ?I\.? ?E|Esq|Jr|Sr)\.?$/.test(s));
     const ok = parts.filter(s => NAME.test(s));
     if (ok.length && ok.length >= parts.length * 0.6) names.push(...ok); else if (names.length) break;
   }
@@ -309,6 +309,9 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   doc.year = ys.length ? Math.max(...ys) : refYears.length ? Math.max(...refYears) : null;
   const jl = rawFront.split('\n').find(l => /\b(?:journal|quarterly|review|studies|bulletin|proceedings|annals|economic and political weekly|working paper)\b/i.test(l) && l.length < 130 && !/^\(|^[a-z]|\(e\.g\.|et al|[a-z] \d{4}[,;)]/.test(l.trim()) && !doc.title.includes(l) && /\b(?:vol|no\.|\d{1,3}\s*\(|issn|\d{4})/i.test(l) && !/^(?:\[?\d+[\].]\s*)?\p{Lu}[\p{L}'\u2019-]+(?: [\p{Lu}][\p{L}'\u2019-]+)?, (?:\p{Lu}\.|\p{Lu}\p{Ll}+).*\(?\d{4}/u.test(l.trim()));
   doc.journal = jl ? jl.replace(/\s+/g, ' ').trim().slice(0, 130) : null;
+  // the year shown comes from the head of the paper or a dated note such as "published"; a year inside a citation does not count
+  const headText = lines.slice(0, stop > 0 ? stop : doc.titleEnd + 8).filter(l => l.t.length < 200 && !doc.title.includes(l.t.replace(/\s+/g, ' ').trim())).map(l => l.t).join('\n') + '\n' + (doc.journal || ''), YR = '[^\\n]{0,40}?\\b(19[5-9]\\d|20[0-4]\\d)\\b', shown = [...headText.matchAll(new RegExp('(?:^|[,(/\\s])' + YR, 'gm')), ...rawFront.slice(0, 4000).matchAll(new RegExp('(?:\u00a9|\\(c\\)|copyright|published(?: online)?|accepted|received|vol(?:ume|\\.)?|issue)' + YR, 'gi'))].map(m => Number(m[1])).filter(y => y <= (doc.year || 2100));
+  doc.yearPrinted = shown.length ? Math.max(...shown) : null;
   const kw = doc.paras.find(p => p.cat === 'keywords');
   doc.keywords = kw ? kw.text.split(/\s*[;,|\u00b7\u2022]\s*/).map(s => s.replace(/\.$/, '').trim()).filter(s => s.length > 2 && s.length < 60).slice(0, 15) : [];
   doc.commaDecimal = (rawAll.match(/\d,\d{1,2}\s?%/g) || []).length > (rawAll.match(/\d\.\d{1,2}\s?%/g) || []).length;

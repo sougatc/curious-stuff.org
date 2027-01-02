@@ -84,7 +84,7 @@ export function refs(app) {
     tabFindings(app, 'refs'),
     list.length ? h('section', { class: 'pa-block' }, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif' }, 'The reference list ', info('refList', 'the reference list')), h('div', { class: 'pa-tabs', role: 'group', 'aria-label': 'Filter references' }, tab('all', `All ${list.length}`, 'fltAll'), tab('un', `Never cited ${un.length}`, 'fltUncited'), tab('nodoi', `No DOI ${noDoi.length}`, 'fltNoDoi'), r.network && tab('flag', 'Flagged by the record', 'fltFlag'))), h('div', { class: 'pa-sh' }, h('label', { class: 'pa-lab inline' }, 'Filter ', h('input', { type: 'search', placeholder: 'Name or word', on: { input: e => { q = e.target.value.toLowerCase(); draw(); } } })), count), body) : null);
 }
-function lookupPanel(app) {
+export function lookupPanel(app) {
   const r = app.res, n = new Set([r.paper.doi, ...r.references.map(x => x.doi)].filter(Boolean)).size, net = r.network, say = h('p', { class: 'pa-say', role: 'status' });
   const keyIn = h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false' });
   const lost = net ? net.log.crossref.failed + net.log.openalex.failed : 0;

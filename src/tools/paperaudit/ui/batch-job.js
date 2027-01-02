@@ -3,6 +3,7 @@
 import { audit, textToPages, sha256Bytes } from '../engine/audit.js';
 import { readPdf } from '../engine/pdf.js';
 import { words } from './live.js';
+import { languageNote, languageLine } from './langtext.js';
 import { grade } from '../ocr/grade.js';
 const bad = code => Object.assign(new Error(code), { code });
 
@@ -35,7 +36,7 @@ export function reader({ base, vendor, worker }) {
     return { row: summary(r), fileHash, bytes: size, grade: mark, text: await pack(input) };
   };
 }
-export const summary = r => ({ result_id: r.result_id, title: r.paper.title || '', pages: r.paper.pages || null, counts: { ...r.counts }, text: r.paper.canonical_text_sha256, findings: r.findings_sha256, rules: [...new Set(r.findings.map(f => f.rule_id))], words: words(r), parser: { confidence_pct: r.parser.confidence_pct, tier_a_allowed: r.parser.tier_a_allowed, notes: r.parser.notes } });
+export const summary = r => ({ result_id: r.result_id, lang: languageLine(r), langNote: languageNote(r), title: r.paper.title || '', pages: r.paper.pages || null, counts: { ...r.counts }, text: r.paper.canonical_text_sha256, findings: r.findings_sha256, rules: [...new Set(r.findings.map(f => f.rule_id))], words: words(r), parser: { confidence_pct: r.parser.confidence_pct, tier_a_allowed: r.parser.tier_a_allowed, notes: r.parser.notes } });
 
 // ---------- the text that was read, packed small, so that a report can be opened again without the file ----------
 const through = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
