@@ -6,7 +6,8 @@ All versions follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) stamped in `DD-MM
 - **New tool: PaperAudit (first draft)** at `/resources/paperaudit/`: checks a humanities or social science paper for gaps anyone can verify, and shows the page, the quote and how to check each one. It runs in the browser; papers are never uploaded. Page in `src/pages/resources/paperaudit/`, code in `src/tools/paperaudit/`, reference data in `public/data/paperaudit/`, pdf.js 6.5.438 (Apache-2.0) self-hosted in `public/vendor/paperaudit/` and loaded on this page only, after the page has finished, so a first audit also works offline. New builds are copied in with `scripts/port-paperaudit.sh`.
 - **PaperAudit page:** a home page that explains the checks and the method, a guide on every screen, journal details (looked up only when asked), a PDF report with page numbers, and a feedback dialog that sends nothing by itself. `https://doaj.org` joins the allowed connections for the journal lookup.
 - **Resources:** a PaperAudit card, marked as a draft. Share image and square twin: `paperaudit.jpg`.
-- **Content-Security-Policy:** `api.crossref.org` added to the allowed connections, for live checks the reader asks for.
+- **Content-Security-Policy:** `api.crossref.org` added to the allowed connections, for live checks the reader asks for. `'wasm-unsafe-eval'` (WebAssembly only, not eval of text) is allowed on `/resources/paperaudit/` and its own files under `/vendor/paperaudit/`, for the reader of scanned papers; every other page keeps the stricter policy.
+- **Analytics:** PaperAudit hides the addresses of outside links from Google Analytics, because they can be a cited paper's DOI or the text of a feedback message.
 - **Privacy policy and About:** what PaperAudit does with papers and what a live check sends.
 
 ## `v2.0.17 | 23-12-2026 | 06:15 IST`

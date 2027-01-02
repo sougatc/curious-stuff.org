@@ -12,11 +12,13 @@ export function startTips(root) {
   const brief = el => !isInfo(el) && /^(?:BUTTON|A|INPUT|SELECT|SUMMARY|LABEL)$/.test(el.tagName);
   const place = el => {
     const rs = [...el.getClientRects()], r = rs.find(q => last[0] >= q.left - 2 && last[0] <= q.right + 2 && last[1] >= q.top - 2 && last[1] <= q.bottom + 2) || rs[0] || el.getBoundingClientRect();
+    // the "i" of a tile explains the figure in it, so the note goes past the whole tile; the "i" of a heading explains what is under it, so the note goes above
+    const tile = el.closest('.pa-tile')?.getBoundingClientRect(), T = tile ? Math.min(tile.top, r.top) : r.top, B = tile ? Math.max(tile.bottom, r.bottom) : r.bottom;
     const b = box.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight, bar = root.querySelector('.pa-toolbar')?.getBoundingClientRect(), top = bar && bar.bottom > 0 && !el.closest('.pa-toolbar') ? Math.max(EDGE, bar.bottom + 4) : EDGE;
     const cx = Math.max(EDGE, Math.min(vw - b.width - EDGE, r.left + r.width / 2 - b.width / 2)), cy = Math.max(top, Math.min(vh - b.height - EDGE, r.top + r.height / 2 - b.height / 2));
-    const all = [['below', cx, r.bottom + GAP], ['above', cx, r.top - GAP - b.height], ['right', r.right + GAP, cy], ['left', r.left - GAP - b.width, cy]].filter(([, x, y]) => x >= EDGE - 1 && x + b.width <= vw - EDGE + 1 && y >= top - 1 && y + b.height <= vh - EDGE + 1);
+    const all = [['below', cx, B + GAP], ['above', cx, T - GAP - b.height], ['right', r.right + GAP, cy], ['left', r.left - GAP - b.width, cy]].filter(([, x, y]) => x >= EDGE - 1 && x + b.width <= vw - EDGE + 1 && y >= top - 1 && y + b.height <= vh - EDGE + 1);
     // always below, or above when there is no room; beside it only in the side menu or when neither fits
-    const order = el.closest('.pa-side') ? ['right', 'below', 'above', 'left'] : ['below', 'above', 'right', 'left'], best = order.map(k => all.find(a => a[0] === k)).find(Boolean);
+    const order = el.closest('.pa-side') ? ['right', 'below', 'above', 'left'] : isInfo(el) && !tile ? ['above', 'right', 'below', 'left'] : ['below', 'above', 'right', 'left'], best = order.map(k => all.find(a => a[0] === k)).find(Boolean);
     const [k, x, y] = best || ['below', cx, Math.max(top, Math.min(vh - b.height - EDGE, r.bottom + GAP))];
     box.style.left = Math.round(x) + 'px'; box.style.top = Math.round(y) + 'px'; box.dataset.side = k;
     const mid = k === 'below' || k === 'above' ? r.left + r.width / 2 - x : r.top + r.height / 2 - y, lim = k === 'below' || k === 'above' ? b.width : b.height;
