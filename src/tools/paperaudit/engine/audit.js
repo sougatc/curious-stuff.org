@@ -4,7 +4,8 @@ import { parseReferences, parseCitations, matchCitations } from './refs.js';
 import { runRules } from './rules.js';
 import { readNotes } from './notes.js';
 import { RULES, DIMENSIONS } from './catalogue.js';
-import { detectLanguage, scopeOf, allowed, limitStats } from './lang.js';
+import { detectLanguage, scopeOf, allowed, limitStats, WORDS } from './lang.js';
+import { setWords } from './lang/words.js';
 import { sha256, sha256Bytes, stableJson, uniq, escRe } from './text.js';
 
 export const ENGINE_VERSION = '0.1.0';
@@ -45,11 +46,11 @@ export const STEPS = [['layout', 'Finding the title, headings and paragraphs'], 
 // input: { kind, pages } from the PDF reader, or textToPages(text). data: { packs, registry, canon, core, manifest }
 export function audit(input, data, opts = {}) {
   const step = (id, facts) => { if (opts.onStep) { const i = STEPS.findIndex(s => s[0] === id); opts.onStep({ step: id, label: STEPS[i][1], n: i + 1, of: STEPS.length, facts: facts || null }); } };
-  step('layout'); const doc = buildDocument(input), cpp = doc.charsPerPage;
+  step('layout'); setWords(null); let doc = buildDocument(input); const cpp = doc.charsPerPage;
   if (doc.chars < 40) throw new PaperError(input.kind === 'pdf' ? 'no_text' : 'empty', 'No text could be read.');
   if (doc.kind === 'pdf' && cpp < MIN_CHARS) throw new PaperError('no_text', 'This PDF has almost no text that can be read.');
   if (doc.chars < 1200) throw new PaperError('too_short', 'This is too short to be a paper.');
-  doc.lang = detectLanguage(doc);
+  const lang = detectLanguage(doc); if (WORDS[lang.code]) { setWords(WORDS[lang.code]); doc = buildDocument(input); } doc.lang = lang;
   const detected = detectPacks(doc, data.packs), active = uniq(opts.packs || detected).sort();
   const packs = data.packs.filter(p => active.includes(p.pack_id));
   step('match', { title: doc.title, pages: doc.pageCount || null, characters: doc.chars, packs: active }); const refs = parseReferences(doc), cit = parseCitations(doc, refs), match = readNotes(doc, refs, cit, matchCitations(doc, refs, cit)), gate = parserGate(doc, refs, match);

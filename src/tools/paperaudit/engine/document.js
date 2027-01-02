@@ -3,6 +3,8 @@ import { cleanChars, canonicalText, sha256, simhash64, sentences, uniq, fold, ro
 import { appendixHead, markAppendix } from './agree.js';
 import { isNoteLine } from './notes.js';
 
+import { W, NO, either } from './lang/words.js';
+
 const DASH = '\\u2013\\u2014\\-';
 const STAMP = [
   /^\s*(?:this content )?downloaded (?:from|by|on|at)\b/i, /\ball use subject to\b/i, /^\s*downloaded .*\b(?:jstor|wiley|sage|taylor)/i,
@@ -48,7 +50,7 @@ const headCat = (s) => {
   const t = s.replace(/^#+\s*/, '').replace(NUMBERING, '').replace(/\[\^[^\]]*\]/g, '').replace(/[\s:.]+$/, '').trim();
   if (!t || t.length > 90) return null;
   const spaced = /^(?:[A-Z]\s){4,}[A-Z]$/.test(t) ? t.replace(/\s/g, '') : t;
-  for (const [c, re] of CAT) if (re.test(spaced)) return c;
+  for (const [c, re] of W('CAT', []).concat(CAT)) if (re.test(spaced)) return c;
   return appendixHead(t) ? 'appendix' : null;
 };
 
@@ -90,7 +92,7 @@ function joinLines(lines) { // returns { text, map: [[start, lineIndex]] }
   lines.forEach((l, i) => {
     let s = l.t;
     if (t) {
-      if (/[A-Za-z]-$/.test(t) && /^[a-z]/.test(s)) t = t.slice(0, -1);
+      if (/[A-Za-z]-$/.test(t) && /^[a-z]/.test(s) || W('CAT', null) && /\p{L}-$/u.test(t) && /^\p{Ll}/u.test(s)) t = t.slice(0, -1);
       else if (/(?:https?:\/\/|doi\.org\/|\b10\.\d{4,9}\/|www\.)\S*$/i.test(t) && !/[.,;)\]]$/.test(t) && !/^(?:accessed|retrieved|last|and|or|in|on|the|archived|\(|\[|[A-Z][a-z]+[ ,])/.test(s)) { /* wrapped link: no space */ }
       else if (/(?:https?:\/\/|doi\.org\/|\b10\.\d{4,9}\/)\S*[./]$/i.test(t) && /^[a-z0-9][\w./%-]*[\d/.]/.test(s) && !/^(?:19|20)\d\d\b/.test(s)) { /* wrapped after a dot or slash */ }
       else if (/[A-Za-z]-$/.test(t) || /[\u2013\u2014/]$/.test(t)) { /* keep the hyphen or dash, no space */ }
@@ -158,7 +160,7 @@ export function buildDocument(input) {
     if (cat) {
       const plain = l.t.replace(/^#+\s*/, '').replace(NUMBERING, '').replace(/[\s:.]+$/, '');
       const one = plain.split(/\s+/).length <= 3;
-      const risky = /^(?:data|sample|sampling|analysis|notes?|summary|literature|participants?|contributors?|background|methods?|discussion|results|findings)\b/i.test(plain);
+      const risky = /^(?:data|sample|sampling|analysis|notes?|summary|literature|participants?|contributors?|background|methods?|discussion|results|findings)\b/i.test(plain) || W('risky', NO).test(plain);
       const startsUp = /^[A-Z\u00c0-\u00de]/.test(plain);
       if (startsUp && ((one && (!risky || air || big || odd || numbered || caps || md)) || numbered || big || odd || caps || md || (!isPdf && l.gap > 1 && !/[.,;]$/.test(l.t)))) { l.head = cat; l.level = big ? 1 : 2; }
     } else if (!/[.;,]$/.test(l.t) && /^(?:#+\s*)?(?:[\dIVXA-H.]+\s+)?["']?[A-Z\u00c0-\u00de]/.test(l.t) && notRow && !/^(?:table|figure|fig\.|source|note|box|chart|map)\b/i.test(l.t) && !/\b(?:https?:|doi|@|\u00a9)/i.test(l.t)) {
@@ -166,6 +168,7 @@ export function buildDocument(input) {
     }
     if (l.head) l.num = numbered?.[1] || l.num || null;
   }
+  if (W('CAT', null)) { const res = lines.findLast(l => l.head === 'results' && W('resultsHead', NO).test(l.t)); let inM = false; if (res) for (const l of lines.slice(0, res.i)) if (l.head) { if (l.head === 'results' && !W('resultsHead', NO).test(l.t)) l.head = 'methods'; if (l.head === 'methods') inM = true; else if (l.head !== 'other') inM = false; else if (inM) l.head = 'methods'; } }
   // the reference list is the last block headed "References" that is followed by dated lines
   const dated = l => /\b(?:1[5-9]|20)\d{2}[a-z]?\b|\bn\.d\.|forthcoming/i.test(l.t);
   const refHeads = lines.filter(l => l.head === 'references' && lines.slice(l.i + 1, l.i + 13).filter(dated).length >= 2);
@@ -204,7 +207,7 @@ export function buildDocument(input) {
     }
     if (l.skip) continue;
     if (sec.cat !== 'references') {
-      const r = RUNIN.find(([, re]) => re.test(l.t));
+      const r = W('RUNIN', []).concat(RUNIN).find(([, re]) => re.test(l.t));
       const bare = !r && isPdf && (l.gap > 1.2 || l.top || BACK.has(sec.cat)) && BARE.exec(l.t);
       if (bare) { open(BARECAT(bare[1]), l, bare[1]); l.t = l.t.slice(bare[0].length); body = { lines: [l] }; continue; }
       if (r && (l.gap > 1.2 || l.indent > 3 || l.top || !isPdf || l.page === 1 || BACK.has(sec.cat) || sec.cat === 'abstract')) {
@@ -240,7 +243,7 @@ export function buildDocument(input) {
   // the title block: everything before the first real section, or before the first full paragraph
   const real = sections.findIndex(s => ['abstract', 'keywords', 'intro', 'methods'].includes(s.cat)), cap = real > 0 && (lines[sections[real].start]?.page ?? 1) <= firstPage + 1 ? real : -1;
   for (const p of doc.paras) { if (cap > 0 ? p.sec >= cap : p.text.length > 380) break; if (lines[p.first].page > firstPage) break; p.cat = 'front'; }
-  for (const p of doc.paras) if (!p.after && lines[p.first].page <= firstPage + 1 && !['front', 'abstract'].includes(p.cat) && /[\w.]+@[\w-]+\.\w/.test(p.text) && /\b(?:universit|institut|department|college|school|faculty)/i.test(p.text)) p.cat = 'front';
+  for (const p of doc.paras) if (!p.after && lines[p.first].page <= firstPage + 1 && !['front', 'abstract'].includes(p.cat) && /[\w.]+@[\w-]+\.\w/.test(p.text) && /\b(?:universit|institut|department|college|school|faculty)/i.test(p.text) || W('CAT', null) && /[\w.]+@[\w-]+\.\w/.test(p.text) && !p.after && lines[p.first].page <= firstPage + 1 && !['front', 'abstract'].includes(p.cat) && /(?<!\p{L})(?:universidad|instituto|facultad|departamento|escuela)/iu.test(p.text)) p.cat = 'front';
   for (const p of doc.paras) p.sents = sentences(p.text);
   doc.mainText = doc.paras.map(p => p.text).join('\n');
   doc.by = (...cats) => doc.paras.filter(p => cats.includes(p.cat));
@@ -308,7 +311,7 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   const { lines } = doc, one = lines.filter(l => l.page === doc.firstPage || !isPdf);
   let title = '';
   if (isPdf) {
-    const upTo = one.findIndex(l => l.head && l.head !== 'other'), zone = (upTo > 0 ? one.slice(0, upTo) : one.slice(0, 40)).filter(l => !/^(?:https?:|doi|issn|www\.|vol|research article|original (?:article|research)|article(?: in press)?|open access|review)\b/i.test(l.t));
+    const upTo = one.findIndex(l => l.head && l.head !== 'other'), zone = (upTo > 0 ? one.slice(0, upTo) : one.slice(0, 40)).filter(l => !/^(?:https?:|doi|issn|www\.|vol|research article|original (?:article|research)|article(?: in press)?|open access|review)\b/i.test(l.t) && !W('kicker', NO).test(l.t));
     const sizes = uniq(zone.filter(l => l.t.length > 6 && /[a-z]/i.test(l.t)).map(l => l.size)).sort((a, b) => b - a);
     for (const sz of sizes) {
       const run = []; for (const l of zone) { if (Math.abs(l.size - sz) < 0.6 && !(doc.scan && run.length)) run.push(l); else if (run.length && l.t.length > 2) break; }
@@ -319,7 +322,7 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
     }
   } else { const l = one.find(x => x.t.replace(/^#+\s*/, '').length > 5); title = (l?.t || '').replace(/^#+\s*/, ''); doc.titleEnd = l?.i ?? 0; }
   doc.title = title.replace(/\s+/g, ' ').replace(/\s*[*\u2020]+$/, '').slice(0, 300) || 'Untitled paper';
-  const stop = lines.findIndex(l => l.i > doc.titleEnd && ((l.head && l.head !== 'other') || (l.head && l.i > doc.titleEnd + 12) || RUNIN.some(([, re]) => re.test(l.t))));
+  const stop = lines.findIndex(l => l.i > doc.titleEnd && ((l.head && l.head !== 'other') || (l.head && l.i > doc.titleEnd + 12) || W('RUNIN', []).concat(RUNIN).some(([, re]) => re.test(l.t))));
   const between = lines.slice(doc.titleEnd + 1, stop > 0 ? Math.min(stop, doc.titleEnd + 26) : doc.titleEnd + 8);
   const INST = /\b(?:universit|institut|college|school|department|dept|centre|center|faculty|academy|laborator|email|e-mail|@|https?:|received|accepted|published|volume|vol\.|(?:issue|journal|abstract|corresponding|orcid|keywords|doi|working paper|draft|version|invented|sample(?! author)|editors?|article)\b)/i;
   const NAME = /^(?:(?:Dr|Prof|Mr|Ms|Mrs)\.?\s+)?[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019.-]*(?:\s+(?:(?:de|van|von|der|den|di|da|la|bin|ibn|al|el|dos|del)\s+)*[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019.-]*){1,4}$/u;
@@ -327,15 +330,15 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   const names = [];
   const join2 = []; for (const l of between) { const q = join2[join2.length - 1]; if (q && /(?:,|\band|&|\band \p{Lu}\p{L}+|, \p{Lu}\p{L}+)$/u.test(q.t) && !INST.test(l.t) && /^\p{Lu}/u.test(l.t) && l.t.length < 80) q.t += ' ' + l.t; else join2.push({ t: l.t }); }
   for (const l of join2) {
-    if (INST.test(l.t) || INST2.test(l.t) || l.t.length > 220) { if (names.length) break; continue; }
-    const parts = l.t.replace(/^by\s+/i, '').replace(/\[\^[^\]]*\]/g, ' ').replace(/\s\*\s*(?=,|$)/g, '').replace(/(\p{Ll})[\d*\u2020\u2021,]+(?=\s|,|$)/gu, '$1,').replace(/[*\u2020\u2021\u00a7\d]/g, ' ').split(/\s*(?:,|;|&|\band\b|\u00b7|\||\u2022)\s*/).map(s => s.trim()).filter(s => s && !/^(?:M\.? ?A|B\.? ?A|M\.? ?Sc|B\.? ?Sc|M\.? ?Phil|Ph\.? ?D|D\.? ?Phil|D\.? ?Litt|LL\.? ?[BMD]|M\.? ?D|F\.? ?R\.? ?S|I\.? ?C\.? ?S|C\.? ?I\.? ?E|Esq|Jr|Sr)\.?$/.test(s));
+    if (INST.test(l.t) || INST2.test(l.t) || W('INST', NO).test(l.t) || l.t.length > 220) { if (names.length) break; continue; }
+    const parts = l.t.replace(/^by\s+/i, '').replace(/\[\^[^\]]*\]/g, ' ').replace(/\s\*\s*(?=,|$)/g, '').replace(/(\p{Ll})[\d*\u2020\u2021,]+(?=\s|,|$)/gu, '$1,').replace(/[*\u2020\u2021\u00a7\d]/g, ' ').split(W('nameSplit', /\s*(?:,|;|&|\band\b|\u00b7|\||\u2022)\s*/)).map(s => s.trim()).filter(s => s && !/^(?:M\.? ?A|B\.? ?A|M\.? ?Sc|B\.? ?Sc|M\.? ?Phil|Ph\.? ?D|D\.? ?Phil|D\.? ?Litt|LL\.? ?[BMD]|M\.? ?D|F\.? ?R\.? ?S|I\.? ?C\.? ?S|C\.? ?I\.? ?E|Esq|Jr|Sr)\.?$/.test(s));
     const ok = parts.filter(s => NAME.test(s));
     if (ok.length && ok.length >= parts.length * 0.6) names.push(...ok); else if (names.length) break;
   }
   doc.authors = uniq(names).slice(0, 30);
   const frontText = one.slice(0, stop > 0 ? Math.max(stop + 1, 1) : doc.kind === 'pdf' ? 20 : 6).map(l => l.t).join('\n') + '\n' + doc.paras.filter(p => ['bio'].includes(p.cat)).map(p => p.text).join('\n') + (doc.kind === 'pdf' && lines.some(l => l.page > 1) ? '\n' + one.slice(-14).filter(l => !doc.refSection?.lines?.includes?.(l)).map(l => l.t).join('\n') : '');
   const aff = []; const AFF = /((?:(?:[A-Z\u00c0-\u00de][\p{L}&.'-]*|of|for|and|the|in|de|&)[ ]+){0,7}(?:University|Institute|College|School|Academy|Universit(?:y|\u00e4t|\u00e9|ad|ade)|Universidade|Universidad|Centre|Center)(?:[ ]+(?:of|for|and|the|in|&|de|do|da|[A-Z\u00c0-\u00de][\p{L}&.'-]*)){0,7})/gu;
-  for (const m of frontText.matchAll(AFF)) { const s = m[1].replace(/\s+/g, ' ').replace(/^(?:(?:of|for|and|the|in|de|&)\s+)+|(?:\s+(?:of|for|and|the|in|&|de))+$/gi, '').trim(); if (s.split(' ').length >= 2 && !/^(?:School|College|University|Institute|Center|Centre)\b.{0,3}$/.test(s)) aff.push(s); }
+  for (const m of frontText.matchAll(W('AFF', AFF))) { const s = m[1].replace(/\s+/g, ' ').replace(/^(?:(?:of|for|and|the|in|de|&)\s+)+|(?:\s+(?:of|for|and|the|in|&|de))+$/gi, '').trim(); if (s.split(' ').length >= 2 && !/^(?:School|College|University|Institute|Center|Centre)\b.{0,3}$/.test(s)) aff.push(s); }
   doc.affiliations = uniq(aff.filter(a => !/\bPress\b/.test(a) && !doc.title.includes(a))).slice(0, 8);
   let d = rawFront.match(/\b10\.\d{4,9}\/[^\s"<>,;]+/); for (const x of rawFront.matchAll(/\b10\.\d{4,9}\/[^\s"<>,;]+/g)) if (d && x[0].toLowerCase().startsWith(d[0].toLowerCase().replace(/[.)]+$/, '')) && x[0].length > d[0].length) d = x;
   // the DOI of a dataset or of supporting files is not the paper's own DOI
@@ -355,6 +358,7 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   const kw = doc.paras.find(p => p.cat === 'keywords');
   doc.keywords = kw ? kw.text.split(/\s*[;,|\u00b7\u2022]\s*/).map(s => s.replace(/\.$/, '').trim()).filter(s => s.length > 2 && s.length < 60).slice(0, 15) : [];
   doc.commaDecimal = (rawAll.match(/\d,\d{1,2}\s?%/g) || []).length > (rawAll.match(/\d\.\d{1,2}\s?%/g) || []).length;
+  if (W('commaDecimal', null)) doc.commaDecimal = W('commaDecimal')(rawAll);
   doc.parserInput = { alpha: (rawAll.match(/[\p{L}\s]/gu) || []).length / Math.max(1, rawAll.length), bad: (rawAll.match(/[\ufffd\ue000-\uf8ff]/g) || []).length / Math.max(1, rawAll.length) };
 }
 

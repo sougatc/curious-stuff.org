@@ -13,7 +13,7 @@ const MOST = /\bthe (?:\p{L}+ )?(?:first|largest|biggest|oldest|highest|lowest|s
 // sentences about the authors' own study are checked elsewhere, or are theirs to know
 const OWN = /\b(?:we|our|I|my|this (?:study|paper|article|survey|research|essay|section|chapter)|the (?:study|survey|sample|author|authors|researcher|questionnaire|fieldwork)|respondents?|participants?|interviewees?|informants?|interview(?:s|ed)?|surveyed|sampled|fieldwork|n\s*=|tables?|figures?|appendix|hypothes[ie]s|coefficients?|regressions?)\b/i;
 const SOURCED = /\((?:[^()]*\b(?:1[5-9]|20)\d{2}[a-z]?[^()]*|[^()]*\b(?:n\.d\.|ibid)[^()]*)\)|\[\^?\d|\baccording to\b|\b(?:census|survey|report|gazette|data|figures) (?:of|from|by|for)\b|https?:/i;
-const CAPTION = /^(Figure|Fig\.?|Chart|Graph|Map|Diagram|Image|Plate|Photo(?:graph)?|Illustration)\s*(\d{1,2}(?:\.\d{1,2})?[a-z]?|[A-Z]\.?\d{1,2}|[IVX]{1,5})\b\s*[.:\u2013\u2014|-]?\s*(.*)$/i;
+const CAPTION = /^(Figura|Gráfic[oa]|Mapa|Diagrama|Imagen|Fotografía|Ilustración|Figure|Fig\.?|Chart|Graph|Map|Diagram|Image|Plate|Photo(?:graph)?|Illustration)\s*(\d{1,2}(?:\.\d{1,2})?[a-z]?|[A-Z]\.?\d{1,2}|[IVX]{1,5})\b\s*[.:\u2013\u2014|-]?\s*(.*)$/i;
 const ELSEWHERE = /\b(?:online (?:appendix|appendices|supplement\w*|annex)|supplementa(?:ry|l) (?:materials?|files?|information|data|appendix|tables?|figures?)|web appendix)\b/i;
 const clip = (t, s, e, max = 30) => { const w = t.slice(s, e).trim().split(/\s+/); return w.length > max ? w.slice(0, max).join(' ') + '\u2026' : w.join(' '); };
 const clean = t => t.replace(/\[\^[^\]]*\]/g, '').replace(/\s+([.,;:])/g, '$1');
@@ -41,6 +41,9 @@ export function needsPerson(r) {
     group('facts', 'Facts and figures to look up', 'The tool does not know whether these are right. No source was found in the same sentence, though one may be given nearby.', 'Read the sentences around each one for a source. If there is none, look up the figure.', facts);
     group('quotes', 'Quotations from other works', 'The tool does not compare a quotation with the original.', 'Open the source at the page given and compare the words.', quotes);
   }
+  // wide statements in a paper with no sample: the rule that compares a claim with its sample cannot run, so the reader gets the places
+  const wide = st.reach && !st.sample && !st.design?.people && !r.findings.some(f => f.id === 'EXTRAP-01') ? st.reach.leaps || [] : [];
+  if (wide.length) G.push({ id: 'sweeping', title: 'Wide statements to weigh', why: 'These use words such as "everywhere" or "every". The tool compares such claims with the sample of a study. It found no sample here, so it cannot say whether they go too far.', how: 'Ask whether the evidence in the paper covers everyone or everything the sentence names.', total: wide.length, items: wide.map(l => ({ page: l.page ?? null, label: doc.label(l.page ?? null), quote: clean(l.quote) })) });
   const pics = [], seen = new Set();
   for (const l of doc.lines) { const m = CAPTION.exec(l.t); if (!m || /^(?:shows?|presents?|gives?|plots?|illustrates?|reports?|and|in|of|is|was|above|below|also|displays?|depicts?|summari[sz]es?|compares?|,|\))\b/i.test(m[3]) || (doc.refSection && l.i > doc.refSection.start && !doc.paras.some(p => p.after && p.map.some(q => q[1] === l.i)))) continue; const k = (m[1][0] + m[2]).toLowerCase(); if (seen.has(k)) continue; seen.add(k); pics.push({ page: doc.pageCount ? l.page : null, label: doc.pageCount ? doc.label(l.page) : null, quote: clip(l.t, 0, l.t.length, 22) }); }
   group('charts', 'Charts, maps and pictures', 'The tool finds the caption but does not read the picture itself.', 'Check that the axes have names and units, that the scale is fair, and that the picture says what the text says it does.', pics);
@@ -63,12 +66,15 @@ export function needsPerson(r) {
 // checks that could not run on this paper, or only in part, and why
 function notRun(r, doc, english) {
   const st = r.stats, L = [], dois = r.references.filter(q => q.doi).length, add = (what, why) => L.push({ what, why });
-  const lang = languageNote(r); if (lang) add('Checks that need English words', `${lang.label} The checks that did not run are named at the top of the report.`);
+  const lang = languageNote(r); if (lang) add(r.paper.language.level === 'trial' ? `Checks that do not work in ${r.paper.language.name} yet` : 'Checks that need English words', `${lang.label} The checks that did not run are named at the top of the report.`);
+  if (lang) add('Dates, facts and quotations to look up', 'These places are listed for English papers only, so look for them yourself.');
   if (r.parser.scan) add('Clear mismatches', 'The paper was read from a scan, where a digit can be misread, so nothing in it is called a clear mismatch.'); else if (!r.parser.tier_a_allowed) add('Clear mismatches', 'The file was read poorly, so nothing in it is called a clear mismatch.');
   if (st.refs?.route === 'manual') add('Matching citations with references', r.parser.footnote_route ? 'The references are in notes, and the tool could not read them well enough to match them.' : r.references.length ? 'The list and the text could not be matched well enough.' : 'No reference list was found.');
   if (r.revision === 1) add('Retractions, and whether each DOI opens the right work', dois ? `This needs a lookup online, which runs only if you press the button in References and DOIs. ${dois} of ${r.references.length} references have a DOI.` : 'No reference has a DOI to look up.');
   if (english && st.design?.people && !st.sample) add('Group counts against the sample size', 'No sample size was found in the paper.');
   if (english && st.design?.people && !st.promised?.length && !doc.findingsExplicit) add('Whether promised data is reported', 'No section called results or findings was found.');
+  if (english && st.reach && !st.sample && !st.design?.people) add('Whether claims go beyond the evidence', 'This check compares wide claims with the people or cases studied, and the tool found no sample in this paper.');
+  if (english && st.design && !st.design.causal && !st.hasData) add('Whether cause is claimed without the design for it', 'This check is for studies that collect data. Claims about causes in an essay or a history need a reader.');
   if (r.packs.coverage === 'global_only') add('National laws and official surveys', 'The paper matched none of our countries: India, the United States, the United Kingdom and the European Union.');
   return L.concat(st.manual_not_run || []);
 }

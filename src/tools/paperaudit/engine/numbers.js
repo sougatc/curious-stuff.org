@@ -1,11 +1,13 @@
 // Arithmetic and statistics checks.
 import { NUM, NUMWORD, toNumber, round, uniq } from './text.js';
 import { points } from './lang.js';
+import { W } from './lang/words.js';
 
 const PCT = /(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:%|per\s?cent\b|percent\b)/gi;
 const UNIT = "(?:respondents?|participants?|interviewees?|informants?|interlocutors?|students?|women|men|people|persons|individuals|adults|youths?|children|households?|teachers?|workers?|farmers?|voters?|patients?|scholars?|households|families|employees|users|girls|boys|mothers|migrants|citizens|subjects|officials|activists|journalists|leaders|members|undergraduates|graduates|villagers|residents|schools|firms|companies|articles|documents|tweets|posts|cases|speeches|judgments|interviews|responses|questionnaires|observations)";
 const PEOPLE = /respondent|participant|interviewee|informant|interlocutor|student|women|men|people|person|individual|adult|youth|children|household|teacher|worker|farmer|voter|patient|scholar|famil|employee|user|girl|boy|mother|migrant|citizen|subject|official|activist|journalist|leader|member|graduate|villager|resident|response|questionnaire/i;
-export const QUOTED = /\((?:[^()]*\b(?:1[89]|20)\d{2}[a-z]?[^()]*)\)|\[\d{1,3}(?:[,\u2013-]\s*\d{1,3})*\]|\b(?:census|NFHS|NSSO|HCES|AISHE|PLFS|NCRB|IHDS|Pew|OECD|World Bank|UNESCO|according to|national average|nationally)\b/;
+const QUOTED_EN = /\((?:[^()]*\b(?:1[89]|20)\d{2}[a-z]?[^()]*)\)|\[\d{1,3}(?:[,\u2013-]\s*\d{1,3})*\]|\b(?:census|NFHS|NSSO|HCES|AISHE|PLFS|NCRB|IHDS|Pew|OECD|World Bank|UNESCO|according to|national average|nationally)\b/;
+export const QUOTED = { test: t => W('quoted', QUOTED_EN).test(t) };
 const CHANGE = /\b(?:increas|decreas|rose|risen|fell|fall(?:s|en|ing)?\b|grew|grow(?:s|th|ing)|declin|drop|jump|surge|up from|down from|higher than|lower than|compared (?:with|to)|as against|growth|inflation|interest rate|confidence (?:interval|level)|significan|margin of error|variance|percentage points?|discount|tax|GST|from \d[\d.,]*\s?(?:%|per cent) (?:in|to))/i;
 const MULTI = /\b(?:multiple (?:responses?|answers?|options?|choices?|selections?)|select(?:ed)? all|all that appl(?:y|ied)|more than one (?:option|answer|response|reason|source|platform|choice)|could (?:choose|select|tick|pick|name|give|mention) (?:several|multiple|more|up to|all|any|two|three)|not mutually exclusive|do(?:es)? not (?:add|sum)|exceeds? 100|add(?:s)? (?:up )?to more than|overlap)/i;
 const RESID = /\b(?:the rest|remaining|remainder|(?:others?|rest|some|several|few) (?:who )?(?:chose|preferred|declined|did|refused|did) not|did not (?:answer|respond|say|disclose|state|specify)|no (?:answer|response)|non-?response|prefer(?:red)? not|(?:chose|wished|opted) not|undisclosed|missing|not stated|unspecified|unknown|refused|declined)\b/i;
@@ -13,6 +15,7 @@ const RESID = /\b(?:the rest|remaining|remainder|(?:others?|rest|some|several|fe
 // in a paper with decimal commas, 1.200 is one thousand two hundred. Same length, so positions stay right.
 const thousands = (doc, t) => doc.commaDecimal ? t.replace(/(?<![\d.,])(\d{1,3})\.(\d{3})(?![\d,])/g, '$1,$2') : t;
 export function findSample(doc) {
+  if (W('findSample', null)) return W('findSample')(doc);
   const cand = [];
   const reN = new RegExp(`(?:^|[^\\p{L}])[Nn]\\s*=\\s*(${NUM})`, 'gu');
   const reS = new RegExp(`\\b(?:sample(?: size)?|total)\\s+(?:size\\s+)?(?:of|was|is|comprised|consisted of|comprising|included|includes)\\s+(${NUM}|${NUMWORD})(?!\\s*(?:%|per cent|percent|\\.\\d|years?))`, 'giu');
@@ -66,6 +69,7 @@ const LABEL = s => s.replace(/^[\s,;:.)\]]+|[\s,;:.(\[]+$/g, '').replace(/^(?:(?
 const PARTIAL = /\b(?:most(?:ly)?|mainly|largely|largest|chiefly|primarily|predominantly|principally|including|such as|for example|e\.g\.|notably|(?:the|a) majority|among others|top (?:two|three|four|five|\d))\b/i;
 const LEFT = new RegExp(`\\b(${NUM}|${NUMWORD})\\s+(?:(?:other|more|further)\\s+)?(?:(?:person|people|${UNIT})\\s+)?(?:who\\s+)?(?:(?:chose|preferred|wished|opted|declined|refused|did)\\s+(?:not|to)|gave no|said nothing|was missing|were missing)`, 'iu');
 export function splits(doc, sample) {
+  if (W('splits', null)) return W('splits')(doc, sample);
   const out = []; const N = sample.main?.n || null;
   for (const p of doc.paras) {
     if (p.after && p.cat !== 'appendix' || ['front', 'notes', 'keywords', 'bio', 'ack', 'funding', 'lit'].includes(p.cat)) continue;
@@ -127,6 +131,7 @@ function partLabel(t, ps, i) {
 
 // ---- MATH-02: count, total and percentage printed together ----
 export function countPercent(doc) {
+  if (W('countPercent', null)) return W('countPercent')(doc);
   const out = []; let checked = 0;
   const OFN = new RegExp(`^\\W*Of\\s+(?:the\\s+|all\\s+|our\\s+|these\\s+|those\\s+)*(${NUM}|${NUMWORD})(?:\\s+[^.;%()\\d,]{3,50})?,\\s*`, 'iu'), IT = new RegExp(`(?:^|,\\s*(?:and\\s+)?|\\band\\s+)(${NUM}|${NUMWORD})\\s+((?:[\\p{L}'-]+\\s+){1,7}?)\\(\\s*(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)\\s*\\)(?!\\s*of\\b)`, 'giu');
   const A = new RegExp(`\\b(${NUM}|${NUMWORD})\\s+(?:out\\s+)?of\\s+(?:the\\s+|all\\s+|our\\s+)?(${NUM}|${NUMWORD})\\b([^.;%()]{0,40}?)\\(?\\s*(?:or\\s+|i\\.e\\.,?\\s+)?(\\d{1,3}(?:[.,]\\d{1,2})?)\\s?(?:%|per\\s?cent|percent)`, 'giu');
@@ -159,7 +164,7 @@ export function countPercent(doc) {
 // ---- MATH-03: printed totals in tables ----
 export function tableTotals(doc) {
   const out = []; let checked = 0; const L = doc.lines;
-  const nums = t => { const m = t.match(/^(.*?[\p{L})%])[\s:]+((?:[-\u2212]?\(?\d[\d,]*(?:\.\d+)?%?\)?\s*){1,8})$/u); if (!m) return null; const v = m[2].trim().split(/\s+/).map(x => ({ v: Number(x.replace(/[,()%]/g, '').replace('\u2212', '-')), d: (x.replace(/[()%]/g, '').split('.')[1] || '').length })); return v.every(x => Number.isFinite(x.v)) ? { label: m[1], v } : null; };
+  const nums = t0 => { const t = doc.commaDecimal && W('norm', null) ? W('norm')(t0) : t0, m = t.match(/^(.*?[\p{L})%])[\s:]+((?:[-\u2212]?\(?\d[\d,]*(?:\.\d+)?%?\)?\s*){1,8})$/u); if (!m) return null; const v = m[2].trim().split(/\s+/).map(x => ({ v: Number(x.replace(/[,()%]/g, '').replace('\u2212', '-')), d: (x.replace(/[()%]/g, '').split('.')[1] || '').length })); return v.every(x => Number.isFinite(x.v)) ? { label: m[1], v } : null; };
   for (let i = 3; i < L.length; i++) {
     if (!/^(?:grand\s+)?total\b/i.test(L[i].t)) continue;
     const T = nums(L[i].t); if (!T) continue;
@@ -175,6 +180,7 @@ export function tableTotals(doc) {
 
 // ---- MATH-04: abstract figures that the body never repeats ----
 export function abstractFigures(doc) {
+  if (W('abstractFigures', null)) return W('abstractFigures')(doc);
   const abs = doc.by('abstract').filter(p => !p.small || true); if (!abs.length) return [];
   const body = doc.paras.filter(p => !['abstract', 'keywords', 'front'].includes(p.cat)).map(p => p.text).join(' ') + ' ' + doc.lines.filter(l => l.i > (abs[abs.length - 1].map.at(-1)?.[1] ?? 0)).map(l => l.t).join(' ');
   if (body.length < 4000) return [];
@@ -234,11 +240,16 @@ export function pChecks(doc) {
   }
   return { out, all };
 }
+// p and r are also a pressure, a momentum or a radius, so the words around them must be about statistics, and no unit may follow
+const STATS = /\b(?:significan\w*|regress\w*|coefficients?|correlat\w*|ANOVA|chi-?squared?|t-?tests?|Pearson|Spearman|odds ratio|confidence interval|standard (?:error|deviation)|hypothes[ie]s|p-?values?|association|associated|effect size|significativ\w*|regresi[o\u00f3]n|correlaci[o\u00f3]n)\b|[\u03b2\u03c7]|\b[tF]\s*\(\s*\d|\bn\s*=\s*\d|(?<!\p{L})[pP]\s*[<>=\u2264]\s*0?\.\d|(?<!\p{L})r\s*(?:\(\d+\))?\s*=\s*[-\u2212]?0?\.\d/iu;
+const PHYSICS = /\b(?:pressures?|radius|radii|momentum|dipole|doping|porosity|torr|vacuum|plasma|lattice|unit cell|crystal\w*|angstroms?)\b/i;
+const PUNIT = /^\s*(?:[\u00d7x\u00b7*]\s*10|\u00b0|\u212b|\u00c5|\u03a9|[\u00b5\u03bcmkcnpMGd]?(?:m|g|s|Pa|bar|eV|V|A|W|K|J|N|L|l|Hz|T|C|mol|M)(?![\p{L}\d])|(?:torr|atm|psi|min|hours?|mbar|hPa|ppm|wt|at)\b)/u;
+const isStat = (t, s, e) => !PUNIT.test(t.slice(e)) && !PHYSICS.test(t.slice(Math.max(0, s - 120), e + 80)) && STATS.test(t.slice(Math.max(0, s - 250), s) + ' ' + t.slice(e, e + 200));
 export function impossible(doc) {
   const out = [];
   for (const p of doc.paras) {
-    for (const m of points(doc, p.text).matchAll(/(?<![\p{L}\d])[pP]\s*=\s*([1-9]\d*\.\d+|[2-9])(?![\d%])/gu)) if (Number(m[1]) > 1) out.push({ p, s: m.index, e: m.index + m[0].length, why: `p = ${m[1]} is above 1, which a probability cannot be.` });
-    for (const m of points(doc, p.text).matchAll(/(?<![\p{L}\d])r\s*(?:\(\d+\))?\s*=\s*[-\u2212]?([1-9]\d*\.\d+)(?![\d%])/gu)) if (Number(m[1]) > 1 && Number(m[1]) < 100) out.push({ p, s: m.index, e: m.index + m[0].length, why: `r = ${m[1]} is above 1, which a correlation cannot be.` });
+    for (const m of points(doc, p.text).matchAll(/(?<![\p{L}\d])[pP]\s*=\s*([1-9]\d*\.\d+|[2-9])(?![\d%])/gu)) if (Number(m[1]) > 1 && isStat(p.text, m.index, m.index + m[0].length)) out.push({ p, s: m.index, e: m.index + m[0].length, why: `p = ${m[1]} is above 1, which a probability cannot be.` });
+    for (const m of points(doc, p.text).matchAll(/(?<![\p{L}\d])r\s*(?:\(\d+\))?\s*=\s*[-\u2212]?([1-9]\d*\.\d+)(?![\d%])/gu)) if (Number(m[1]) > 1 && Number(m[1]) < 100 && isStat(p.text, m.index, m.index + m[0].length)) out.push({ p, s: m.index, e: m.index + m[0].length, why: `r = ${m[1]} is above 1, which a correlation cannot be.` });
     for (const m of p.text.matchAll(/(=|:|\bof|\bwas)\s*([-\u2212]?\d+\.\d+)\s*[%]?\s*[,;(\[]{0,2}\s*95\s?%\s*(?:CI|confidence interval)\s*[:=,]?\s*[([]?\s*([-\u2212]?\d+\.\d+)\s*%?\s*(?:,|;|to|\u2013|-)\s*([-\u2212]?\d+\.\d+)/g)) { const n = x => Number(x.replace('\u2212', '-')); const [a, lo, hi] = [n(m[2]), n(m[3]), n(m[4])]; if (lo < hi && (a < lo || a > hi)) out.push({ p, s: m.index, e: m.index + m[0].length, why: `The estimate ${m[2]} lies outside its own 95% interval (${m[3]} to ${m[4]}).` }); }
   }
   return out;
@@ -263,6 +274,7 @@ export function grim(doc, sample) {
 }
 // the same quantity, the size of the sample, printed with two values
 export function sampleTwice(doc, sample) {
+  if (W('sampleTwice', null)) return W('sampleTwice')(doc, sample);
   const n = sample.main?.n; if (!n || n < 10) return null;
   const re = new RegExp(`\\b(?:total sample|sample size|final sample|overall sample|total of)\\s+(?:size\\s+)?(?:of|was|is|=)?\\s*(${NUM})(?!\\s*(?:%|per cent|percent|\\.\\d|years?))|(?<!\\p{L})N\\s*=\\s*(${NUM})|\\b(?:[Ww]e|I) (?:surveyed|interviewed|sampled)\\s+(?:a total of\\s+)?(${NUM})\\s+(?:[\\p{L}-]+\\s+){0,2}?(${UNIT})|\\b(?:survey|sample|questionnaire|study) (?:of|with|among)\\s+(${NUM})\\s+(?:[\\p{L}-]+\\s+){0,2}?(${UNIT})`, 'gu');
   const seen = []; for (const p of doc.prose) if (['abstract', 'methods', 'results', 'conclusion', 'discussion', 'intro'].includes(p.cat)) for (const [s, e] of p.sents) { const t = thousands(doc, p.text.slice(s, e)); if (QUOTED.test(t) && !/N\s*=/.test(t) || /\b(?:pilot|pre-?test|after (?:removing|excluding|dropping|cleaning)|exclud|remov|dropped|valid|incomplete|approached|invited|sub-?sample|wave|round|interviewed|of (?:whom|which|these)|men|women|group|class|arm|control)\b/i.test(t)) continue; for (const m of t.matchAll(re)) { const v = toNumber(m[1] || m[2] || m[3] || m[5]); if (v >= 10 && v < 1e6) seen.push({ n: v, p, s: s + m.index, e: s + m.index + m[0].length, cat: p.cat }); } }
@@ -271,5 +283,5 @@ export function sampleTwice(doc, sample) {
   if (cleaned || !a || !b || b.cat === 'abstract' || a.n / n < 0.5 || a.n / n > 2) return null;
   return { a, b };
 }
-export function pCount(doc) { return doc.paras.reduce((a, p) => a + (p.text.match(/(?<!\p{L})p\s*(?:=|<|>|\u2264)\s*0?\.\d+/giu) || []).length, 0); }
+export function pCount(doc) { return doc.paras.reduce((a, p) => a + (points(doc, p.text).match(/(?<!\p{L})p\s*(?:=|<|>|\u2264)\s*0?\.\d+/giu) || []).length, 0); }
 export { MULTI, uniq };

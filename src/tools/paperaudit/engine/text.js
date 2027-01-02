@@ -126,13 +126,14 @@ export function toNumber(s) {
   return n;
 }
 
+import { W, NO, NONE, either } from './lang/words.js';
 const ABBR = /(?:\b(?:et al|e\.g|i\.e|etc|cf|vs|v|Dr|Prof|Mr|Mrs|Ms|St|No|Nos|Fig|Figs|Eq|Vol|pp?|ed|eds|Rs|Re|approx|ca|ch|chap|sec|Sec|art|Art|Ltd|Inc|Jr|Sr|Govt|Smt|Shri|ibid|Ibid|op|cit|resp|dept|Dept|U\.S|U\.K|U\.N|Ph\.D|M\.Phil|B\.A|M\.A|a\.m|p\.m)|\b[A-Z])\.$/;
 // Sentence ranges [start, end) in a paragraph.
 export function sentences(t) {
-  const out = []; let s = 0; const re = /[.!?]["')\]]*(?:\[\^[^\]]*\])*\s+(?=["'(\[]?[\p{Lu}\d])/gu; let m;
+  const out = []; let s = 0; const re = W('SENT', null) ? new RegExp(W('SENT').source, 'gu') : /[.!?]["')\]]*(?:\[\^[^\]]*\])*\s+(?=["'(\[]?[\p{Lu}\d])/gu; let m;
   while ((m = re.exec(t))) {
     const head = t.slice(s, m.index + 1);
-    if (t[m.index] === '.' && ABBR.test(head.slice(-14))) continue;
+    if (t[m.index] === '.' && either('ABBR', ABBR).test(head.slice(-14))) continue;
     if (t[m.index] === '.' && /\d\.$/.test(head) && /^\s*\d/.test(t.slice(m.index + 1))) continue;
     out.push([s, m.index + m[0].trimEnd().length]); s = m.index + m[0].length;
   }

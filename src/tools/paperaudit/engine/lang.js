@@ -1,6 +1,7 @@
 // Which language is the paper in, and which checks can be trusted in that language?
 // English has every check. In any other language, only checks that read numbers, DOIs and links run, until that language has its own wordings.
 import { RULES } from './catalogue.js';
+import { ES } from './lang/es.js';
 
 export const NAMES = { en: 'English', es: 'Spanish', it: 'Italian', pt: 'Portuguese', fr: 'French', de: 'German', ca: 'Catalan', nl: 'Dutch', pl: 'Polish', tr: 'Turkish', id: 'Indonesian', ro: 'Romanian', ru: 'Russian', uk: 'Ukrainian', bg: 'Bulgarian', zh: 'Chinese', ja: 'Japanese', ko: 'Korean', hi: 'Hindi', mr: 'Marathi', ne: 'Nepali', sa: 'Sanskrit', bn: 'Bengali', as: 'Assamese', pa: 'Punjabi', gu: 'Gujarati', or: 'Odia', ta: 'Tamil', te: 'Telugu', kn: 'Kannada', ml: 'Malayalam', si: 'Sinhala', ur: 'Urdu', fa: 'Persian', ar: 'Arabic', he: 'Hebrew', el: 'Greek', th: 'Thai', und: 'a language we could not identify' };
 
@@ -56,7 +57,8 @@ export function detectLanguage(doc) {
 // Checks that do not depend on the wording of the paper.
 export const NEUTRAL = ['MATH-02', 'STAT-FOR-02', 'STAT-FOR-03', 'REF-06', 'DOI-01', 'URL-01', 'CITE-05', 'VENUE-01'];
 // Languages with their own set of wordings: code -> checks that do NOT run yet.
-export const SETS = { en: [] };
+export const SETS = { en: [], es: ['STAT-FOR-01', 'COI-02', 'LEGAL-01', 'LEGAL-02', 'LEGAL-03', 'DATA-SCOPE-01', 'PROV-01', 'PROV-02', 'PROV-03', 'PROV-04', 'FRAME-01', 'FRAME-02', 'CONST-01', 'ASSUMP-01', 'EXTRAP-02', 'FIG-01', 'FIG-02', 'DATE-01', 'DATE-02', 'DATE-03', 'DATE-04', 'DATE-05', 'DATE-06', 'DATE-07', 'DATE-08', 'DATE-09', 'DATE-10', 'NOTE-01', 'NOTE-02', 'NOTE-03', 'NOTE-04', 'NOTE-05'] };
+export const WORDS = { es: ES };
 export function scopeOf(code) {
   const all = Object.keys(RULES); if (code === 'en') return { code, name: NAMES.en, level: 'full', not_run: [] };
   const s = SETS[code]; return { code, name: NAMES[code] || NAMES.und, level: s ? 'trial' : 'basic', not_run: s ? all.filter(id => s.includes(id)) : all.filter(id => !NEUTRAL.includes(id)) };
@@ -65,6 +67,7 @@ export function scopeOf(code) {
 export const allowed = (lang, f) => !lang || lang.level === 'full' || !lang.not_run.includes(f.rule_id);
 // figures that were worked out with English wordings are emptied, so that no screen or file shows them as facts
 export function limitStats(st, lang) {
+  if (lang?.level === 'trial') { const no = id => lang.not_run.includes(id); return { ...st, ...(no('STAT-FOR-01') ? { grim: { checked: 0, seen: 0, failed: 0 } } : {}), ...(no('LEGAL-01') ? { laws: [], legalSentences: 0 } : {}), ...(no('DATA-SCOPE-01') ? { datasets: [] } : {}), ...(no('PROV-02') ? { rated: { left: 0, right: 0, unrated: 0 } } : {}), ...(no('FRAME-01') ? { terms: [] } : {}), ...(no('FRAME-02') ? { keywords: [] } : {}), ...(no('ASSUMP-01') ? { contra: [] } : {}), ...(no('EXTRAP-02') ? { tiny: [] } : {}) }; }
   if (!lang || lang.level !== 'basic') return st;
   return { ...st, groups: [], tablesChecked: 0, grim: { checked: 0, seen: 0, failed: 0 }, promised: [], laws: [], datasets: [], legalSentences: 0, design: { kind: 'Not checked', guide: '', causal: false, nonprob: null, prob: false, people: false }, rep: [], hasData: false, funding: { ...st.funding, state: 'not_checked', names: [], grants: [], evidence: null, role: null, coi: null, contrib: null }, balance: { count: 0, per1000: 0, examples: [] }, reach: { leaps: [], bounds: [], small: false }, universe: null, sample: null, interviews: null, tiny: [], contra: [], causal: [], terms: [], keywords: [], questions: [], rated: { left: 0, right: 0, unrated: 0 }, canon: [], refs: { ...st.refs, route: 'not_checked' } };
 }

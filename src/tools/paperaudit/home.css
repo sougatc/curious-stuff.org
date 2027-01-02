@@ -75,3 +75,4 @@
 html[data-motion="off"] .ph-m { transition: none !important; }
 
 .ph-faq details ul { margin: 0 0 12px; padding-left: 20px; list-style: disc; max-width: 62ch; } .ph-faq details li { padding: 3px 0; }
+.ph-about { border: 1px solid var(--border-strong, currentColor); padding: 20px 24px; margin-bottom: 20px; } .ph-about h3 { margin: 0 0 8px; font-size: 1.0625rem; font-weight: 700; } .ph-about ul { margin: 0; padding: 0; list-style: none; } .ph-about li { padding: 6px 0; max-width: 62ch; }

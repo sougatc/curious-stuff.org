@@ -16,4 +16,4 @@ export function languageNote(r) {
 const NAMES2 = c => NAMES[c] || 'another language';
 export const languageLine = r => { const l = L(r); return !l || l.level === 'full' ? null : `${l.code === 'und' ? 'Not identified' : l.name}: ${total - l.not_run.length} of ${total} checks used`; };
 export const notRunList = r => limited(r) ? L(r).not_run.map(id => RULES[id].title) : [];
-export const checksWord = r => limited(r) ? `ran the ${total - L(r).not_run.length} checks that work in ${where(L(r))}` : 'ran all twelve checks';
+export const checksWord = r => limited(r) ? `ran the ${total - L(r).not_run.length} checks that work in ${where(L(r))}` : L(r)?.level === 'trial' ? `ran ${total - L(r).not_run.length} of ${total} checks with ${L(r).name} wordings` : 'ran all twelve checks';
