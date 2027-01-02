@@ -34,16 +34,23 @@ const row = r => h('div', { class: 'pj-row' }, h('dt', null, TIP[r.key] ? h('spa
   r.other && h('span', { class: 'pj-src' }, `The record says ${r.other.value} (`, r.other.source.url ? ext(r.other.source.url, r.other.source.label) : r.other.source.label, ')'),
   r.note && h('span', { class: 'pj-src' }, r.note), r.key === 'chief' && r.link && h('span', { class: 'pj-src' }, ext(r.link, 'Editorial board'))));
 
+// what a closed group shows on a phone
+const hint = (g, list) => { const v = k => list.find(r => r.key === k); return g === 'This paper' ? [v('volume') && 'Vol. ' + v('volume').value, (v('online') || v('published') || v('issued'))?.value].filter(Boolean).join(', ') : g === 'The journal' ? v('name')?.value || '' : v('quartile')?.quartiles ? v('quartile').quartiles[0].q : v('h') ? 'h-index ' + v('h').value : ''; };
+
 export function mountJournal(el, res, { base = 'data/', fetchImpl } = {}) {
   const st = stateOf(res); if (!el || !st) return; el.classList.add('pj');
   const say = h('p', { class: 'pj-say pa-muted', role: 'status', 'aria-live': 'polite' }); let busy = null;
   const draw = () => {
-    const rows = journalRows(st.facts, st.rec, table), groups = ['This paper', 'The journal', 'Standing'], can = st.facts.doi || st.facts.issn?.length;
+    const rows = journalRows(st.facts, st.rec, table), open = r => r.key === 'official' ? !r.link : r.state === 'none' && !(st.rec && ['chief', 'quartile'].includes(r.key)), shown = rows.filter(r => !open(r)), wait = rows.filter(open), small = matchMedia('(max-width: 620px)').matches, groups = ['This paper', 'The journal', 'Standing'], can = st.facts.doi || st.facts.issn?.length;
     const box = h('input', { type: 'text', class: 'pj-in', 'aria-label': 'ISSN or DOI', placeholder: 'ISSN or DOI, such as 1234-5679', autocomplete: 'off', spellcheck: 'false' });
     const btn = h('button', { type: 'button', class: 'btn-secondary', disabled: !!busy, on: { click: () => go(box) } }, busy ? 'Looking it up\u2026' : st.rec ? 'Look it up again' : 'Look up this journal');
     fill(el, h('div', { class: 'pj-head' }, h('h2', { class: 'serif' }, 'The journal ', info(tip('card'), 'the journal')), h('div', { class: 'pj-act' }, !can && !st.rec && box, btn)),
       h('p', { class: 'pj-lead pa-muted' }, can || st.rec ? 'The button sends only the DOI and the ISSN to Crossref, OpenAlex and DOAJ. The paper itself stays on this device.' : 'We could not read a DOI or an ISSN in this paper. Type one to look up the journal.'), say,
-      h('div', { class: 'pj-grid' }, groups.map(g => h('section', null, h('h3', { class: 'meta-label' }, g), h('dl', null, rows.filter(r => r.group === g).map(row))))),
+      h('div', { class: 'pj-grid' }, groups.filter(g => shown.some(r => r.group === g)).map(g => {
+        const list = shown.filter(r => r.group === g), dl = h('dl', null, list.map(row)); if (!small) return h('section', null, h('h3', { class: 'meta-label' }, g), dl);
+        return h('details', { open: st.open?.[g], on: { toggle: e => { (st.open ||= {})[g] = e.target.open; } } }, h('summary', null, h('span', { class: 'meta-label' }, g), h('span', { class: 'pj-hint' }, hint(g, list))), dl);
+      })),
+      wait.length > 0 && h('p', { class: 'pj-wait' }, h('b', null, st.rec ? 'Not found: ' : 'Not known yet: '), wait.map(r => r.key === 'issn' ? r.label : r.label.charAt(0).toLowerCase() + r.label.slice(1)).join(', ') + (st.rec ? '.' : '. The lookup may find some of these.')),
       h('p', { class: 'pj-foot pa-muted' }, 'This is background. A journal\u2019s rank does not show whether a paper is sound, so nothing here adds a finding or changes the result ID.'));
   };
   const go = async box => {

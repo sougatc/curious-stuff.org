@@ -121,7 +121,7 @@ export function journalRows(f, rec, tab, now = new Date()) {
     const r = recs.filter(([v]) => v != null && v !== '').map(([v, src]) => ({ value: o.show ? o.show(v) : String(v), norm: (o.norm || plain)(v), src }));
     const main = p || r[0]; if (!main && o.hide) return;
     const diff = p && r[0] && r[0].norm !== p.norm && !(o.near && o.near(p.norm, r[0].norm)) ? r[0] : null;
-    R.push({ group, key, label, state: p ? 'printed' : main ? 'record' : 'none', value: main?.value || o.none || none, source: main?.src || null, quote: p?.quote || null, also: p && r[0] && !diff ? r[0].src.label : null, other: diff ? { value: diff.value, source: diff.src } : null, link: main && o.link ? main.value : o.goto || null, note: o.note || null });
+    R.push({ group, key, label, state: p ? 'printed' : main ? 'record' : 'none', value: main?.value || o.none || none, source: main?.src || null, quote: p?.quote || null, also: p && r[0] && !diff && r[0].src !== SK ? r[0].src.label : null, other: diff ? { value: diff.value, source: diff.src } : null, link: main && o.link ? main.value : o.goto || null, note: o.note || null });
   };
   const d = { show: v => isoDate(v) ? showDate(isoDate(v)) : /^\d{4}(-\d{2})?$/.test(v) ? showDate(v) : v, norm: v => isoDate(v) || v, near: (a, b) => b.length < 10 && a.startsWith(b) };
   const P = 'This paper', J = 'The journal', S = 'Standing';
@@ -139,9 +139,9 @@ export function journalRows(f, rec, tab, now = new Date()) {
   const same = { show: calm, norm: nameKey, near: (x, y) => x.includes(y) || y.includes(x) || ini(y) === x.replace(/ /g, '') };
   row(J, 'name', 'Journal', f.name, [[cr?.name, CR], [wk?.name, OW], [so?.name, OA], [t?.how === 'ISSN' ? T[1] : null, SK]], same);
   row(J, 'publisher', 'Publisher', null, [[cr?.publisher, CR], [so?.publisher, OA], [dj?.publisher, DJ], [T?.[2], SK]], later);
-  row(J, 'issn', 'ISSN', f.issn?.length ? { v: f.issn.map(x => x.v + (x.kind ? ` (${x.kind.toLowerCase()})` : '')).join(', '), quote: f.issn[0].quote } : f.issnOdd?.length ? { v: f.issnOdd[0].v, quote: f.issnOdd[0].quote } : null, [[(cr?.issn?.length ? cr.issn : wk?.issn?.length ? [...new Set(wk.issn)] : []).join(', ') || null, cr?.issn?.length ? CR : OW], [T?.[3], SK]], { near: () => true, note: !f.issn?.length && f.issnOdd?.length ? 'Its check digit does not add up, so it may be misprinted. It was not used for the lookup.' : null });
+  row(J, 'issn', 'ISSN', f.issn?.length ? { v: f.issn.map(x => x.v + (x.kind ? ` (${x.kind.toLowerCase()})` : '')).join(', '), quote: f.issn[0].quote } : f.issnOdd?.length ? { v: f.issnOdd[0].v, quote: f.issnOdd[0].quote } : null, [[(cr?.issn?.length ? cr.issn : wk?.issn?.length ? [...new Set(wk.issn)] : []).join(', ') || null, cr?.issn?.length ? CR : OW], [so?.issn?.join(', ') || null, OA], [T?.[3], SK]], { near: () => true, note: !f.issn?.length && f.issnOdd?.length ? 'Its check digit does not add up, so it may be misprinted. It was not used for the lookup.' : null });
   row(J, 'homepage', 'Homepage', f.homepage, [[dj?.homepage, DJ], [so?.homepage, OA], [T?.[4], SK]], { link: true, near: () => true });
-  row(J, 'chief', 'Editor-in-chief', f.chief, [], { none: 'Not stated in the paper, and open records do not list it', goto: dj?.board || null, note: dj?.board ? 'The journal\u2019s editorial board page names the editors.' : 'The journal\u2019s homepage usually names the editors.' });
+  row(J, 'chief', 'Editor-in-chief', f.chief, [], { none: 'Not named in the paper or open records', goto: dj?.board || null, note: dj?.board ? 'The journal\u2019s editorial board page names the editors.' : 'The journal\u2019s homepage usually names the editors.' });
   if (f.editors) R.push({ group: J, key: 'editors', label: 'Editor of this paper', state: 'printed', value: f.editors.v, source: { label: PRINT }, quote: f.editors.quote });
   const y = now.getUTCFullYear();
   const vol = Number(plain(f.volume?.v || cr?.volume || wk?.volume)), older = so?.first && vol < 300 && vol > y - so.first + 2;

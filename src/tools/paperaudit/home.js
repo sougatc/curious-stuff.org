@@ -1,4 +1,5 @@
 // PaperAudit landing page: the page you can audit by dragging, the four-step walkthrough and the two buttons. The tool itself is in paperaudit.js.
+import { feedbackLink } from './ui/feedback.js';
 const $ = id => document.getElementById(id), home = $('pa-home'), root = $('paperaudit');
 const still = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -6,7 +7,7 @@ const still = () => document.documentElement.dataset.motion === 'off' || matchMe
 const NOTES = [
   ['Tier A, hard defect.', 'The three groups make 95.8%, not 100%. Two of the 48 people are missing.'],
   ['Tier A, hard defect.', 'The six cities add up to 43 students. The sample is 48.'],
-  ['Tier A, hard defect.', 'This test gives p = 0.162, not .03, so the result no longer passes the usual 0.05 line.'],
+  ['Tier A, hard defect.', 'These figures give p = 0.162, not .03. Most studies ask for less than 0.05, so this could easily be chance.'],
   ['Tier A, hard defect.', '31 out of 48 is 64.6%, not 72%.'],
   ['Tier C, a question for you.', 'A survey can show a link. Can this one show a cause?'],
   ['Tier A, hard defect.', 'No Lindqvist appears in the reference list.']
@@ -16,9 +17,10 @@ if (range && page) {
   const marks = [...page.querySelectorAll('.ph-m')], scan = $('ph-scan'), count = $('ph-count'), note = $('ph-note');
   let shown = -1, raf = 0, touched = false;
   const draw = () => {
-    const H = page.offsetHeight, y = H * range.value / 100, top = page.getBoundingClientRect().top; let n = 0;
+    if (!page.offsetHeight) return; // the home page is hidden while an audit is open
+    const H = page.offsetHeight, y = (H + 9) * range.value / 100 - 9, top = page.getBoundingClientRect().top; let n = 0, due = 0;
     scan.style.transform = `translateY(${y}px)`;
-    for (const m of marks) { const r = m.getClientRects(), last = r[r.length - 1], on = y > 0 && y >= last.bottom - top - 6; m.classList.toggle('on', on); if (on) n++; }
+    for (const m of marks) { const r = m.getClientRects(), last = r[r.length - 1], on = y >= (due = Math.min(H * .97, Math.max(last.bottom - top - 6, due + H * .05))); m.classList.toggle('on', on); if (on) n++; }
     const key = Number(range.value) >= 99 && n === marks.length ? 99 : n; if (key === shown) return; shown = key; count.textContent = `${n} found`; range.setAttribute('aria-valuetext', `${n} of ${marks.length} found`);
     if (!n) { note.textContent = 'It reads well. Now drag the line down the page.'; return; }
     if (key === 99) { note.textContent = 'Six findings in four paragraphs. The whole sample paper has 23. Open the sample audit to see them all.'; return; }
@@ -54,3 +56,4 @@ for (const b of home.querySelectorAll('[data-ph-sample]')) b.addEventListener('c
   const back = () => { b.innerHTML = was; ob.disconnect(); clearTimeout(t); }, ob = new MutationObserver(() => { if (home.hidden || !$('pa-error').hidden) { if (!home.hidden) $('ph-try').scrollIntoView({ block: 'start' }); back(); } });
   ob.observe(home, { attributes: true, attributeFilter: ['hidden'] }); ob.observe($('pa-error'), { attributes: true, attributeFilter: ['hidden'] }); const t = setTimeout(back, 20000);
 });
+$('ph-fb')?.append(' ', feedbackLink());
