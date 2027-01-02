@@ -65,7 +65,9 @@ export function readJournal(doc) {
   // editors: only under a printed label
   const ppl = (i, first) => { let s = first; for (let j = i + 1; j < Math.min(L.length, i + 3) && /(?:,|\band|&)$/.test(s); j++) s += ' ' + L[j]; return s.replace(/\s*\((?:eds?\.?|editors?)\).*$/i, '').slice(0, 160); };
   L.forEach((l, i) => { let m; if ((m = l.match(/^(?:the )?(?:chief editor|editors?[- ]in[- ]chief|managing editor)\s*:\s*(\p{Lu}.+)/iu))) put('chief', ppl(i, m[1]), ppl(i, l)); else if ((m = l.match(/^((?:academic|guest|handling|action|associate|special issue) editors?|editors?|edited by)\s*:\s*(\p{Lu}.+)/iu))) { put('editors', ppl(i, m[2]), ppl(i, l)); out.editorsRole ||= m[1].toLowerCase(); } });
-  return { ...out, doi: doc.doi || null };
+  // a DOI that stands only in the reference list belongs to a cited work, not to this paper
+  const has = ls => ls.join('').replace(/\s/g, '').toLowerCase().includes(doc.doi), cited = doc.doi && cut > 0 && !has(L) && has(all.slice(cut));
+  return { ...out, doi: cited ? null : doc.doi || null };
 }
 
 // ---------- open records ----------
@@ -82,21 +84,43 @@ export function fromDoaj(j, issn) {
   return { id: r.id, name: strip(b.title), board: b.editorial?.board_url || null, homepage: b.ref?.journal || null, publisher: strip(b.publisher?.name), review: (b.editorial?.review_process || []).join(', ') || null, weeks: b.publication_time_weeks || null, oaStart: b.oa_start || null };
 }
 const askable = d => /^10\.\d{4,9}\/\S{2,}$/.test(d || '');
+const meets = (a, b) => (a || []).some(x => (b || []).includes(x));
 // Three or four single-record requests. Only the paper's DOI and the journal's ISSN are sent.
-export async function lookupJournal(facts, { fetchImpl = (...a) => fetch(...a), signal, issnHint = null } = {}) {
-  const rec = { asked_at: new Date().toISOString(), crossref: null, work: null, source: null, doaj: null, log: [] }, opt = { signal, credentials: 'omit', referrerPolicy: 'no-referrer' };
-  const ask = async (who, url) => { for (let t = 0; ; t++) try { const r = await fetchImpl(url, opt); if (r.status === 404) { rec.log.push({ who, state: 'no record' }); return null; } if (r.status === 429 && !t) { await new Promise(x => setTimeout(x, 1500)); continue; } if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); rec.log.push({ who, state: 'answered' }); return j; } catch { rec.log.push({ who, state: 'no answer' }); return null; } };
-  const doi = askable(cleanDoi(facts.doi)) ? cleanDoi(facts.doi) : null; let issn = facts.issn?.[0]?.v || null;
-  // a printed ISSN can go out at once, beside the DOI
-  const a = doi ? ask('Crossref', `${HOSTS[0]}/works/${encodeURIComponent(doi)}`) : null, b = issn ? ask('OpenAlex', `${HOSTS[1]}/sources/issn:${issn}`) : null, c = issn ? ask('DOAJ', `${HOSTS[2]}/api/search/journals/issn:${issn}`) : null;
-  const cr = await a; if (cr?.message) rec.crossref = fromCrossrefWork(cr.message);
-  if (doi && !rec.crossref) { const w = await ask('OpenAlex', `${HOSTS[1]}/works/doi:${encodeURIComponent(doi)}?select=id,biblio,publication_date,primary_location`); const s = w?.primary_location?.source; if (w) rec.work = { name: strip(s?.display_name), issn: [s?.issn_l, ...(s?.issn || [])].filter(x => x && issnOk(x)), volume: w.biblio?.volume || null, issue: w.biblio?.issue || null, pages: [w.biblio?.first_page, w.biblio?.last_page].filter(Boolean).join('-') || null, date: w.publication_date || null }; }
-  if (issn) { const s = await b; if (s?.id) rec.source = fromOpenAlexSource(s); const d = await c; if (d) rec.doaj = fromDoaj(d, issn); }
-  // the DOI record is the better witness when the printed ISSN leads nowhere
-  const other = [...(rec.crossref?.issn || []), ...(rec.work?.issn || []), issnHint].find(x => x && x !== issn);
-  if (!rec.source && other) { issn = other; const [s, d] = await Promise.all([ask('OpenAlex', `${HOSTS[1]}/sources/issn:${issn}`), ask('DOAJ', `${HOSTS[2]}/api/search/journals/issn:${issn}`)]); if (s?.id) rec.source = fromOpenAlexSource(s); if (d) rec.doaj = fromDoaj(d, issn); }
-  rec.issn = issn; rec.ok = !!(rec.crossref || rec.work || rec.source || rec.doaj); rec.reached = rec.log.some(l => l.state !== 'no answer');
-  return rec;
+// Each request has its own time limit, and onPart runs after each answer, so one slow service never holds back the others.
+export async function lookupJournal(facts, { fetchImpl = (...a) => fetch(...a), signal, issnHint = null, onPart = () => {}, limit = 8000, pause = 1500 } = {}) {
+  const rec = { asked_at: new Date().toISOString(), crossref: null, work: null, source: null, doaj: null, issn: null, log: [] };
+  // states: answered, no record, busy (the service refused), no answer (network or time limit), stopped
+  const ask = async (who, url) => {
+    const end = state => { rec.log.push({ who, state }); return null; };
+    for (let t = 0; ; t++) {
+      if (signal?.aborted) return end('stopped');
+      const ctl = new AbortController(), stop = () => ctl.abort(); signal?.addEventListener('abort', stop, { once: true }); let timer;
+      try {
+        const late = new Promise((_, no) => { timer = setTimeout(() => { ctl.abort(); no(new Error('late')); }, limit); ctl.signal.addEventListener('abort', () => no(new Error('stopped')), { once: true }); });
+        const r = await Promise.race([fetchImpl(url, { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }), late]);
+        if (r.status === 404) return end('no record');
+        if (r.status === 429 && !t) { clearTimeout(timer); await new Promise(x => setTimeout(x, pause)); continue; }
+        if (!r.ok) return end('busy');
+        const j = await Promise.race([r.json(), late]); rec.log.push({ who, state: 'answered' }); return j;
+      } catch { return end(signal?.aborted ? 'stopped' : 'no answer'); } finally { clearTimeout(timer); signal?.removeEventListener('abort', stop); }
+    }
+  };
+  const part = () => { rec.ok = !!(rec.crossref || rec.work || rec.source || rec.doaj); rec.reached = rec.log.some(l => l.state === 'answered' || l.state === 'no record'); rec.busy = rec.log.some(l => l.state === 'busy'); onPart(rec); };
+  const journal = async issn => { const got = { issn, source: null, doaj: null }; await Promise.all([ask('OpenAlex', `${HOSTS[1]}/sources/issn:${issn}`).then(s => { if (s?.id) got.source = fromOpenAlexSource(s); keep(got); }), ask('DOAJ', `${HOSTS[2]}/api/search/journals/issn:${issn}`).then(d => { if (d) got.doaj = fromDoaj(d, issn); keep(got); })]); return got; };
+  const mine = () => [...(rec.crossref?.issn || []), ...(rec.work?.issn || [])];
+  // a journal record counts only if it does not clash with the journal the paper's own DOI belongs to
+  const fits = g => !mine().length || meets(mine(), [g.issn, ...(g.source?.issn || [])]);
+  const keep = g => { if (fits(g) && (g.source || g.doaj)) { rec.source = g.source || (rec.issn === g.issn ? rec.source : null); rec.doaj = g.doaj || (rec.issn === g.issn ? rec.doaj : null); rec.issn = g.issn; } part(); };
+  const doi = askable(cleanDoi(facts.doi)) ? cleanDoi(facts.doi) : null, printed = facts.issn?.[0]?.v || null;
+  const own = async () => {
+    if (!doi) return; const cr = await ask('Crossref', `${HOSTS[0]}/works/${encodeURIComponent(doi)}`); if (cr?.message) rec.crossref = fromCrossrefWork(cr.message);
+    else { const w = await ask('OpenAlex', `${HOSTS[1]}/works/doi:${encodeURIComponent(doi)}?select=id,biblio,publication_date,primary_location`), s = w?.primary_location?.source; if (w) rec.work = { name: strip(s?.display_name), issn: [...new Set([s?.issn_l, ...(s?.issn || [])].filter(x => x && issnOk(x)))], volume: w.biblio?.volume || null, issue: w.biblio?.issue || null, pages: [w.biblio?.first_page, w.biblio?.last_page].filter(Boolean).join('-') || null, date: w.publication_date || null }; }
+    if (rec.source && !fits({ issn: rec.issn, source: rec.source })) { rec.source = rec.doaj = rec.issn = null; } part();
+  };
+  const [, first] = await Promise.all([own(), printed ? journal(printed) : null]);
+  const other = [...mine(), issnHint].find(x => x && x !== printed), clash = first && !fits(first);
+  if (other && (clash || (!rec.source && !first?.source))) await journal(other);
+  part(); return rec;
 }
 
 // ---------- the ScholarSky table, in data/journals.json ----------
@@ -104,7 +128,8 @@ export async function lookupJournal(facts, { fetchImpl = (...a) => fetch(...a), 
 export function makeTable(j) { const by = new Map(), nm = new Map(); for (const r of j.rows) { if (r[3]) by.set(r[3], r); by.set(r[0], r); const k = nameKey(r[1]); nm.set(k, nm.has(k) ? null : r); } return { ...j, by, nm }; }
 export function inTable(tab, facts, rec) {
   if (!tab) return null;
-  for (const k of [rec?.source?.id, rec?.source?.issnL, ...(facts.issn || []).map(x => x.v), ...(rec?.crossref?.issn || []), ...(rec?.work?.issn || [])]) if (k && tab.by.has(k)) return { row: tab.by.get(k), how: 'ISSN' };
+  const own = [...(rec?.crossref?.issn || []), ...(rec?.work?.issn || [])], said = (facts.issn || []).map(x => x.v); // the DOI's journal wins over a printed ISSN that clashes with it
+  for (const k of [rec?.source?.id, rec?.source?.issnL, ...own, ...(own.length && !meets(own, said) ? [] : said)]) if (k && tab.by.has(k)) return { row: tab.by.get(k), how: 'ISSN' };
   if (rec?.source || facts.issn?.length) { /* a known ISSN that is not listed means not listed: never fall back to the name */ return null; }
   const r = facts.name && nameKey(facts.name.v).length > 6 ? tab.nm.get(nameKey(facts.name.v)) : null; return r ? { row: r, how: 'name' } : null;
 }
@@ -121,7 +146,7 @@ export function journalRows(f, rec, tab, now = new Date()) {
     const r = recs.filter(([v]) => v != null && v !== '').map(([v, src]) => ({ value: o.show ? o.show(v) : String(v), norm: (o.norm || plain)(v), src }));
     const main = p || r[0]; if (!main && o.hide) return;
     const diff = p && r[0] && r[0].norm !== p.norm && !(o.near && o.near(p.norm, r[0].norm)) ? r[0] : null;
-    R.push({ group, key, label, state: p ? 'printed' : main ? 'record' : 'none', value: main?.value || o.none || none, source: main?.src || null, quote: p?.quote || null, also: p && r[0] && !diff && r[0].src !== SK ? r[0].src.label : null, other: diff ? { value: diff.value, source: diff.src } : null, link: main && o.link ? main.value : o.goto || null, note: o.note || null });
+    R.push({ group, key, label, state: p ? 'printed' : main ? 'record' : 'none', value: main?.value || o.none || none, source: main?.src || null, quote: p?.quote || null, also: p && r[0] && !diff && r[0].src !== SK && !(o.soft && r[0].norm !== p.norm) ? r[0].src.label : null, other: diff ? { value: diff.value, source: diff.src } : null, link: main && o.link ? main.value : o.goto || null, note: o.note || null });
   };
   const d = { show: v => isoDate(v) ? showDate(isoDate(v)) : /^\d{4}(-\d{2})?$/.test(v) ? showDate(v) : v, norm: v => isoDate(v) || v, near: (a, b) => b.length < 10 && a.startsWith(b) };
   const P = 'This paper', J = 'The journal', S = 'Standing';
@@ -139,8 +164,8 @@ export function journalRows(f, rec, tab, now = new Date()) {
   const same = { show: calm, norm: nameKey, near: (x, y) => x.includes(y) || y.includes(x) || ini(y) === x.replace(/ /g, '') };
   row(J, 'name', 'Journal', f.name, [[cr?.name, CR], [wk?.name, OW], [so?.name, OA], [t?.how === 'ISSN' ? T[1] : null, SK]], same);
   row(J, 'publisher', 'Publisher', null, [[cr?.publisher, CR], [so?.publisher, OA], [dj?.publisher, DJ], [T?.[2], SK]], later);
-  row(J, 'issn', 'ISSN', f.issn?.length ? { v: f.issn.map(x => x.v + (x.kind ? ` (${x.kind.toLowerCase()})` : '')).join(', '), quote: f.issn[0].quote } : f.issnOdd?.length ? { v: f.issnOdd[0].v, quote: f.issnOdd[0].quote } : null, [[(cr?.issn?.length ? cr.issn : wk?.issn?.length ? [...new Set(wk.issn)] : []).join(', ') || null, cr?.issn?.length ? CR : OW], [so?.issn?.join(', ') || null, OA], [T?.[3], SK]], { near: () => true, note: !f.issn?.length && f.issnOdd?.length ? 'Its check digit does not add up, so it may be misprinted. It was not used for the lookup.' : null });
-  row(J, 'homepage', 'Homepage', f.homepage, [[dj?.homepage, DJ], [so?.homepage, OA], [T?.[4], SK]], { link: true, near: () => true });
+  row(J, 'issn', 'ISSN', f.issn?.length ? { v: f.issn.map(x => x.v + (x.kind ? ` (${x.kind.toLowerCase()})` : '')).join(', '), quote: f.issn[0].quote } : f.issnOdd?.length ? { v: f.issnOdd[0].v, quote: f.issnOdd[0].quote } : null, [[(cr?.issn?.length ? cr.issn : wk?.issn?.length ? [...new Set(wk.issn)] : []).join(', ') || null, cr?.issn?.length ? CR : OW], [so?.issn?.join(', ') || null, OA], [T?.[3], SK]], { near: (x, y) => meets(x.match(/\d{4}-\d{3}[\dx]/g), y.match(/\d{4}-\d{3}[\dx]/g)), note: !f.issn?.length && f.issnOdd?.length ? 'Its check digit does not add up, so it may be misprinted. It was not used for the lookup.' : null });
+  row(J, 'homepage', 'Homepage', f.homepage, [[dj?.homepage, DJ], [so?.homepage, OA], [T?.[4], SK]], { link: true, soft: true, norm: v => String(v).toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, ''), near: () => true });
   row(J, 'chief', 'Editor-in-chief', f.chief, [], { none: 'Not named in the paper or open records', goto: dj?.board || null, note: dj?.board ? 'The journal\u2019s editorial board page names the editors.' : 'The journal\u2019s homepage usually names the editors.' });
   if (f.editors) R.push({ group: J, key: 'editors', label: 'Editor of this paper', state: 'printed', value: f.editors.v, source: { label: PRINT }, quote: f.editors.quote });
   const y = now.getUTCFullYear();
@@ -149,7 +174,7 @@ export function journalRows(f, rec, tab, now = new Date()) {
   row(J, 'review', 'Peer review', null, [[dj?.review, DJ]], { hide: true });
   // standing
   const q = Array.isArray(T?.[8]) ? T[8] : null, qs = q ? [...q].sort((x, z) => x[1] - z[1] || x[2] / x[3] - z[2] / z[3]).map(([s, k, r, n]) => ({ subject: tab.subjects[s], q: 'Q' + k, rank: r, of: n })) : null;
-  R.push({ group: S, key: 'quartile', label: 'Quartile, our calculation', state: qs ? 'calc' : 'none', quartiles: qs, value: qs ? qs.map(x => `${x.q} in ${x.subject} (${nf(x.rank)} of ${nf(x.of)})`).join('; ') : T ? 'Not ranked: too few recent papers or citations to place it' : rec || f.issn?.length ? `Not in our list of ${nf(tab?.rows.length || 0)} journals, which covers the most active in the humanities and social sciences` : f.name ? 'Journal not matched yet: look it up first' : 'Journal not known yet', source: T ? SK : null, note: T && t.how === 'name' ? 'Matched by the journal\u2019s name, because the paper prints no ISSN.' : null });
+  R.push({ group: S, key: 'quartile', label: 'Quartile, our calculation', state: qs ? 'calc' : 'none', quartiles: qs, value: qs ? qs.map(x => `${x.q} in ${x.subject} (${nf(x.rank)} of ${nf(x.of)})`).join('; ') : T ? 'Not ranked: too few recent papers or citations to place it' : !tab ? (rec ? 'Our list could not be loaded' : 'Journal not matched yet: look it up first') : rec || f.issn?.length ? `Not in our list of ${nf(tab.rows.length)} journals, which covers the most active in the humanities and social sciences` : f.name ? 'Journal not matched yet: look it up first' : 'Journal not known yet', source: T ? SK : null, note: T && t.how === 'name' ? 'Matched by the journal\u2019s name, because the paper prints no ISSN.' : null });
   const is = so?.issnL || T?.[3] || f.issn?.[0]?.v || cr?.issn?.[0] || null;
   R.push({ group: S, key: 'official', label: 'Official Scimago quartile', state: 'link', value: is ? 'See it on Scimago' : 'Needs an ISSN', link: is ? 'https://www.scimagojr.com/journalsearch.php?q=' + is : null, source: null });
   row(S, 'c2', 'Citations per paper, 2 years', null, [[so?.c2 != null ? so.c2.toFixed(2) : null, OA], [T?.[6] ? T[6].toFixed(2) : null, SK]], later);

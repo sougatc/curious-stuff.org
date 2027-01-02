@@ -39,12 +39,13 @@ const hint = (g, list) => { const v = k => list.find(r => r.key === k); return g
 
 export function mountJournal(el, res, { base = 'data/', fetchImpl } = {}) {
   const st = stateOf(res); if (!el || !st) return; el.classList.add('pj');
-  const say = h('p', { class: 'pj-say pa-muted', role: 'status', 'aria-live': 'polite' }); let busy = null;
+  const say = h('p', { class: 'pj-say pa-muted', role: 'status', 'aria-live': 'polite' }, st.say || ''), tell = t => { st.say = say.textContent = t; };
   const draw = () => {
     const rows = journalRows(st.facts, st.rec, table), open = r => r.key === 'official' ? !r.link : r.state === 'none' && !(st.rec && ['chief', 'quartile'].includes(r.key)), shown = rows.filter(r => !open(r)), wait = rows.filter(open), small = matchMedia('(max-width: 620px)').matches, groups = ['This paper', 'The journal', 'Standing'], can = st.facts.doi || st.facts.issn?.length;
     const box = h('input', { type: 'text', class: 'pj-in', 'aria-label': 'ISSN or DOI', placeholder: 'ISSN or DOI, such as 1234-5679', autocomplete: 'off', spellcheck: 'false' });
-    const btn = h('button', { type: 'button', class: 'btn-secondary', disabled: !!busy, on: { click: () => go(box) } }, busy ? 'Looking it up\u2026' : st.rec ? 'Look it up again' : 'Look up this journal');
-    fill(el, h('div', { class: 'pj-head' }, h('h2', { class: 'serif' }, 'The journal ', info(tip('card'), 'the journal')), h('div', { class: 'pj-act' }, !can && !st.rec && box, btn)),
+    // the running lookup belongs to the paper, so leaving this section and coming back cannot start a second one
+    const btn = h('button', { type: 'button', class: 'btn-secondary', on: { click: () => st.busy ? st.busy.abort() : go(box) } }, st.busy ? 'Stop' : st.rec ? 'Look it up again' : 'Look up this journal');
+    fill(el, h('div', { class: 'pj-head' }, h('h2', { class: 'serif' }, 'The journal ', info(tip('card'), 'the journal')), h('div', { class: 'pj-act' }, !can && !st.rec && !st.busy && box, btn)),
       h('p', { class: 'pj-lead pa-muted' }, can || st.rec ? 'The button sends only the DOI and the ISSN to Crossref, OpenAlex and DOAJ. The paper itself stays on this device.' : 'We could not read a DOI or an ISSN in this paper. Type one to look up the journal.'), say,
       h('div', { class: 'pj-grid' }, groups.filter(g => shown.some(r => r.group === g)).map(g => {
         const list = shown.filter(r => r.group === g), dl = h('dl', null, list.map(row)); if (!small) return h('section', null, h('h3', { class: 'meta-label' }, g), dl);
@@ -54,18 +55,27 @@ export function mountJournal(el, res, { base = 'data/', fetchImpl } = {}) {
       h('p', { class: 'pj-foot pa-muted' }, 'This is background. A journal\u2019s rank does not show whether a paper is sound, so nothing here adds a finding or changes the result ID.'));
   };
   const go = async box => {
-    if (busy) return; const t = box.value.trim(), f = { ...st.facts };
-    if (!f.doi && !f.issn?.length && !st.rec) { const d = t.match(/10\.\d{4,9}\/\S+/), i = t.toUpperCase().match(/\b(\d{4})-?(\d{3}[\dX])\b/); if (d) st.facts.doi = f.doi = d[0].toLowerCase(); else if (i && issnOk(i[1] + '-' + i[2])) { f.issn = [{ v: i[1] + '-' + i[2], kind: '', quote: '' }]; st.typed = f.issn[0].v; } else { say.textContent = 'That is not a valid ISSN or DOI. An ISSN has eight characters, such as 1234-5679.'; box.focus(); return; } }
+    if (st.busy) return; const t = box.value.trim(), f = { ...st.facts };
+    if (!f.doi && !f.issn?.length && !st.rec) { const d = t.match(/10\.\d{4,9}\/\S+/), i = t.toUpperCase().match(/\b(\d{4})-?(\d{3}[\dX])\b/); if (d) st.facts.doi = f.doi = d[0].toLowerCase(); else if (i && issnOk(i[1] + '-' + i[2])) { f.issn = [{ v: i[1] + '-' + i[2], kind: '', quote: '' }]; st.typed = f.issn[0].v; } else { tell('That is not a valid ISSN or DOI. An ISSN has eight characters, such as 1234-5679.'); box.focus(); return; } }
     else if (st.typed && !f.issn?.length) f.issn = [{ v: st.typed, kind: '', quote: '' }];
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000); busy = ctl; say.textContent = 'Asking Crossref, OpenAlex and DOAJ\u2026'; draw();
-    await loadTable(base); const hit = f.name && table?.nm.get(nameKey(f.name.v)) || null;
-    const rec = await lookupJournal(f, { signal: ctl.signal, ...(fetchImpl ? { fetchImpl } : {}), issnHint: hit?.[3] || null }); clearTimeout(timer); busy = null;
-    if (rec.ok) { st.rec = rec; const miss = [...new Set(rec.log.filter(l => l.state === 'no answer').map(l => l.who))]; say.textContent = miss.length ? `Done. ${miss.join(' and ')} did not answer, so some lines may be missing.` : 'Done. Each line shows where it came from.'; }
-    else say.textContent = rec.reached ? 'None of the three records knows this journal. What the paper prints is unchanged.' : 'The records could not be reached. Check your connection and try again.';
-    draw(); el.querySelector('button.btn-secondary')?.focus({ preventScroll: true }); el.dispatchEvent(new CustomEvent('pj-change', { bubbles: true }));
+    const ctl = st.busy = new AbortController(), before = st.rec, show = text => { st.say = text; st.redraw?.(); }; show('Asking Crossref, OpenAlex and DOAJ\u2026');
+    const load = loadTable(base).then(() => { if (st.busy === ctl) st.redraw?.(); }), hit = () => f.name && table?.nm.get(nameKey(f.name.v)) || null;
+    if (!f.doi && !f.issn?.length) await load;
+    const rec = await lookupJournal(f, { signal: ctl.signal, ...(fetchImpl ? { fetchImpl } : {}), issnHint: hit()?.[3] || null, onPart: r => { if (r.ok && st.busy === ctl) { st.rec = r; st.redraw?.(); } } });
+    await load; const names = s => [...new Set(rec.log.filter(l => l.state === s).map(l => l.who))].join(' and '), busy = names('busy'), lost = names('no answer'), halted = ctl.signal.aborted; st.busy = null; st.rec = rec.ok ? rec : before;
+    const gaps = [busy && `${busy} ${busy.includes(' and ') ? 'were' : 'was'} busy`, lost && `${lost} did not answer`].filter(Boolean).join(', and ');
+    show(halted ? (rec.ok ? 'Stopped. What had arrived is shown.' : 'Stopped. Nothing was changed.') : rec.ok ? (gaps ? `Done, but ${gaps}, so some lines may be missing.` : 'Done. Each line shows where it came from.') : rec.busy ? 'The services are busy. Your connection is fine. Try again in a minute.' : !rec.reached ? 'The records could not be reached. Check your connection and try again.' : gaps ? `No record of this journal yet: ${gaps}. Try again in a minute.` : 'None of the three records knows this journal. What the paper prints is unchanged.');
+    st.el?.dispatchEvent(new CustomEvent('pj-change', { bubbles: true }));
   };
-  draw(); if (!table) loadTable(base).then(t => { if (t && !busy) draw(); });
+  // whichever copy of the card is on screen gets the redraw, and keyboard focus stays on the button
+  st.el = el; st.redraw = () => { const had = el.contains(document.activeElement); say.textContent = st.say || ''; draw(); if (had) el.querySelector('.pj-act button')?.focus({ preventScroll: true }); };
+  draw();
+  // the 400 KB ranking table is fetched only when the card is about to be seen and the paper names a journal it could match
+  if (!table && worth(st.facts) && typeof IntersectionObserver === 'function') { const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); loadTable(base).then(t => { if (t && st.el === el) st.redraw(); }); }, { rootMargin: '200px' }); io.observe(el); }
 }
+const worth = f => !/^10\.5555\//.test(f.doi || '') && !!(f.name || f.issn?.length); // 10.5555 is the prefix for invented test papers
+// Await this before writing a report, so the quartile is in it even if the reader never scrolled to the card.
+export async function journalReady(res, base = 'data/') { const st = stateOf(res); if (st && !table && (worth(st.facts) || st.rec)) await loadTable(base); }
 // For the report and the data file: [label, value, source] rows, plus when the records were read.
 export function journalForReport(res) {
   const st = stateOf(res); if (!st) return null;
