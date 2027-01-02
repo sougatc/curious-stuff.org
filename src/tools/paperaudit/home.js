@@ -20,7 +20,7 @@ if (range && page) {
     if (!page.offsetHeight) return; // the home page is hidden while an audit is open
     const H = page.offsetHeight, y = (H + 9) * range.value / 100 - 9, top = page.getBoundingClientRect().top; let n = 0, due = 0;
     scan.style.transform = `translateY(${y}px)`;
-    for (const m of marks) { const r = m.getClientRects(), last = r[r.length - 1], on = y >= (due = Math.min(H * .97, Math.max(last.bottom - top - 6, due + H * .05))); m.classList.toggle('on', on); if (on) n++; }
+    for (const m of marks) { const r = m.getClientRects(), last = r[r.length - 1]; if (!last) continue; const on = y >= (due = Math.min(H * .97, Math.max(last.bottom - top - 6, due + H * .05))); m.classList.toggle('on', on); if (on) n++; }
     const key = Number(range.value) >= 99 && n === marks.length ? 99 : n; if (key === shown) return; shown = key; count.textContent = `${n} found`; range.setAttribute('aria-valuetext', `${n} of ${marks.length} found`);
     if (!n) { note.textContent = 'It reads well. Now drag the line down the page.'; return; }
     if (key === 99) { note.textContent = 'Six findings in four paragraphs. The whole sample paper has 23. Open the sample audit to see them all.'; return; }

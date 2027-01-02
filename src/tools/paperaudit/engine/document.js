@@ -292,7 +292,9 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   for (const m of frontText.matchAll(AFF)) { const s = m[1].replace(/\s+/g, ' ').replace(/^(?:(?:of|for|and|the|in|de|&)\s+)+|(?:\s+(?:of|for|and|the|in|&|de))+$/gi, '').trim(); if (s.split(' ').length >= 2 && !/^(?:School|College|University|Institute|Center|Centre)\b.{0,3}$/.test(s)) aff.push(s); }
   doc.affiliations = uniq(aff.filter(a => !/\bPress\b/.test(a) && !doc.title.includes(a))).slice(0, 8);
   let d = rawFront.match(/\b10\.\d{4,9}\/[^\s"<>,;]+/); for (const x of rawFront.matchAll(/\b10\.\d{4,9}\/[^\s"<>,;]+/g)) if (d && x[0].toLowerCase().startsWith(d[0].toLowerCase().replace(/[.)]+$/, '')) && x[0].length > d[0].length) d = x;
-  const sp = rawFront.match(/\b10\.\d{4,9}\/\S*[./]\s\d{3,}\b/);
+  // the DOI of a dataset or of supporting files is not the paper's own DOI
+  if (d && /^10\.(?:5281|17605|7910|34894|5061|6084|17632|3886|5255|15468|18710|25384)\//.test(d[0]) && /\b(?:data|dataset|code|codebook|guide|materials?|files|replication|deposited|available|transcripts?|questionnaire)\b/i.test(rawFront.slice(Math.max(0, rawFront.indexOf(d[0]) - 220), rawFront.indexOf(d[0])))) d = [...rawFront.matchAll(/\b10\.\d{4,9}\/[^\s"<>,;]+/g)].find(x => !/^10\.(?:5281|17605|7910|34894|5061|6084|17632|3886|5255|15468|18710|25384)\//.test(x[0])) || null;
+  const sp = !d ? null : rawFront.match(/\b10\.\d{4,9}\/\S*[./]\s\d{3,}\b/);
   const wrapped = sp && /\n/.test(sp[0]); // a line break is layout, not a printing error
   doc.doiPrinted = wrapped ? sp[0].replace(/\s/g, '') : sp ? sp[0] : d ? d[0].replace(/[.)\]]+$/, '') : null;
   doc.doi = doc.doiPrinted ? doc.doiPrinted.replace(/\s/g, '').replace(/[.)\]]+$/, '').toLowerCase() : null;

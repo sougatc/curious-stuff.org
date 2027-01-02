@@ -10,7 +10,7 @@ const G = {
   source: ['What kind of source stands behind each claim: journal, book, official data, news, opinion or campaign.', 'A viewpoint is never a fault, left or right. We raise a fact that rests only on an opinion or campaign source.', 'Open the sentence and ask whether a stronger source is given nearby.'],
   words: ['Words that carry a judgement, whether they are defined, and how contrary results are treated.', 'A loaded word is fine when the paper says what it means.', 'Read the first use of each term, then the pairs of sentences shown side by side.'],
   reach: ['How far the claims go beyond the people who were studied.', 'The ruler goes up ten times at each step. A wide gap between the sample and the group is context, not a fault.', 'Read the phrases listed below it, such as "every" or "nationwide", and ask whether the sample supports them.'],
-  report: ['Your copy of this audit, and the ID that proves it can be repeated.', 'The same paper and the same rules always give the same ID. Change one word, and the ID changes.', 'Download the PDF report to read or share. Keep the data file if someone may need to check it later.']
+  report: ['Your copy of this audit, and the ID that lets anyone repeat it.', 'The same paper and the same rules always give the same ID. Change one word, and the ID changes.', 'Download the PDF report to read or share. Keep the data file if someone may need to check it later.']
 };
 const off = () => { try { return localStorage.getItem('paperaudit:guide') === 'off'; } catch { return false; } };
 const set = v => { try { localStorage.setItem('paperaudit:guide', v); } catch { /* private window */ } };

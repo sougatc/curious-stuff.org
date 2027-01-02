@@ -31,10 +31,10 @@ export function report(app) {
 }
 
 export async function checkReport(file, out, cur) {
-  let j; try { if (file.size > 3e7) throw 0; j = JSON.parse(await file.text()); } catch { return fill(out, h('p', { class: 'pa-res' }, 'This file is not a PaperAudit data file. Choose the one that ends in -data.json.')); }
+  let j; try { if (file.size > 3e7) throw 0; j = JSON.parse(await file.text()); } catch { return fill(out, h('p', { class: 'pa-res' }, 'This is not a PaperAudit data file. Choose the .json file saved from an audit.')); }
   let v; try { v = verifyReport(j); } catch { v = { readable: false }; }
-  if (!v.readable) return fill(out, h('p', { class: 'pa-res' }, 'This file is not a PaperAudit data file. Choose the one that ends in -data.json.'));
-  fill(out, h('div', { class: 'pa-res' }, h('b', null, v.ok ? '✓ Unchanged since it was made' : '✕ Changed after it was made'), h('p', { class: 'mono' }, String(j.result_id)), h('p', null, short(String(j.paper?.title || ''), 120)), !v.ok && h('p', null, !v.key_ok ? 'The result ID does not fit the contents.' : 'The findings were edited.'), cur && v.ok && h('p', null, j.result_id === cur.result_id ? 'It is the same result as the one on this page.' : j.paper?.canonical_text_sha256 === cur.paper.canonical_text_sha256 ? 'It is the same paper, checked with other rules, packs or lookups.' : 'It is for a different paper.')));
+  if (!v.readable) return fill(out, h('p', { class: 'pa-res' }, 'This is not a PaperAudit data file. Choose the .json file saved from an audit.'));
+  fill(out, h('div', { class: 'pa-res' }, h('b', null, v.ok ? '✓ The findings match their fingerprint' : '✕ Changed after it was made'), h('p', { class: 'mono' }, String(j.result_id)), h('p', null, short(String(j.paper?.title || ''), 120)), h('p', { class: 'pa-muted pa-small' }, v.ok ? 'This catches mistakes and simple edits. It cannot rule out a careful forgery, and it does not cover reviews and notes. To be sure, check the same paper again and compare the ID.' : 'Do not rely on this file. Check the same paper again.'), !v.ok && h('p', null, !v.key_ok ? 'The result ID does not fit the contents.' : 'The findings were edited.'), cur && v.ok && h('p', null, j.result_id === cur.result_id ? 'It is the same result as the one on this page.' : j.paper?.canonical_text_sha256 === cur.paper.canonical_text_sha256 ? 'It is the same paper, checked with other rules, packs or lookups.' : 'It is for a different paper.')));
 }
 
 // ---------- files ----------

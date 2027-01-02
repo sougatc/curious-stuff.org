@@ -24,4 +24,19 @@ const markup = source
 <script>
   import '../../../tools/paperaudit/paperaudit.js';
   import '../../../tools/paperaudit/home.js';
+
+  // Google Analytics can record the full address of a clicked outside link. Here that address may be a paper's DOI or the
+  // text of a feedback message, so the link is opened by this script, and its address is hidden while the click is handled.
+  const openPrivately = (e: MouseEvent) => {
+    const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('#paperaudit a[href]');
+    if (!a || e.button > 1 || (e.type === 'auxclick' && e.button !== 1)) return;
+    const href = a.href, mail = href.startsWith('mailto:');
+    if (!mail && (!/^https?:/.test(href) || a.host === location.host)) return;
+    e.preventDefault();
+    a.removeAttribute('href');
+    setTimeout(() => { if (!a.hasAttribute('href')) a.href = href; }, 0);
+    if (mail) location.href = href; else window.open(href, '_blank', 'noopener,noreferrer');
+  };
+  addEventListener('click', openPrivately, true);
+  addEventListener('auxclick', openPrivately, true);
 </script>

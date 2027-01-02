@@ -38,16 +38,20 @@ function parserGate(doc, refs, match) {
   return { score: c, tierA: c >= MIN_CONFIDENCE, notes: why, footnotes: !refs.list.length && (fm > 1 || (doc.mainText.match(/\[\^\d|\p{Ll}[.,]\d{1,2}(?=\s+\p{Lu}|$)/gu) || []).length > 3) };
 }
 
+// the order of the steps, for a progress display. opts.onStep gets { step, label, n, of, facts } as each one really starts
+export const STEPS = [['layout', 'Finding the title, headings and paragraphs'], ['match', 'Matching citations with the reference list'], ['sums', 'Adding up the numbers'], ['stats', 'Working out the statistics again'], ['promised', 'Looking for the data that was promised'], ['laws', 'Comparing laws and official surveys'], ['refs', 'Checking the references'], ['sources', 'Sorting the sources'], ['funding', 'Looking for funding and interests'], ['replicate', 'Checking what is needed to repeat the study'], ['reach', 'Measuring how far the claims go'], ['contrary', 'Reading how contrary results are treated'], ['cause', 'Checking claims about cause'], ['words', 'Checking loaded words'], ['id', 'Making the result ID']];
 // input: { kind, pages } from the PDF reader, or textToPages(text). data: { packs, registry, canon, core, manifest }
 export function audit(input, data, opts = {}) {
-  const doc = buildDocument(input), cpp = doc.charsPerPage;
+  const step = (id, facts) => { if (opts.onStep) { const i = STEPS.findIndex(s => s[0] === id); opts.onStep({ step: id, label: STEPS[i][1], n: i + 1, of: STEPS.length, facts: facts || null }); } };
+  step('layout'); const doc = buildDocument(input), cpp = doc.charsPerPage;
   if (doc.chars < 40) throw new PaperError(input.kind === 'pdf' ? 'no_text' : 'empty', 'No text could be read.');
   if (doc.kind === 'pdf' && cpp < MIN_CHARS) throw new PaperError('no_text', 'This PDF has almost no text that can be read.');
   if (doc.chars < 1200) throw new PaperError('too_short', 'This is too short to be a paper.');
   const detected = detectPacks(doc, data.packs), active = uniq(opts.packs || detected).sort();
   const packs = data.packs.filter(p => active.includes(p.pack_id));
-  const refs = parseReferences(doc), cit = parseCitations(doc, refs), match = matchCitations(doc, refs, cit), gate = parserGate(doc, refs, match);
-  const { findings, stats } = runRules({ doc, refs, cit, match, packs, registry: data.registry, canon: data.canon, gate });
+  step('match', { title: doc.title, pages: doc.pageCount || null, characters: doc.chars, packs: active }); const refs = parseReferences(doc), cit = parseCitations(doc, refs), match = matchCitations(doc, refs, cit), gate = parserGate(doc, refs, match);
+  const { findings, stats } = runRules({ doc, refs, cit, match, packs, registry: data.registry, canon: data.canon, gate, step });
+  step('id', { references: refs.list.length, findings: findings.length, text_read_pct: gate.score });
   return finish({ doc, refs, cit, match, gate, findings, stats, active, detected, data, meta: null });
 }
 
