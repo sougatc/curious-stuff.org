@@ -23,7 +23,7 @@ if (range && page) {
     for (const m of marks) { const r = m.getClientRects(), last = r[r.length - 1]; if (!last) continue; const on = y >= (due = Math.min(H * .97, Math.max(last.bottom - top - 6, due + H * .05))); m.classList.toggle('on', on); if (on) n++; }
     const key = Number(range.value) >= 99 && n === marks.length ? 99 : n; if (key === shown) return; shown = key; count.textContent = `${n} found`; range.setAttribute('aria-valuetext', `${n} of ${marks.length} found`);
     if (!n) { note.textContent = 'It reads well. Now drag the line down the page.'; return; }
-    if (key === 99) { note.textContent = 'Six findings in four paragraphs. The whole sample paper has 23. Open the sample audit to see them all.'; return; }
+    if (key === 99) { note.textContent = 'Six findings in four paragraphs. The whole sample paper has 23. Open the sample report to see them all.'; return; }
     const b = document.createElement('b'); b.textContent = `${n}. ${NOTES[n - 1][0]} `; note.replaceChildren(b, NOTES[n - 1][1]);
   };
   const stop = () => { touched = true; cancelAnimationFrame(raf); };

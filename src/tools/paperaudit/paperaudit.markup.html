@@ -6,7 +6,7 @@
           <p class="ph-name"><b class="serif">PaperAudit</b><span class="meta-label">○ In progress · version 0.1</span></p>
           <h1 class="serif">Every paper makes claims. <em>See what doesn't add up.</em></h1>
           <p class="ph-lede">PaperAudit reads a social science or humanities paper inside your browser and runs twelve checks on it. Each finding shows the page and the exact words, or says what is missing, and gives you a way to check it yourself.</p>
-          <div class="ph-ctas"><button type="button" class="ph-inv" data-ph-try>Check a paper <span aria-hidden="true">↓</span></button><button type="button" class="ph-line" data-ph-sample>Open a sample audit</button></div>
+          <div class="ph-ctas"><button type="button" class="ph-inv" data-ph-try>Check a paper <span aria-hidden="true">↓</span></button><button type="button" class="ph-line" data-ph-sample>Open a sample report</button></div>
           <p class="meta-label ph-free">Free · No account · Your paper never leaves your device</p>
           <p class="ph-for">For students, authors, reviewers, editors and journalists.</p>
         </div>
@@ -22,7 +22,7 @@
             </div>
           </div>
           <div class="ph-ctl">
-            <div class="ph-lab"><label for="ph-range" class="meta-label">Drag to audit this page</label><output class="mono" id="ph-count" for="ph-range">0 found</output></div>
+            <div class="ph-lab"><label for="ph-range" class="meta-label">Drag to check this page</label><output class="mono" id="ph-count" for="ph-range">0 found</output></div>
             <input type="range" id="ph-range" min="0" max="100" step="1" value="0" aria-describedby="ph-note">
             <p class="ph-note" id="ph-note">It reads well. Now drag the line down the page.</p>
           </div>
@@ -63,7 +63,7 @@
           <progress class="pa-prog" id="pa-prog" max="100" value="0" hidden aria-label="Progress"></progress>
           <div class="pa-error" id="pa-error" role="alert" hidden></div>
           <div class="pa-packs"><div class="meta-label">Country <button type="button" class="pa-i" data-tip="packs" aria-label="About context packs">i</button></div><div class="pa-chips" id="pa-chips"></div><p class="pa-muted pa-small">Not sure? Leave it on "Choose for me". All twelve checks cover every paper. A country adds its laws and official figures, and you can pick more than one.</p></div>
-          <div class="pa-upfoot"><span data-tip="device" tabindex="0"><svg class="pa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>The paper stays on your device.</span><button type="button" class="pa-link" id="pa-sample">See a sample audit →</button></div>
+          <div class="pa-upfoot"><span data-tip="device" tabindex="0"><svg class="pa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>The paper stays on your device.</span><button type="button" class="pa-link" id="pa-sample">See a sample report →</button></div>
         </div>
       </section>
       <section class="pa-block" id="pa-batch" hidden></section>
@@ -112,7 +112,7 @@
       <section class="ph-sec" aria-labelledby="ph-tiers-h" data-ga-chapter="paperaudit-tiers">
         <div class="ph-head"><div><p class="meta-label">How sure it is</p><h2 class="serif" id="ph-tiers-h">A wrong sum is not the same as a big claim</h2></div><p class="pa-muted ph-side">So each finding carries one of three grades.</p></div>
         <div class="ph-tiers">
-          <div><span class="pa-tier tA">Tier A</span><h3 class="serif">Hard defect</h3><p>Anyone can repeat it: a percentage that is wrong, a citation with no reference.</p><p class="ph-do"><b>What to do:</b> repeat the step. It should come out the same way for you.</p></div>
+          <div><span class="pa-tier tA">Tier A</span><h3 class="serif">Hard defect</h3><p>Anyone can repeat it: a percentage that does not match its numbers, a citation with no reference.</p><p class="ph-do"><b>What to do:</b> repeat the step. It should come out the same way for you.</p></div>
           <div><span class="pa-tier tB">Tier B</span><h3 class="serif">Transparency gap</h3><p>Something a reader needs is missing or unclear, such as who paid, or a figure needs a second look.</p><p class="ph-do"><b>What to do:</b> look at the page and the appendix, or ask the author. There may be a good reason.</p></div>
           <div><span class="pa-tier tC">Tier C</span><h3 class="serif">Review prompt</h3><p>A question, never a verdict. Something is worth a second look, such as a claim that goes further than the study.</p><p class="ph-do"><b>What to do:</b> read the sentences around it, then decide for yourself.</p></div>
         </div>
@@ -121,7 +121,7 @@
       <section class="ph-sec" aria-labelledby="ph-who-h" data-ga-chapter="paperaudit-who">
         <div class="ph-head"><div><p class="meta-label">Who it helps</p><h2 class="serif" id="ph-who-h">Use it before the paper is used</h2></div></div>
         <div class="ph-who">
-          <div><h3 class="serif">Before you submit</h3><p>Students and authors can find the missing reference or the wrong total before a reviewer does.</p></div>
+          <div><h3 class="serif">Before you submit</h3><p>Students and authors can find the missing reference or the total that does not add up before a reviewer does.</p></div>
           <div><h3 class="serif">Before you review</h3><p>Reviewers and editors can start from the sums and references it raises, and spend more time on the argument.</p></div>
           <div><h3 class="serif">Before you quote</h3><p>Journalists, teachers and policy readers can see who was studied, and how many, before they repeat a claim.</p></div>
         </div>
@@ -130,9 +130,9 @@
       <section class="ph-sec ph-open" aria-labelledby="ph-open-h" data-ga-chapter="paperaudit-method">
         <div><p class="meta-label">Method and limits</p><h2 class="serif" id="ph-open-h">We check the paper. You can check us.</h2><p class="pa-muted">It points to things worth a second look. It does not judge the author, and it cannot tell you that a paper is true.</p></div>
         <div class="ph-faq">
-          <details open><summary>Does AI decide what is wrong?</summary><p>No. Fixed rules do, so the same PDF and the same settings always give the same answer. You can copy a prompt into an AI tool of your own afterwards. Its answer is kept apart and never changes the result.</p></details>
-          <details><summary>Where does my paper go?</summary><p>Nowhere. It is opened and checked on your device. Two lookups are optional, and run only if you press them. They send the DOIs (the permanent ID numbers of papers) or the journal's ISSN to public research catalogues: Crossref, OpenAlex and DOAJ. The text is never sent. Your browser remembers the titles and results of recent checks, and your notes, until you press "Forget all". It does not keep the papers.</p></details>
-          <details><summary>Is it fair to every viewpoint?</summary><p>A viewpoint is never a defect. Sources from the left, the right, the state and the market go through the same rules. If a fact rests only on an opinion or a campaign, that is raised. If most of the outlets with a known leaning sit on one side, you get a question about it.</p></details>
+          <details open><summary>Does AI decide the findings?</summary><p>No. Fixed rules do, so the same PDF and the same settings always give the same answer. You can copy a prompt into an AI tool of your own afterwards. Its answer is kept apart and never changes the result.</p></details>
+          <details><summary>Where does my paper go?</summary><p>Nowhere. It is opened and checked on your device. Two lookups are optional, and run only if you press them. They send the DOIs (the permanent ID numbers of papers) or the journal's ISSN to public research catalogues: Crossref, OpenAlex and DOAJ. The text is never sent. Your browser remembers the titles and results of recent checks, and your notes, until you press "Forget all". It never keeps the PDFs. When you check several papers at once, the text read from them also stays in your browser, so a refresh does not lose it. It goes when you press "Clear" or "Forget all", or when you next open the page after 24 hours.</p></details>
+          <details><summary>Is it fair to every viewpoint?</summary><p>A viewpoint is never a finding. Sources from the left, the right, the state and the market go through the same rules. If a fact rests only on an opinion or a campaign, that is raised. If most of the outlets with a known leaning sit on one side, you get a question about it.</p></details>
           <details><summary>What can it not do?</summary><p>It cannot read a scan or a chart, or an appendix that is not in the file. It cannot spot a wrong fact, such as a wrong date. It compares the sample size across sections, but not every other figure that appears twice. It cannot match references kept in footnotes. It is built for papers in English, in the humanities and social sciences.</p></details>
           <details><summary>How well has it been tested?</summary><p>On papers we invented with known mistakes, and on 11 real papers. That is a small number, so expect some false alarms and some misses. Treat every finding as something to check, not as the last word.</p></details>
           <details><summary>Can I trust a report someone sends me?</summary><p>If they send the data file, check it here. That catches simple edits to the findings, but not a careful forgery, and it does not cover the reader's own notes. The surest way is to run the same paper yourself and compare the IDs.</p></details>
@@ -142,7 +142,7 @@
       </section>
     </div>
 
-    <section class="ph-end" data-ga-chapter="paperaudit-end"><div class="container"><h2 class="serif">Got a paper open in another tab?</h2><div class="ph-ctas"><button type="button" class="ph-inv" data-ph-try>Check it now <span aria-hidden="true">↑</span></button><button type="button" class="ph-line" data-ph-sample>Open a sample audit</button></div></div></section>
+    <section class="ph-end" data-ga-chapter="paperaudit-end"><div class="container"><h2 class="serif">Got a paper open in another tab?</h2><div class="ph-ctas"><button type="button" class="ph-inv" data-ph-try>Check it now <span aria-hidden="true">↑</span></button><button type="button" class="ph-line" data-ph-sample>Open a sample report</button></div></div></section>
     <noscript><div class="container"><p>PaperAudit runs inside your browser, so it needs JavaScript.</p></div></noscript>
   </div>
   <div id="pa-app" hidden></div>
