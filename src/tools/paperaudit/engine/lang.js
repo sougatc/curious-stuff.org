@@ -55,9 +55,9 @@ export function detectLanguage(doc) {
 }
 
 // Checks that do not depend on the wording of the paper.
-export const NEUTRAL = ['MATH-02', 'STAT-FOR-02', 'STAT-FOR-03', 'REF-06', 'DOI-01', 'URL-01', 'CITE-05', 'VENUE-01'];
+export const NEUTRAL = ['CHART-03', 'CHART-04', 'CHART-05', 'CHART-06', 'MATH-02', 'STAT-FOR-02', 'STAT-FOR-03', 'REF-06', 'DOI-01', 'URL-01', 'CITE-05', 'VENUE-01'];
 // Languages with their own set of wordings: code -> checks that do NOT run yet.
-export const SETS = { en: [], es: ['STAT-FOR-01', 'COI-02', 'LEGAL-01', 'LEGAL-02', 'LEGAL-03', 'DATA-SCOPE-01', 'PROV-01', 'PROV-02', 'PROV-03', 'PROV-04', 'FRAME-01', 'FRAME-02', 'CONST-01', 'ASSUMP-01', 'EXTRAP-02', 'FIG-01', 'FIG-02', 'DATE-01', 'DATE-02', 'DATE-03', 'DATE-04', 'DATE-05', 'DATE-06', 'DATE-07', 'DATE-08', 'DATE-09', 'DATE-10', 'NOTE-01', 'NOTE-02', 'NOTE-03', 'NOTE-04', 'NOTE-05'] };
+export const SETS = { en: [], es: ['CHART-01', 'CHART-02', 'CHART-07', 'CHART-08', 'CHART-09', 'STAT-FOR-01', 'COI-02', 'LEGAL-01', 'LEGAL-02', 'LEGAL-03', 'DATA-SCOPE-01', 'PROV-01', 'PROV-02', 'PROV-03', 'PROV-04', 'FRAME-01', 'FRAME-02', 'CONST-01', 'ASSUMP-01', 'EXTRAP-02', 'FIG-01', 'FIG-02', 'DATE-01', 'DATE-02', 'DATE-03', 'DATE-04', 'DATE-05', 'DATE-06', 'DATE-07', 'DATE-08', 'DATE-09', 'DATE-10', 'NOTE-01', 'NOTE-02', 'NOTE-03', 'NOTE-04', 'NOTE-05'] };
 export const WORDS = { es: ES };
 export function scopeOf(code) {
   const all = Object.keys(RULES); if (code === 'en') return { code, name: NAMES.en, level: 'full', not_run: [] };

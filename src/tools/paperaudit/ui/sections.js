@@ -1,9 +1,11 @@
 // The nine sections of an audit.
 import { journalLink } from './journal.js';
+import { charts } from './charts.js';
 import { h, s, ist, info, num, big, plural, pageList, ext, short, fill } from './dom.js';
 import { tier, findings, panel, none, heads, bar, key, ruler, pageBtn, ruleTip, BASIS } from './parts.js';
 import { RULES } from '../engine/audit.js';
 import { needsPerson, countOf, SHOWN } from './manual.js';
+import { sidePanel } from './extrasview.js';
 import { CLASSES, ACADEMIC, ORIENT, ROLE_NAMES } from '../engine/sources.js';
 export const TABS = [['overview', 'Overview', 'The result at a glance, and every finding.'], ['data', 'Data and maths', 'Sums, averages, statistics, laws and official surveys.'], ['rep', 'Replicability', 'What another scholar would need to run the study again.'], ['fund', 'Funding', 'Who paid, and whether interests are declared.'], ['refs', 'References and DOIs', 'Citations matched with the list, both ways.'], ['source', 'Source neutrality', 'What kind of source backs each claim.'], ['words', 'Keywords and assumptions', 'Loaded words, definitions, limits and contrary results.'], ['reach', 'Extrapolation', 'How far the claims reach beyond the people studied.'], ['report', 'Report and ID', 'Download the report, and proof that the same paper gives the same result.']];
 const off = (app, id) => { const l = app.res.paper.language; return l?.level === 'trial' && l.not_run.includes(id) ? none(`Not checked. This part does not work in ${l.name} yet.`) : null; };
@@ -37,6 +39,7 @@ export function overview(app) {
     h('div', { class: 'pa-tiles' }, tile('Clear mismatches', 'hard', c.A, tier('A'), ' Anyone can repeat the check'), tile('Missing details', 'gaps', c.B, tier('B'), ' Missing or unclear'),
       tile('Sample coverage', u ? { title: 'Sample coverage', meaning: 'How many people in the wider group each person in the study would stand for.', calc: `${num(u.value)} ÷ ${num(u.n)} = ${num(u.ratio)} (${u.label}).`, sure: 'Exact division. Context only: a small sample is not a problem by itself.', verify: st.sample ? `The sample size is on p. ${app.lab(st.sample.page)}. Change the wider group in Extrapolation.` : 'Change the wider group in Extrapolation.' } : 'coverage', u ? `1\u00a0:\u00a0${num(u.ratio)}` : 'Not stated', u ? `${num(u.n)} in the sample, ${big(u.value, u.iso)} ${u.kind}` : 'No sample size was found'),
       off(app, 'PROV-01') ? tile('Source mix', 'mix', 'Not checked', 'This part does not work in this language yet') : tile('Source mix', 'mix', `${st.academic} / ${other}`, 'Academic and other references')),
+    sidePanel(app),
     findings(app, r.findings),
     person(app),
     h('section', { id: 'pa-journal' }),
@@ -65,7 +68,7 @@ export function data(app) {
     st.pTests.length ? h('details', { class: 'pa-more' }, h('summary', null, 'See every test that was worked out again'), h('div', { class: 'pa-scroll', tabindex: 0, role: 'group', 'aria-label': 'Table of tests' }, h('table', { class: 'pa-tab' }, h('thead', null, h('tr', null, ['In the paper', 'Printed p', 'Worked out', 'Result', 'Where'].map(x => h('th', { scope: 'col' }, x)))), h('tbody', null, st.pTests.slice(0, 80).map(t => h('tr', null, h('td', { class: 'mono' }, t.text), h('td', { class: 'mono' }, t.printed), h('td', { class: 'mono' }, t.recomputed), h('td', null, t.result === 'match' ? '✓ Match' : t.result), h('td', null, pageBtn(app, t.page, t.text)))))))) : null);
   const pr = panel('Was the promised data used?', 'promised', st.promised.length ? h('div', { class: 'pa-facts' }, st.promised.map(x => h('p', null, h('span', null, h('b', null, x.name), h('span', { class: 'pa-muted' }, ' named in the methods')), h('b', null, x.findings ? `${plural(x.findings, 'mention')} in the findings ✓` : h('span', { class: 'pa-tier tA' }, 'Not in the findings'))))) : none('No named data source was found in the methods.'));
   const lw = panel('Laws and official surveys', 'laws', off(app, 'LEGAL-01') || (st.laws.length || st.datasets.length ? h('div', { class: 'pa-facts' }, st.laws.slice(0, 14).map(l => h('p', null, h('span', null, l.url ? ext(l.url, short(l.name, 90)) : short(l.name, 90), l.note && /^[a-z_]+$/.test(l.note) ? h('span', { class: 'pa-muted' }, ' · ' + l.note.replace(/_/g, ' ')) : null), pageBtn(app, l.page, ''))), st.datasets.map(d => h('p', null, h('span', { tip: 'datasets' }, d.name), h('b', null, d.uses === 1 ? 'used once' : d.uses ? `used ${num(d.uses)} times` : 'in the list only')))) : none(st.legalSentences ? `${plural(st.legalSentences, 'sentence makes', 'sentences make')} a legal claim, and no law from the packs was named.` : 'No law or official survey from the packs was named.')));
-  return h('div', null, head(app, 'Data and maths', n ? `Every total is added up again. ${num(n)} in the sample, so one person is ${(100 / n).toFixed(1)}%.` : 'Every total is added up again. No sample size was found in the paper.'), two(gp, stat), two(pr, lw), tabFindings(app, 'data'));
+  return h('div', null, head(app, 'Data and maths', n ? `Every total is added up again. ${num(n)} in the sample, so one person is ${(100 / n).toFixed(1)}%.` : 'Every total is added up again. No sample size was found in the paper.'), two(gp, stat), two(charts(app), lw), h('div', { class: 'pa-one' }, pr), tabFindings(app, 'data'));
 }
 
 const STATE = { yes: ['ma', 'Found'], partial: ['mp', 'Partly'], no: ['mn', 'Not found'], na: ['mx', 'Does not apply'] };

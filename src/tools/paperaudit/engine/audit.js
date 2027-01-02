@@ -51,6 +51,7 @@ export function audit(input, data, opts = {}) {
   if (doc.kind === 'pdf' && cpp < MIN_CHARS) throw new PaperError('no_text', 'This PDF has almost no text that can be read.');
   if (doc.chars < 1200) throw new PaperError('too_short', 'This is too short to be a paper.');
   const lang = detectLanguage(doc); if (WORDS[lang.code]) { setWords(WORDS[lang.code]); doc = buildDocument(input); } doc.lang = lang;
+  if (input.figures?.length) { doc.figures = input.figures; doc.layout_sha256 = sha256(doc.layout_sha256 + '|' + stableJson(input.figures)); } // what was measured in the drawings is part of the result ID
   const detected = detectPacks(doc, data.packs), active = uniq(opts.packs || detected).sort();
   const packs = data.packs.filter(p => active.includes(p.pack_id));
   step('match', { title: doc.title, pages: doc.pageCount || null, characters: doc.chars, packs: active }); const refs = parseReferences(doc), cit = parseCitations(doc, refs), match = readNotes(doc, refs, cit, matchCitations(doc, refs, cit)), gate = parserGate(doc, refs, match);

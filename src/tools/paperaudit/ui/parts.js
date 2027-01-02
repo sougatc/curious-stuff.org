@@ -2,6 +2,7 @@
 import { reportButton, feedbackLink } from './feedback.js';
 import { h, s, info, num, big, plural, pageList, ext, short } from './dom.js';
 import { RULES } from '../engine/audit.js';
+import { bothPages, notShown } from './extras.js';
 export const TIER_NAME = { A: 'Clear mismatch', B: 'Missing detail', C: 'Question to consider' };
 export const tier = t => h('span', { class: `pa-tier t${t}`, tip: 'tier' + t }, 'Tier ' + t);
 export const BASIS = { deterministic: 'Exact', schema_match: 'Pack match', review_prompt: 'Wording', needs_check: 'Needs a check', parser_degraded: 'Held back', live_record: 'DOI record' };
@@ -48,7 +49,7 @@ function drawer(app, f, id, redraw) {
   const ev = f.evidence.length ? f.evidence : [], more = ev.slice(1, 7), note = app.note(fkey(f));
   const say = h('span', { class: 'pa-say', role: 'status' });
   return h('div', { class: 'pa-drawer', id: id + '-d' }, h('div', { class: 'pa-pair' },
-    h('div', null, h('div', { class: 'meta-label' }, ev[0]?.page != null ? `What the paper says · p. ${app.lab(ev[0].page)}` : 'What the paper says'),
+    h('div', null, h('div', { class: 'meta-label' }, ev[0]?.page != null ? `What the paper says · ${bothPages(ev[0].page, app.lab(ev[0].page))}` : 'What the paper says'),
       ev[0] ? h('blockquote', { class: 'serif' }, '“', ev[0].quote, '”') : h('p', null, 'Nothing. We searched the whole paper and did not find a statement.'),
       ev[0]?.page != null && app.canOpen && h('p', null, pageBtn(app, ev[0].page, ev[0].quote, 'See it on the page')),
       more.length ? h('details', { class: 'pa-more' }, h('summary', null, `${plural(f.evidence_total - 1, 'more place')}`), more.map(e => h('p', null, e.page != null ? pageBtn(app, e.page, e.quote) : null, ' “', e.quote, '”'))) : null),
@@ -58,6 +59,7 @@ function drawer(app, f, id, redraw) {
     h('div', { class: 'pa-acts' }, h('button', { type: 'button', class: rev === 'ok' ? 'btn-primary' : 'btn-secondary', 'aria-pressed': String(rev === 'ok'), tip: 'review', on: { click: () => set('ok') } }, rev === 'ok' ? '✓ Confirmed' : 'Confirm'), h('button', { type: 'button', class: rev === 'no' ? 'btn-primary' : 'btn-secondary', 'aria-pressed': String(rev === 'no'), tip: 'review', on: { click: () => set('no') } }, rev === 'no' ? '✕ False alarm' : 'Mark as false alarm'), reportButton({ result_id: app.res.result_id, rule_id: f.rule_id, tier: f.tier, page: f.page_labels.join(', '), gap: f.observed_gap, quote: f.snippet_verbatim }),
       h('button', { type: 'button', class: 'btn-secondary', on: { click: () => app.copy(app.link(f.id), say, 'Link copied. It opens this finding for anyone who has the same paper.') } }, 'Copy link to this finding'), info(ruleTip(f.rule_id, f.verify_step), 'rule ' + f.rule_id), say),
     h('p', { class: 'pa-check' }, h('b', null, 'Check it yourself: '), f.verify_step),
+    h('p', { class: 'pa-check' }, h('b', null, 'Keep in mind: '), notShown(f)),
     h('details', { class: 'pa-more' }, h('summary', null, note ? 'Note or author\'s reply (saved)' : 'Add a note or the author\'s reply'), h('label', { class: 'pa-lab' }, h('span', { class: 'pa-small pa-muted' }, 'Kept in this browser and added to your downloads. It never changes the result.'), h('textarea', { rows: 3, on: { change: e => app.setNote(fkey(f), e.target.value) } }, note || ''))));
 }
 

@@ -1,5 +1,6 @@
 // The rulebook. Each rule takes the parsed paper and returns findings that quote the paper.
 import { RULES } from './catalogue.js';
+import { checkAll } from './chartrules.js';
 import { quote, uniq, escRe, fold, deaccent, round, plural, toNumber } from './text.js';
 import * as N from './numbers.js';
 import { W, NO, either } from './lang/words.js';
@@ -12,6 +13,19 @@ import { factChecks } from './facts.js';
 const re1 = (list, flags = 'i') => new RegExp(list.join('|'), flags);
 const sentAt = (p, i) => { const s = p.sents.find(([a, b]) => i >= a && i < b) || p.sents[p.sents.length - 1] || [0, p.text.length]; return s; };
 const fmt = n => n.toLocaleString('en-US');
+
+// finding, tier, faults it covers, how it opens, what the reader should do
+const CHART_RULES = [
+  ['CHART-01', 'B', ['NOTITLE-Y', 'NOTITLE-X'], n => `${plural(n, 'chart has', 'charts have')} a number scale with no name.`, 'Look at the chart and its caption. If neither says what the numbers are, ask the author.'],
+  ['CHART-02', 'C', ['NOUNIT'], n => `${plural(n, 'chart names', 'charts name')} what is measured but not the unit.`, 'Look for the unit in the caption, the notes and the text.'],
+  ['CHART-03', 'B', ['CUTAXIS'], n => `${plural(n, 'bar chart does', 'bar charts do')} not start at zero, so differences look larger than they are.`, 'Compare the printed numbers, not the lengths of the bars.'],
+  ['CHART-04', 'B', ['PIE100'], n => `The parts of ${plural(n, 'chart')} do not come to 100%.`, 'Add up the printed shares. Check whether people could choose more than one answer.'],
+  ['CHART-05', 'B', ['BARLABEL'], n => `In ${plural(n, 'chart')}, a printed number does not fit the length drawn.`, 'Hold a ruler against the scale and read off the bar.'],
+  ['CHART-06', 'C', ['UNEVEN'], n => `${plural(n, 'chart has', 'charts have')} a scale with uneven steps at equal distances.`, 'Read the numbers along the scale. Uneven steps bend the shape of a line.'],
+  ['CHART-07', 'C', ['NOLEGEND'], n => `${plural(n, 'chart uses', 'charts use')} several colours or line styles with no key that could be found.`, 'Look for the key in the chart, the caption and the text.'],
+  ['CHART-08', 'C', ['UNMENTIONED'], n => `${plural(n, 'figure is', 'figures are')} in the paper but no mention of ${n === 1 ? 'it' : 'them'} was found in the text.`, 'Search the text for the figure. It may be described without its number.'],
+  ['CHART-09', 'B', ['TEXTMISMATCH'], n => `In ${plural(n, 'chart')}, a printed number differs from the text.`, 'Put the sentence beside the chart. They may describe different groups or years.']
+];
 
 export function runRules(ctx) {
   const { doc, refs, cit, match, packs, registry, canon, gate, step } = ctx;
@@ -87,7 +101,7 @@ export function runRules(ctx) {
   for (const c of cp.out) { const o = occ(c.p, c.s, c.e, 24); add('MATH-02', c.big ? 'A' : 'B', { occ: [o], gap: `The paper prints ${cm(c.v)}%. ${fmt(c.a)} divided by ${fmt(c.b)} is ${cm(c.real)}%.`, verify: `Search for "${find(c.p.text.slice(c.s, c.e))}"${P(o.page)} and divide ${c.a} by ${c.b}.` }); }
   const tt = N.tableTotals(doc); stats.tablesChecked = tt.checked;
   for (const t of tt.out.slice(0, 6)) add('MATH-03', 'B', { occ: [{ page: t.line.page, quote: quote(t.line.t), at: [t.line.i, 0] }], gap: `Column ${t.col} of the table: the ${t.rows} rows above "Total" add up to ${cm(t.sum)}, and the table prints ${cm(t.total)}.`, verify: `Open the table${P(t.line.page)} and add up column ${t.col}. Check whether any row is a subtotal.` });
-  const agree = runAgree({ doc, sample, add, occ, P, twice: N.sampleTwice(doc, sample) }), af = N.abstractFigures(doc).filter(a => W('design', null) || !agree.covers(a));
+  const agree = runAgree({ doc, sample, add, occ, P, columns: tt.out, twice: N.sampleTwice(doc, sample) }), af = N.abstractFigures(doc).filter(a => W('design', null) || !agree.covers(a));
   if (af.length) add('MATH-04', 'B', { occ: af.map(a => occ(a.p, a.s, a.e, 20)), gap: `${af.length === 1 ? 'This figure is' : 'These figures are'} in the abstract but not in the rest of the paper: ${uniq(af.map(a => a.text)).join('; ')}.`, verify: `Search the paper for "${af[0].text.split(' ')[0]}" and see whether it appears outside the abstract.` });
 
   // ---------- statistics ----------
@@ -211,9 +225,13 @@ export function runRules(ctx) {
     if (db.size) add('REF-03', 'B', { occ: [...db.values()].map(c => occ(c.p, c.idx, c.end, 18)), key: 'soft', title: 'Possible citations with no entry', confidence: 'needs_check', gap: `${plural(db.size, 'name and year does', 'names and years do')} not match the list. Some may be places, events or organisations: ${[...db.keys()].slice(0, 8).join('; ')}${db.size > 8 ? '; and others' : ''}.`, verify: 'Check each one: is it a citation? If so, is it in the list under another name?' });
   }
   const PH_EN = /\bX{3,}[a-z]?\b|\[(?:blinded|redacted|anonymi[sz]ed|author)[^\]]{0,40}\]|\b(?:blinded|redacted|removed) for (?:peer )?review\b|\(Authors?,? (?:\d{4}[a-z]?|blinded)\)/, PH = W('PH', PH_EN), ph = [];
-  for (const p of doc.paras) for (const m of p.text.matchAll(new RegExp(PH.source, PH.unicode ? 'gu' : 'g'))) ph.push(occ(p, m.index, m.index + m[0].length, 20));
+  for (const p of doc.paras) for (const m of p.text.matchAll(new RegExp(PH.source, PH.unicode ? 'gu' : 'g'))) {
+    // a row of X is a placeholder for certain only where a citation, a number or a name was left out; elsewhere it may be data, such as a reading on a dial
+    const around = p.text.slice(Math.max(0, m.index - 24), m.index), plain = /^X+[a-z]?$/.test(m[0]) && !(/[([][^)\]]*$/.test(around) || /\b(?:see|cf\.?|et al\.?|and|by|author|no\.?|number|protocol|approval|grant|university|doi|https?:\S*|\/)\s*:?\s*$/i.test(around) || /^[^.;]{0,6}(?:\(|\b(?:19|20)\d\d)/.test(p.text.slice(m.index + m[0].length)));
+    ph.push({ ...occ(p, m.index, m.index + m[0].length, 20), plain });
+  }
   if (doc.refSection) for (const l of doc.lines) if (l.i > doc.refSection.start && PH.test(l.t) && !ph.some(o => o.at[0] === l.i)) ph.push({ page: l.page, quote: quote(l.t, 0, l.t.length, 20), at: [l.i, 0] });
-  if (ph.length) add('REF-07', 'A', { occ: ph, gap: `${plural(ph.length, 'placeholder is', 'placeholders are')} still in the published text, where a real citation or reference should be.`, verify: 'Search for "XXX" and "blinded", and check the publisher\'s latest version.' });
+  if (ph.length) add('REF-07', ph.every(o => o.plain) ? 'B' : 'A', { occ: ph.map(({ plain, ...o }) => o), gap: ph.every(o => o.plain) ? 'A row of X stands in the text. It may be a placeholder that was never filled in, or it may be part of the data.' : `${plural(ph.length, 'placeholder is', 'placeholders are')} still in the published text, where a real citation or reference should be.`, verify: 'Search for "XXX" and "blinded", and check the publisher\'s latest version.' });
   const seenT = new Map();
   for (const r of list) { const k = r.doi || (r.title && r.title.length > 25 && r.year ? fold(r.title) + r.year + (r.firstKeys[0] || '') : r.title && r.year && r.raw.length > 30 ? 'raw' + fold(r.raw) : null); if (!k || own && (r.raw.length > 700 || r.doi && r.doi === doc.doi)) continue; if (seenT.has(k)) { const q = seenT.get(k); add('REF-04', 'B', { occ: [q, r].map(x => ({ page: x.page, quote: quote(x.raw, 0, x.raw.length, 22), at: [x.lines[0], 0] })), gap: `${r.label} appears twice in the list${r.doi && r.doi === q.doi ? ' with the same DOI' : ''}.`, verify: `Search for "${(r.title || r.first).split(' ').slice(0, 4).join(' ')}" in the reference list.` }); } else seenT.set(k, r); }
   const badDoi = [];
@@ -488,6 +506,18 @@ export function runRules(ctx) {
   if (design.archive) Q.push({ about: 'Archives', q: 'Are the file numbers and dates enough for another reader to call up the same documents?' });
   Q.push({ about: 'Argument', q: 'What evidence would show that the main argument is wrong? Did the study look for it?' });
   stats.questions = Q.slice(0, 9);
+  // ---------- figures: what was measured in engine/charts.js, judged in engine/chartrules.js ----------
+  if (doc.figures?.length) {
+    const figs = checkAll(doc.figures, doc.lines), at = f => { const own = doc.lines.filter(l => f.lines.some(([p, y, x]) => p === l.page && y === Math.round(l.y) && x === Math.round(l.x))).map(l => l.t).join(' '), t = own || `${f.label}: ${f.caption || ''}`.trim(); return { page: f.page, quote: quote(t, 0, t.length, 24), at: [0, 0] }; }, found = {}, say = o => o.map(([f, i]) => `${f.label}: ${i.text}`).slice(0, 4).join('; ') + (o.length > 4 ? `; and ${o.length - 4} more` : '');
+    for (const [id, tier, codes, lead, verify] of CHART_RULES) {
+      const hits = figs.flatMap(f => f.issues.filter(i => codes.includes(i.code)).map(i => [f, i])); if (!hits.length) continue; const pic = hits.some(([f]) => f.read), one = [...new Map(hits.map(x => [x[0], x])).values()];
+      found[id] = one.length; add(id, pic && one.every(([f]) => f.read) ? 'C' : tier, { confidence: pic ? 'needs_check' : tier === 'C' ? 'review_prompt' : 'deterministic', occ: one.flatMap(([f, i]) => i.sent ? [at(f), { page: i.sent.page, quote: quote(i.sent.t, 0, i.sent.t.length), at: [0, 1] }] : [at(f)]), gap: `${lead(one.length)} ${say(one)}.${pic ? ' Read from a picture, where small print can be missed.' : ''}`, verify, key: id });
+    }
+    const chart = f => ['chart', 'pie'].includes(f.kind), left = figs.filter(f => !chart(f)), why = f => f.kind === 'picture' ? 'kept as a picture, not read' : f.kind === 'table' ? 'a table, not checked as a chart' : f.kind === 'none' ? 'no drawing was found beside this caption' : f.read ? 'a picture with no chart that could be recognised' : 'a map, a diagram or a drawing the tool does not recognise';
+    stats.charts = { total: figs.length, checked: figs.filter(chart).length, drawn: figs.filter(f => chart(f) && !f.read).length, found, waiting: figs.filter(f => f.kind === 'picture').length, list: figs.slice(0, 60).map(f => ({ page: f.page, label: f.label, kind: f.kind, read: !!f.read, quote: at(f).quote })) };
+    stats.manual = (stats.manual || []).concat({ id: 'charts', title: 'Charts, maps and pictures', why: 'The tool could not judge these figures.', how: 'Check that the axes have names and units, that the scale is fair, and that the picture says what the text says it does.', total: left.length, items: left.sort((a, b) => (b.kind === 'picture') - (a.kind === 'picture')).slice(0, 40).map(f => ({ page: f.page, label: doc.label(f.page), quote: at(f).quote, what: why(f) })) });
+  }
+
   return { findings: F, stats };
 }
 const PEOPLEISH = u => !/interview|response|article|case|document/.test(u);

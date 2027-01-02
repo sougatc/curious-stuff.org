@@ -17,7 +17,7 @@ export function reader({ base, vendor, worker }) {
     self.window = self;
     try { self.pdfjsWorker = await import(vendor + 'pdfjs/pdf.worker.min.mjs'); } finally { delete self.window; }
     const m = await import(vendor + 'pdfjs/pdf.min.mjs');
-    return { getDocument: o => m.getDocument({ ...o, useWorkerFetch: true }) };
+    return { OPS: m.OPS, getDocument: o => m.getDocument({ ...o, useWorkerFetch: true }) };
   })().catch(() => { lib = null; throw bad('load'); });
 
   return async function read(file, packs, say) {

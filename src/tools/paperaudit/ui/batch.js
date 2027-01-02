@@ -1,5 +1,6 @@
 // Several papers at once: a queue, a few background workers, one row per paper and one download for all of them.
 // The table is for finding your way. It is never sorted by findings, because counts do not rank papers or authors.
+import { batchName, folderName } from './filename.js';
 import { h, fill, icon, info, num, plural, short } from './dom.js';
 import { RULES, sha256Bytes } from '../engine/audit.js';
 import { store } from './batch-store.js';
@@ -120,15 +121,14 @@ export function mountBatch(o) {
   }
 
   // ---------- one file with everything ----------
-  const slug = t => t.normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 50).toLowerCase() || 'paper', two = n => String(n).padStart(2, '0');
-  const cell = v => { v = String(v ?? '').replace(/\s+/g, ' '); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    const cell = v => { v = String(v ?? '').replace(/\s+/g, ' '); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
   async function all() {
     if (zipping) return; zipping = true; head(); const L = has('done'), F = []; let k = 0;
     try {
-      for (const it of L) { note(`Preparing ${++k} of ${L.length}…`); await new Promise(r => setTimeout(r)); const p = await paper(it), dir = `${two(it.n)}-${slug(it.row.title || it.name)}/`; for (const f of await o.files(p)) F.push({ name: dir + f.name, data: f.data }); }
+      for (const it of L) { note(`Preparing ${++k} of ${L.length}…`); await new Promise(r => setTimeout(r)); const p = await paper(it), dir = folderName(it.n, p.res.paper, it.name) + '/'; for (const f of await o.files(p)) F.push({ name: dir + f.name, data: f.data }); }
       const rows = [['No.', 'Title', 'File', 'Status', 'Report ID', 'Tier A', 'Tier B', 'Tier C', 'Pages', 'Same text as no.', 'Text fingerprint', 'Language'], ...items.map(i => [i.n, i.row?.title, i.name, i.state === 'done' ? 'Checked' : i.state === 'fail' ? 'Not checked: ' + why(i.code)[0] : 'Not checked yet', i.row?.result_id, i.row?.counts.A, i.row?.counts.B, i.row?.counts.C, i.row?.pages, i.twin?.n, i.row?.text, i.row?.lang || (i.row ? 'English' : '')])];
       F.unshift({ name: 'summary.csv', data: '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n' }, { name: 'READ-ME.txt', data: 'PaperAudit: reports for several papers\r\n\r\nsummary.csv lists every paper. Each folder holds the report for one paper, with the same ID it gets when it is checked on its own.\r\n\r\nThe counts help you find your way. They do not rank papers or authors: a longer paper, or one with more numbers in it, often has more findings.\r\n' });
-      o.save(`paperaudit-${L.length}-papers.zip`, await zip(F)); note('Saved to your downloads.');
+      o.save(batchName(L.length), await zip(F)); note('Saved to your downloads.');
     } catch (e) { console.error(e); note('The file could not be made. Please try again.'); } finally { zipping = false; head(); }
   }
 

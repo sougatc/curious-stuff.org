@@ -7,6 +7,7 @@ import { startTips } from './ui/tip.js';
 import { TABS, overview, data as dataTab, rep, fund, refs, source, words, reach, lookupPanel } from './ui/sections.js';
 import { report, journalRows, checkReport, toJson, toMarkdown, aiPrompt, packName } from './ui/report.js';
 import { reportPdf } from './ui/pdfreport.js';
+import { fileName } from './ui/filename.js';
 import { guide, nextStep } from './ui/guide.js';
 import { forLanguage } from './ui/lang.js';
 import { fkey, tier } from './ui/parts.js';
@@ -73,14 +74,21 @@ class Paper {
       const net = await lookup(this.off, { key, signal: ctl.signal, onProgress: (a, b) => tell(`Asked ${a} of ${b}…`) });
       if (ctl.signal.aborted) { tell('Stopped. The result is unchanged.'); return; }
       if (!net.log.crossref.found && !net.log.crossref.missing && !net.log.openalex.found) { tell('Neither service answered. The offline result is unchanged. Please try again later.'); return; }
-      this.res = applyLookup(this.off, net); remember(this); this.looking = null; if (seen()) { render(false); $('pa-lookup')?.scrollIntoView({ block: 'center' }); } else if (cur === this) toast('The DOI check has finished. See References and DOIs.');
+      this.net = net; this.res = applyLookup(this.off, net); remember(this); this.looking = null; if (seen()) { render(false); $('pa-lookup')?.scrollIntoView({ block: 'center' }); } else if (cur === this) toast('The DOI check has finished. See References and DOIs.');
     } catch (e) { console.error(e); tell('The lookup did not work. The offline result is unchanged.'); } finally { this.looking = null; this.lookText = ''; btn.disabled = false; stop.remove(); }
+  }
+  async pictures(btn, say) { // reads the charts that the file keeps as pictures, then checks the paper again
+    if (this.seeing) return; const ctl = this.seeing = new AbortController(), stop = h('button', { type: 'button', class: 'btn-secondary', on: { click: () => ctl.abort() } }, 'Stop'); btn.disabled = true; btn.after(stop); say.textContent = 'Fetching the reading tool…';
+    try {
+      const { readPictures } = await import('./ui/pictures.js'), figures = await readPictures(this.pdf, this.input.figures, { vendor: VENDOR, signal: ctl.signal, onProgress: (a, b, l) => { say.textContent = a < b ? `Reading ${l}, ${a + 1} of ${b}…` : 'Checking again…'; } });
+      await breathe(); this.input = { ...this.input, figures }; this.off = audit(this.input, this.data, { packs: this.res.packs.active }); if (this.net) { const { applyLookup } = await import('./engine/metadata.js'); this.res = applyLookup(this.off, this.net); } else this.res = this.off; remember(this); if (cur === this) { render(false); toast('The pictures were read. See Data and maths.'); }
+    } catch (e) { if (!ctl.signal.aborted) console.error(e); say.textContent = ctl.signal.aborted ? 'Stopped. The result is unchanged.' : 'The pictures could not be read. The result is unchanged.'; } finally { this.seeing = null; btn.disabled = false; stop.remove(); }
   }
   async rerun(packs, say) { say.textContent = 'Running again…'; await breathe(); this.res = this.off = audit(this.input, this.data, { packs }); this.own = null; remember(this); render(false); $('pa-app').querySelector('h1')?.focus(); }
   async compare(file, say) { try { say.textContent = 'Reading…'; const q = await readFile(file, {}); const a = this.res.paper.simhash, b = q.res.paper.simhash; this.second = { name: q.name, when: q.when, fileHash: q.fileHash, res: q.res, offId: q.res.result_id, close: near(a, b) }; render(false); } catch (e) { say.textContent = (ERR[e.code] || ERR.other).join('. '); } }
   async exportAs(k) {
-    const base = this.res.result_id; if (k !== 'print') await journalReady(this.res, BASE).catch(() => {});
-    if (k === 'json') save(base + '-data.json', toJson(this), 'application/json'); else if (k === 'pdf') save(base + '-report.pdf', reportPdf(this, journalRows(this.res)), 'application/pdf'); else if (k === 'md') save(base + '-report.md', toMarkdown(this), 'text/markdown'); else if (k === 'print') { printAll(this); setTimeout(() => print(), 50); }
+    if (k !== 'print') await journalReady(this.res, BASE).catch(() => {});
+    if (k === 'json') save(fileName(this, 'data', 'json'), toJson(this), 'application/json'); else if (k === 'pdf') save(fileName(this, 'report', 'pdf'), reportPdf(this, journalRows(this.res)), 'application/pdf'); else if (k === 'md') save(fileName(this, 'report', 'md'), toMarkdown(this), 'text/markdown'); else if (k === 'print') { printAll(this); setTimeout(() => print(), 50); }
   }
   async openPage(page, quote) { viewer(this, page, quote); }
 }
@@ -192,7 +200,7 @@ async function viewer(a, page, quote) {
   hideTip(); const doc = a.res._x.doc, last = doc.pageCount || 1, back = document.activeElement; let n = Math.min(Math.max(1, page || 1), last), job = 0, zoom = a.pdf && innerWidth <= 620 ? 1.7 : 1;
   const title = h('h2', { class: 'serif', 'aria-live': 'polite' }), body = h('div', { class: 'pa-page', tabindex: 0 }), d = h('dialog', { class: 'pa-view', 'aria-label': 'Page of the paper' }, h('div', { class: 'pa-vh' }, title, h('div', { class: 'pa-vb' }, a.pdf && h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Smaller', on: { click: () => { zoom = Math.max(1, zoom / 1.35); draw(); } } }, '−'), a.pdf && h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Larger', on: { click: () => { zoom = Math.min(4, zoom * 1.35); draw(); } } }, '+'), h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Previous page', on: { click: () => { if (n > 1) { n--; draw(); } } } }, icon('back')), h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Next page', on: { click: () => { if (n < last) { n++; draw(); } } } }, icon('next')), h('button', { type: 'button', class: 'pa-sq', 'aria-label': 'Close', on: { click: () => d.close() } }, icon('close')))), body);
   const draw = async () => {
-    const me = ++job; title.textContent = `Page ${doc.label(n)}`; const on = marks(doc, n, n === page ? quote : '');
+    const me = ++job; title.textContent = `Page ${doc.label(n)}` + (a.pdf && String(doc.label(n)) !== String(n) ? ` (page ${n} of the file)` : ''); const on = marks(doc, n, n === page ? quote : '');
     if (!a.pdf) { fill(body, h('div', { class: 'pa-textpage serif' }, doc.lines.filter(l => l.page === n).map(l => h('p', null, on.has(l) ? h('mark', null, l.t) : l.t)))); body.querySelector('mark')?.scrollIntoView({ block: 'center' }); return; }
     fill(body, h('p', { class: 'pa-none' }, 'Opening the page…'));
     try {
@@ -213,7 +221,7 @@ function printAll(a) {
   all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), ...Object.values(PAGES).map(f => f(a)));
   for (const l of [...all.querySelectorAll('.pa-ledger')].slice(1)) l.remove(); // each finding once
   for (const d of all.querySelectorAll('.pa-mang')) d.open = true;
-  a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const de = document.documentElement, was = de.dataset.theme; if (was === 'dark') de.dataset.theme = 'light'; const end = () => { all.remove(); if (was) de.dataset.theme = was; document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); try { const c = new CSSStyleSheet(); c.replaceSync(`@page { @bottom-left { content: "PaperAudit | ${a.res.result_id}"; font: 9pt sans-serif; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt sans-serif; } }`); document.adoptedStyleSheets = [...document.adoptedStyleSheets, c]; addEventListener('afterprint', () => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(x => x !== c); }, { once: true }); } catch { /* an older browser prints without them */ }
+  a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const de = document.documentElement, was = de.dataset.theme; if (was === 'dark') de.dataset.theme = 'light'; const title = document.title; document.title = fileName(a, 'report'); const end = () => { all.remove(); document.title = title; if (was) de.dataset.theme = was; document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); try { const c = new CSSStyleSheet(); c.replaceSync(`@page { @bottom-left { content: "PaperAudit | ${a.res.result_id}"; font: 9pt sans-serif; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt sans-serif; } }`); document.adoptedStyleSheets = [...document.adoptedStyleSheets, c]; addEventListener('afterprint', () => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(x => x !== c); }, { once: true }); } catch { /* an older browser prints without them */ }
   return end;
 }
 
@@ -231,7 +239,7 @@ const many = mountBatch({
   into: $('pa-many'), out: $('pa-batch'), base: BASE, vendor: VENDOR, errors: ERR, loadPdf, save, readScan, isImage,
   packs: async () => { const d = await loadData().catch(() => null), p = packsNow(); return p && d ? [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))] : null; },
   makePaper: async x => { const d = await loadData(); await breathe(); return new Paper({ input: x.input, pdf: x.pdf, data: d, res: audit(x.input, d, x.packs ? { packs: x.packs } : {}), name: x.name, fileHash: x.fileHash, bytes: x.bytes, when: x.when }); },
-  files: async a => { await journalReady(a.res, BASE).catch(() => {}); return [{ name: a.res.result_id + '-report.pdf', data: reportPdf(a, journalRows(a.res)) }, { name: a.res.result_id + '-report.md', data: toMarkdown(a) }, { name: a.res.result_id + '-data.json', data: toJson(a) }]; },
+  files: async a => { await journalReady(a.res, BASE).catch(() => {}); return [{ name: fileName(a, 'report', 'pdf'), data: reportPdf(a, journalRows(a.res)) }, { name: fileName(a, 'report', 'md'), data: toMarkdown(a) }, { name: fileName(a, 'data', 'json'), data: toJson(a) }]; },
   open: a => { remember(a); open(a); }, back: () => { backTo = 'pa-batch'; close(); }
 });
 $('pa-run-text').addEventListener('click', async () => { if (busy) return; busy = true; $('pa-error').hidden = true; status('Running the twelve checks…', 70); try { const d = await loadData(), p = packsNow(); const a = await readText($('pa-text').value, p && [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))]); batch = [a]; remember(a); status(''); open(a); } catch (e) { if (!e.code) console.error(e); fail(e.code || 'other'); } finally { busy = false; } });
