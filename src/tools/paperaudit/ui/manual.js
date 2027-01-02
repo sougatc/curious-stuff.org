@@ -37,7 +37,7 @@ export function needsPerson(r) {
       if (d) dates.push(at(p, s, e, { w: d + (/(?!^)\b\p{Lu}\p{Ll}{2,}/u.test(t.replace(new RegExp(MON, 'g'), '').slice(1)) ? 0.5 : 0) }));
       else if (p.cat !== 'results' && (FIGURE.test(t) || MOST.test(t))) facts.push(at(p, s, e, { w: FIGURE.test(t) ? 2 : 1 }));
     }
-    group('dates', 'Dates to look up', `The tool does not know whether these dates are right. ${dated} ${dated === 1 ? 'sentence in this paper gives' : 'sentences in this paper give'} a date. No source was found in the same sentence for ${dates.length === dated ? (dated === 1 ? 'it' : 'any of them') : dates.length}.`, 'Look each one up in an encyclopaedia, an official record or a book you trust.', dates);
+    group('dates', 'Dates to look up', `The tool checks the calendar and a list of well-known events and laws. It does not know whether these dates are right. ${dated} ${dated === 1 ? 'sentence in this paper gives' : 'sentences in this paper give'} a date. No source was found in the same sentence for ${dates.length === dated ? (dated === 1 ? 'it' : 'any of them') : dates.length}.`, 'Look each one up in an encyclopaedia, an official record or a book you trust.', dates);
     group('facts', 'Facts and figures to look up', 'The tool does not know whether these are right. No source was found in the same sentence, though one may be given nearby.', 'Read the sentences around each one for a source. If there is none, look up the figure.', facts);
     group('quotes', 'Quotations from other works', 'The tool does not compare a quotation with the original.', 'Open the source at the page given and compare the words.', quotes);
   }
@@ -65,7 +65,7 @@ function notRun(r, doc, english) {
   const st = r.stats, L = [], dois = r.references.filter(q => q.doi).length, add = (what, why) => L.push({ what, why });
   const lang = languageNote(r); if (lang) add('Checks that need English words', `${lang.label} The checks that did not run are named at the top of the report.`);
   if (r.parser.scan) add('Clear mismatches', 'The paper was read from a scan, where a digit can be misread, so nothing in it is called a clear mismatch.'); else if (!r.parser.tier_a_allowed) add('Clear mismatches', 'The file was read poorly, so nothing in it is called a clear mismatch.');
-  if (st.refs?.route === 'manual') add('Matching citations with references', r.parser.footnote_route ? 'The references are in footnotes, and the tool could not match them.' : r.references.length ? 'The list and the text could not be matched well enough.' : 'No reference list was found.');
+  if (st.refs?.route === 'manual') add('Matching citations with references', r.parser.footnote_route ? 'The references are in notes, and the tool could not read them well enough to match them.' : r.references.length ? 'The list and the text could not be matched well enough.' : 'No reference list was found.');
   if (r.revision === 1) add('Retractions, and whether each DOI opens the right work', dois ? `This needs a lookup online, which runs only if you press the button in References and DOIs. ${dois} of ${r.references.length} references have a DOI.` : 'No reference has a DOI to look up.');
   if (english && st.design?.people && !st.sample) add('Group counts against the sample size', 'No sample size was found in the paper.');
   if (english && st.design?.people && !st.promised?.length && !doc.findingsExplicit) add('Whether promised data is reported', 'No section called results or findings was found.');

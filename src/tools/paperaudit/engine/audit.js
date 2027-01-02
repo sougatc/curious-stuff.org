@@ -2,6 +2,7 @@
 import { buildDocument, textToPages } from './document.js';
 import { parseReferences, parseCitations, matchCitations } from './refs.js';
 import { runRules } from './rules.js';
+import { readNotes } from './notes.js';
 import { RULES, DIMENSIONS } from './catalogue.js';
 import { detectLanguage, scopeOf, allowed, limitStats } from './lang.js';
 import { sha256, sha256Bytes, stableJson, uniq, escRe } from './text.js';
@@ -51,12 +52,12 @@ export function audit(input, data, opts = {}) {
   doc.lang = detectLanguage(doc);
   const detected = detectPacks(doc, data.packs), active = uniq(opts.packs || detected).sort();
   const packs = data.packs.filter(p => active.includes(p.pack_id));
-  step('match', { title: doc.title, pages: doc.pageCount || null, characters: doc.chars, packs: active }); const refs = parseReferences(doc), cit = parseCitations(doc, refs), match = matchCitations(doc, refs, cit), gate = parserGate(doc, refs, match);
+  step('match', { title: doc.title, pages: doc.pageCount || null, characters: doc.chars, packs: active }); const refs = parseReferences(doc), cit = parseCitations(doc, refs), match = readNotes(doc, refs, cit, matchCitations(doc, refs, cit)), gate = parserGate(doc, refs, match);
   if (input.ocr) { // text read from a picture: a misread digit looks like the author's slip, so nothing here may be called a clear mismatch
     const g = input.ocr.grade; if (g.level === 'unreadable') throw new PaperError('scan_poor', 'This scan is too poor to check.');
     doc.ocr = input.ocr; gate.tierA = false; gate.score = Math.min(gate.score, { good: 95, fair: 80, poor: 50 }[g.level]); gate.notes.unshift(g.text);
   }
-  const { findings, stats } = runRules({ doc, refs, cit, match, packs, registry: data.registry, canon: data.canon, gate, step });
+  const { findings, stats } = runRules({ doc, refs, cit, match, packs, registry: data.registry, canon: data.canon, events: data.events, gate, step });
   step('id', { references: refs.list.length, findings: findings.length, text_read_pct: gate.score });
   return finish({ doc, refs, cit, match, gate, findings, stats, active, detected, data, meta: null });
 }

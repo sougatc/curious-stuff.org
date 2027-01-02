@@ -1,15 +1,15 @@
 // Turns positioned text items from a PDF page into lines in reading order. Handles one and two columns.
 
 export function pageLines(items, width, height, pageNo) {
-  const its = [];
+  const its = [], turned = [];
   for (const it of items) {
     if (!it.str || !it.str.trim()) continue;
     const [a, b, c, d, x, y] = it.transform;
-    if (Math.abs(b) > Math.abs(a) * 0.2 && Math.abs(b) > 0.5) continue; // rotated stamps and margin text
+    if (Math.abs(b) > Math.abs(a) * 0.2 && Math.abs(b) > 0.5) { turned.push(it.str); continue; } // rotated stamps and margin text, kept apart for the caption check
     const size = Math.hypot(c, d) || it.height || 10;
     its.push({ s: it.str, x, y, w: it.width, size, f: it.fontName });
   }
-  if (!its.length) return { lines: [], med: 0, columns: 1 };
+  if (!its.length) return { lines: [], med: 0, columns: 1, turned: turned.join(' ') };
   const bySize = new Map();
   for (const i of its) { const k = i.size.toFixed(1); bySize.set(k, (bySize.get(k) || 0) + i.s.length); }
   const med = Number([...bySize].sort((p, q) => q[1] - p[1] || q[0] - p[0])[0][0]);
@@ -94,5 +94,5 @@ export function pageLines(items, width, height, pageNo) {
   }
   for (const l of groupRow(side)) out.push({ ...l, col: 9, side: true });
   for (const l of out) { l.pw = width; l.ph = height; }
-  return { lines: out.filter(l => l.t), med, columns: gutter === null ? 1 : 2 };
+  return { lines: out.filter(l => l.t), med, columns: gutter === null ? 1 : 2, turned: turned.join(' ') };
 }

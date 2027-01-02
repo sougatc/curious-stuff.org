@@ -10,7 +10,7 @@ export async function readPdf(pdfjs, bytes, opts = {}) {
     const page = await doc.getPage(n), vp = page.getViewport({ scale: 1 });
     const tc = await page.getTextContent({ includeMarkedContent: false });
     const r = pageLines(tc.items, vp.viewBox[2] - vp.viewBox[0], vp.viewBox[3] - vp.viewBox[1], n);
-    pages.push({ n, lines: r.lines, columns: r.columns, width: vp.width, height: vp.height }); page.cleanup?.();
+    pages.push({ n, turned: r.turned, lines: r.lines, columns: r.columns, width: vp.width, height: vp.height }); page.cleanup?.();
     opts.onProgress?.(n, doc.numPages);
   }
   return { input: { kind: 'pdf', pages }, pdf: doc };

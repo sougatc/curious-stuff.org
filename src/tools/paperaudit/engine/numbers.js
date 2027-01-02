@@ -89,6 +89,8 @@ export function splits(doc, sample) {
         return ea ? Array(Math.max(1, ea[1].split(/,\s*(?:and\s+)?|\s+and\s+/).filter(x => x.trim().length > 1).length)).fill(o) : [o]; });
       const near = (p.sents[si - 1] ? p.text.slice(...p.sents[si - 1]) : '') + ' ' + t + ' ' + (p.sents[si + 1] ? p.text.slice(...p.sents[si + 1]) : '');
       if (ps.length >= 3 && ps.length <= 14 && ps.every(x => x.v <= 100 && x.v > 0) && !CHANGE.test(t) && !QUOTED.test(t) && !/\b(?:of (?:these|them|those|whom|this)|of which|respectively\b.*\band\b.*respectively)\b/i.test(t) && !/\bor (?:more|less|higher|above|below)\b|\bat least\b|\bmore than \d/i.test(t)) {
+        // one group's share in several places ("manual jobs account for 24% at Ashdown, 32% at Brook and 38% at Carr") is not a split
+        if (/\b(?:accounts?|accounted|accounting) for\b[^%]*$|\b(?:made?|makes?) up\b[^%]*$|\b(?:stood|stands?) at\b[^%]*$/i.test(t.slice(0, ps[0].i)) && ps.every(x => /^\s*(?:of (?:the )?[\p{L} -]{3,30}? )?(?:at|in) (?:the )?\p{Lu}/u.test(t.slice(x.i + x.l)))) continue;
         const sum = ps.reduce((a, b) => a + b.v, 0), dec = Math.max(...ps.map(x => x.d)), tol = Math.max(0.5, ps.length * 0.5 * 10 ** -dec);
         const parts = ps.map((x, i) => ({ v: x.v, unit: '%', label: partLabel(t, ps, i) }));
         const whole = N && N <= 1000 ? ps.map(x => x.v * N / 100) : null;

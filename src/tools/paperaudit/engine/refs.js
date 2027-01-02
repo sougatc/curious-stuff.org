@@ -7,18 +7,18 @@ const NAME = `${PART}\\p{Lu}[\\p{L}'\\-]+`;
 const MONTH = /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?$/i;
 export const ORGS = { unicef: 'united nations children', who: 'world health organi', unesco: 'united nations educational', undp: 'united nations development', unfpa: 'united nations population', ilo: 'international labour', imf: 'international monetary', oecd: 'organisation for economic', pti: 'press trust of india', ncrb: 'national crime records', nsso: 'national sample survey', nso: 'national statistic', iips: 'international institute for population', ncert: 'national council of educational', ugc: 'university grants', rbi: 'reserve bank', hrw: 'human rights watch', ons: 'office for national statistics', moe: 'ministry of education', mhrd: 'ministry of human resource', goi: 'government of india', niti: 'niti aayog' };
 const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
-const NOTNAME = new Set(('protocol approval permit licence license ref reference clearance january february march april may june july august september october november december spring summer autumn winter monday tuesday wednesday thursday friday saturday sunday in since by from until during after before between around circa the a an and of on at to for with as is was were are this that these those its their our we they it he she table figure fig section chapter article act bill law rules census survey round wave phase part panel model volume vol issue number no page pp year years early late mid fy q1 q2 q3 q4 covid olympics election elections budget source sources note notes see also however although while when where whereas thus hence therefore moreover further furthermore similarly finally first second third one two three constitution amendment order ordinance policy report plan agenda vision sdg cop version study data author authors adapted modified computed elaboration calculation calculations accessed retrieved total sample respondents percent per cent age aged male female n p hypothesis step appendix annex equation eq item items question no nr later earlier recently previously subsequently next then still yet indeed meanwhile likewise nevertheless nonetheless instead even only both many several some others recent such other another here there now today elsewhere again once perhaps certainly clearly notably').split(' '));
+const NOTNAME = new Set(('bs ad ce bce bc ah saka shaka samvat sambat hijri protocol approval permit licence license ref reference clearance january february march april may june july august september october november december spring summer autumn winter monday tuesday wednesday thursday friday saturday sunday in since by from until during after before between around circa the a an and of on at to for with as is was were are this that these those its their our we they it he she table figure fig section chapter article act bill law rules census survey round wave phase part panel model volume vol issue number no page pp year years early late mid fy q1 q2 q3 q4 covid olympics election elections budget source sources note notes see also however although while when where whereas thus hence therefore moreover further furthermore similarly finally first second third one two three constitution amendment order ordinance policy report plan agenda vision sdg cop version study data author authors adapted modified computed elaboration calculation calculations accessed retrieved total sample respondents percent per cent age aged male female n p hypothesis step appendix annex equation eq item items question no nr later earlier recently previously subsequently next then still yet indeed meanwhile likewise nevertheless nonetheless instead even only both many several some others recent such other another here there now today elsewhere again once perhaps certainly clearly notably').split(' '));
 const PLACE = new Set('india delhi mumbai kolkata chennai bengaluru hyderabad london paris berlin york washington beijing tokyo brussels geneva kerala bihar gujarat punjab assam odisha rajasthan maharashtra china britain england france germany america europe africa asia brazil kenya nigeria pakistan bangladesh nepal russia ukraine japan canada australia mexico spain italy'.split(' '));
 
 // ---------- splitting the list into entries ----------
 function entryLines(doc) {
   const s = doc.refSection; if (!s) return [];
-  return uniq(s.paras.flatMap(p => p.map.map(m => m[1]))).sort((a, b) => a - b).map(i => doc.lines[i]).filter(l => !l.subhead);
+  return uniq(s.paras.flatMap(p => p.map.map(m => m[1]))).sort((a, b) => a - b).map(i => doc.lines[i]).filter(l => !l.subhead && !l.foot);
 }
 const startsLike = t => /^(?:\[?\d{1,3}(?:\.\]|[\].)])\s*|[\u2014\u2013_-]{2,}|["'(]?(?:(?:van|von|de|der|den|di|da|del|dos|du|la|le|el|al|bin|ibn)\s)?\p{Lu}[\p{L}'.\-]*(?:,|\s\p{Lu}|\s\(|\s(?:and|&|of|for|et)\s|\.\s|\s\/))/u.test(t) || /^\d{1,3}\s+\p{Lu}/u.test(t);
 
 const WRAPPED = new Map(), doiEnd = s => s.replace(/[.,;)\]]+$/, '').toLowerCase();
-function join(ls) {
+export function join(ls) {
   let t = '';
   for (const l of ls) {
     const s = l.t;
@@ -163,9 +163,9 @@ export function parseCitations(doc, refs) {
   for (const p of srcs) {
     const t = p.text;
     if (numbered) {
-      for (const m of t.matchAll(/\[((?:\d{1,3})(?:\s*[,;\u2013\u2014-]\s*\d{1,3})*)(?:,?\s*pp?\.[^\]]*)?\]/g)) addNums(m[1], m.index, m[0].length, p, 'bracket');
+      for (const m of t.matchAll(/\[((?:\d{1,3})(?:\s*(?:[,;]|[\u2013\u2014-]{1,3})\s*\d{1,3})*)(?:,?\s*pp?\.[^\]]*)?\]/g)) addNums(m[1], m.index, m[0].length, p, 'bracket');
       for (const m of t.matchAll(/\[\^([\d,\s\u2013-]+)\]/g)) addNums(m[1], m.index, m[0].length, p, 'super');
-      for (const m of t.matchAll(/\((\d{1,3}(?:\s*[,\u2013-]\s*\d{1,3})*)\)/g)) addNums(m[1], m.index, m[0].length, p, 'round');
+      for (const m of t.matchAll(/\((\d{1,3}(?:\s*[,\u2013-]\s*\d{1,3})*)\)/g)) addNums(m[1], m.index, m[0].length, p, 'round', t[m.index - 1] === ' ' && /\d\s*$/.test(t.slice(0, m.index)));
     }
     // parenthetical groups
     const taken = [];
@@ -194,8 +194,9 @@ export function parseCitations(doc, refs) {
     for (const m of t.matchAll(reNarr)) if (!taken.some(([a, b]) => m.index >= a && m.index + m[0].length <= b)) push(p, m.index, m[0].length, m[1], m[2], 'narr', m[3]);
     for (const m of t.matchAll(/\b(?:quoted|cited|as cited) in\s+\p{Lu}[\p{L}'-]+/gu)) if (!secondary.some(s => s.p === p && m.index >= s.idx && m.index <= s.end)) secondary.push({ p, idx: m.index, end: m.index + m[0].length });
   }
-  function addNums(s, idx, len, p, form) {
-    const out = []; for (const part of s.split(/[,;]/)) { const [a, b] = part.split(/[\u2013\u2014-]/).map(x => parseInt(x, 10)); if (b > a && b - a < 40) for (let i = a; i <= b; i++) out.push(i); else if (a) out.push(a); }
+  function addNums(s, idx, len, p, form, cell) {
+    if (cell) return; // "73 (89)" in a table is a count with its share, not a citation
+    const out = []; for (const part of s.split(/[,;]/)) { const [a, b] = part.split(/[\u2013\u2014-]+/).map(x => parseInt(x, 10)); if (b > a && b - a < 40) for (let i = a; i <= b; i++) out.push(i); else if (a) out.push(a); }
     for (const num of out) cites.push({ num, p, idx, end: idx + len, form, text: p.text.slice(idx, idx + len), names: [], key: [] });
   }
   return { cites, secondary };

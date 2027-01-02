@@ -1,5 +1,7 @@
 // Builds a structured document (sections, paragraphs, references block, front matter) from lines.
 import { cleanChars, canonicalText, sha256, simhash64, sentences, uniq, fold, round } from './text.js';
+import { appendixHead, markAppendix } from './agree.js';
+import { isNoteLine } from './notes.js';
 
 const DASH = '\\u2013\\u2014\\-';
 const STAMP = [
@@ -47,7 +49,7 @@ const headCat = (s) => {
   if (!t || t.length > 90) return null;
   const spaced = /^(?:[A-Z]\s){4,}[A-Z]$/.test(t) ? t.replace(/\s/g, '') : t;
   for (const [c, re] of CAT) if (re.test(spaced)) return c;
-  return null;
+  return appendixHead(t) ? 'appendix' : null;
 };
 
 // ---------- furniture: running heads, page numbers, download stamps ----------
@@ -67,7 +69,7 @@ function stripFurniture(pages) {
       if (!edges[i].set.has(l)) return true;
       const t = l.t.replace(/[|\u2022\u00b7]/g, ' ').trim();
       if (/^[\u2013\u2014\-\s]*\d{1,4}[\u2013\u2014\-\s]*$/.test(t) || /^[ivxl]{1,6}$/.test(t)) { cand.push(Number(t.replace(/\D/g, ''))); return false; }
-      if (pages.length > 1 && l.t.length <= 140 && count.get(key(l.t)) >= need) {
+      if (pages.length > 1 && l.t.length <= 140 && count.get(key(l.t)) >= need && !isNoteLine(l.t, l, p.lines)) {
         for (const m of l.t.matchAll(/(?:^|\s)(\d{1,4})(?=\s|$)/g)) cand.push(Number(m[1]));
         return false;
       }
@@ -104,8 +106,9 @@ export function buildDocument(input) {
   let pages = input.pages.map(p => ({ ...p, lines: p.lines.map(l => ({ ...l, t: cleanChars(l.t).replace(/\s+/g, ' ').trim() })).filter(l => l.t) }));
   const rawFront = pages.slice(0, 3).flatMap(p => p.lines.map(l => l.t)).join('\n'), rawAll = pages.map(p => p.lines.map(l => l.t).join('\n')).join('\n');
   // a publisher's cover sheet is not part of the paper
-  let cover = 0; const COVER = /\b(?:to cite this article|how to cite|cite this (?:article|paper)|powered by tcpdf|downloaded (?:at|from|by|on)|this content downloaded|terms (?:of|and conditions of) use|jstor is a not-for-profit|recommended citation|view the article online)\b/i;
-  if (input.kind === 'pdf') while (cover < Math.min(3, pages.length - 2)) { const t = pages[cover].lines.map(l => l.t).join(' '); const prose = pages[cover].lines.filter(l => l.t.length > 60 && /^[\p{L}"'(].*\p{Ll}{3}/u.test(l.t)).length; if (t && (COVER.test(t) || (cover && t.length < 700)) && t.length < 2600 && prose < 14 && !/^(?:abstract|introduction)\b/im.test(pages[cover].lines.map(l => l.t).join('\n'))) cover++; else break; }
+  let cover = 0; const COVER = /\b(?:early journal content|to cite this article|how to cite|cite this (?:article|paper)|powered by tcpdf|downloaded (?:at|from|by|on)|this content downloaded|terms (?:of|and conditions of) use|jstor is a not-for-profit|recommended citation|view the article online)\b/i;
+  if (input.kind === 'pdf') while (cover < Math.min(3, pages.length - 2)) { const t = pages[cover].lines.map(l => l.t).join(' '); const prose = pages[cover].lines.filter(l => l.t.length > 60 && /^[\p{L}"'(].*\p{Ll}{3}/u.test(l.t)).length; if (t && (COVER.test(t) || (cover && t.length < 700) || (!cover && t.length < 300 && pages.slice(1, 3).some(p => /jstor.{0,3} terms and conditions/i.test(p.lines.map(l => l.t).join(' '))))) && t.length < 2600 && (prose < 14 || /jstor.{0,3} terms and conditions/i.test(t)) && !/^(?:abstract|introduction)\b/im.test(pages[cover].lines.map(l => l.t).join('\n'))) cover++; else break; }
+  const coverLines = pages.slice(0, cover).flatMap(p => p.lines), coverText = coverLines.map(l => l.t), stated = readCover(coverLines);
   pages = pages.map((p, i) => ({ ...p, lines: i < cover ? [] : p.lines.filter(l => !l.side) }));
   const firstPage = pages.find(p => p.lines.length)?.n || 1;
   const furn = input.kind === 'pdf' ? stripFurniture(pages) : { pages, offset: 0, stamps: [] };
@@ -174,6 +177,8 @@ export function buildDocument(input) {
     if (!l.head) l.subhead = l.t.length < 40 && !dated(l);
   }
 
+  markAppendix(lines, refHead);
+
   // ---------- sections and paragraphs ----------
   const sections = []; let sec = { cat: 'front', title: '', num: null, size: 0, paras: [], start: 0 }; sections.push(sec);
   let body = null, small = null;
@@ -225,7 +230,7 @@ export function buildDocument(input) {
   }
   close('b'); close('s');
 
-  const doc = { kind: input.kind, scan: !!input.ocr, lines, sections, pages, bodySize, offset: furn.offset, stamps: furn.stamps.length, rawFront };
+  const doc = { kind: input.kind, scan: !!input.ocr, lines, sections, pages, bodySize, offset: furn.offset, stamps: furn.stamps.length, rawFront, raw: input.pages };
   doc.pageOf = (para, idx) => { if (!isPdf && !input.paged) return null; let k = para.map[0]?.[1]; for (const [s, li] of para.map) { if (s <= idx) k = li; else break; } return lines[k]?.page ?? null; };
   doc.label = n => n == null ? null : n + doc.offset;
   doc.refSection = sections.findLast(s => s.cat === 'references') || null;
@@ -250,6 +255,24 @@ export function buildDocument(input) {
   if (!doc.closing.length) { const t = doc.prose.filter(p => !p.after); doc.closing = t.slice(-2); }
 
   doc.firstPage = firstPage; front(doc, rawFront, rawAll, isPdf, firstBig);
+  if (stated) { doc.title = stated.title; if (stated.authors.length) doc.authors = stated.authors; doc.journal = stated.journal; doc.year = doc.yearPrinted = stated.year; }
+  // an older paper: dated on its cover sheet, or in a masthead when nothing later is mentioned anywhere
+  const mast = lines.slice(0, 14).map(l => l.t).join('\n').match(/\b(?:vol(?:ume)?|no|january|february|march|april|may|june|july|august|september|october|november|december)\b[^\n]{0,50}\b(1[6-9]\d\d)\b/i);
+  const printed = stated?.year || (mast && Number(mast[1]) < OLD && !lines.some(l => /\b(?:19[89]\d|20[0-4]\d)\b/.test(l.t)) ? Number(mast[1]) : null);
+  if (printed && !stated) doc.year = doc.yearPrinted = printed;
+  doc.old = printed ? (printed < OLD ? { year: printed } : null) : coverText.some(t => /early journal content/i.test(t)) ? { year: null } : null;
+  // old journals set the title in capitals, in the same size as the text, so it ends at the first line with small letters
+  if (doc.old && !stated) {
+    const head = lines.slice(0, 30).filter(l => l.page === firstPage), caps = t => /\p{Lu}{3}/u.test(t) && !/\p{Ll}{2}/u.test(t), by = /^by\b\s*/i, mast = /\b(?:vol|no|series|journal|review|january|february|march|april|may|june|july|august|september|october|november|december)\b|\d{4}/i;
+    const at = head.findIndex(l => caps(l.t) && !by.test(l.t) && !mast.test(l.t) && (!/\p{Ll}/u.test(doc.title) || !doc.title || doc.title === 'Untitled paper' || doc.title.startsWith(l.t.trim())));
+    if (at >= 0) {
+      let e = at; while (e < head.length && e < at + 6 && caps(head[e].t) && !by.test(head[e].t)) e++;
+      const t = head.slice(at, e).map(l => l.t).join(' ').replace(/\s+/g, ' ').replace(/(\p{L}{3})\d$/u, '$1').trim(), n = head[e] && by.test(head[e].t) ? head[e].t.replace(by, '').replace(/[.,]$/, '').trim() : '';
+      if (t.length > 7 && (doc.title === 'Untitled paper' || doc.title.length > t.length + 30)) doc.title = t;
+      if (n.length > 4 && n.length < 50) doc.authors = [n];
+    }
+    doc.authors = doc.authors.filter(n => !doc.title.toLowerCase().includes(n.toLowerCase()));
+  }
   // ---------- hashes ----------
   const struct = pages.map(p => p.lines.map(l => (l.head ? '#' + l.head + ' ' : '') + l.t).join('\n')).join('\f');
   doc.canonical = canonicalText(pages.map(p => p.lines.map(l => l.t).join('\n')).join('\n').replace(/\[\^[^\]]*\]/g, ''));
@@ -259,6 +282,23 @@ export function buildDocument(input) {
   doc.chars = doc.canonical.length; doc.pageCount = isPdf ? pages.length : null;
   doc.charsPerPage = isPdf ? Math.round(rawAll.length / Math.max(1, pages.length)) : null;
   return doc;
+}
+
+const OLD = 1980; // funding, interest, ethics and data statements were not usual before this, and DOIs did not exist
+// a JSTOR cover sheet states the title, the authors, the journal and the year
+function readCover(all) {
+  if (!/jstor/i.test(all.map(l => l.t).join(' '))) return null;
+  const C = all.filter(l => !/^j?stor$/i.test(l.t.trim())), L = C.map(l => l.t);
+  for (let k = 1; k < Math.min(L.length, 24); k++) {
+    if (!/^source:/i.test(L[k]) && !/,\s*(?:vol(?:ume)?|no)\.?\s*\d/i.test(L[k])) continue;
+    const src = L.slice(k, k + 4).join(' ').replace(/^source:\s*/i, ''), m = /^(.{3,140}?)\s*,\s*(?:[^()]{0,60}?\b)?(?:vol(?:ume)?|no)\.?\s*\d[^()]{0,40}\((?:[^()]{0,40}?\b)?(1[6-9]\d\d|20[0-4]\d)\)[^()\w]{0,4}(?:pp?\.\s*)?\w*\d/i.exec(src); if (!m) return null;
+    let a = L.slice(0, k).findIndex(t => /^author\(s\):/i.test(t)), from = 0; const named = a >= 0;
+    if (named) { from = a; while (from > 0 && Math.abs((C[from - 1].size || 0) - (C[a].size || 0)) < 0.5) from--; } else a = Math.max(1, k - 1);
+    const names = named || k > 1 ? L.slice(a, k).join(' ').replace(/^author\(s\):\s*/i, '') : '', title = L.slice(from, a).join(' ').replace(/\s+/g, ' ').trim();
+    if (title.length < 4 || title.length > 300) return null;
+    return { title, authors: names.split(/\s*(?:;|,(?!\s*(?:Jr|Sr|II))|\band\b|&)\s*/).map(s => s.trim()).filter(s => s.length > 3 && s.length < 60), journal: m[0].replace(/[,.\s]*(?:pp?\.\s*)?\w*\d$/i, '').replace(/\s+/g, ' ').slice(0, 130), year: Number(m[2]) };
+  }
+  return null;
 }
 
 function front(doc, rawFront, rawAll, isPdf, firstBig) {

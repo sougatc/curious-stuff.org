@@ -2,8 +2,11 @@
 import { RULES } from './catalogue.js';
 import { quote, uniq, escRe, fold, deaccent, round, plural, toNumber } from './text.js';
 import * as N from './numbers.js';
+import { runAgree, appendixGroups } from './agree.js';
 import { yearMismatches } from './refs.js';
+import { noteRules, noteSource } from './notes.js';
 import { classify, claimInfo, ACADEMIC, CLASSES, ORIENT, ROLE_NAMES } from './sources.js';
+import { factChecks } from './facts.js';
 
 const re1 = (list, flags = 'i') => new RegExp(list.join('|'), flags);
 const sentAt = (p, i) => { const s = p.sents.find(([a, b]) => i >= a && i < b) || p.sents[p.sents.length - 1] || [0, p.text.length]; return s; };
@@ -13,7 +16,10 @@ export function runRules(ctx) {
   const { doc, refs, cit, match, packs, registry, canon, gate, step } = ctx;
   const F = [], stats = {};
   const occ = (p, s = 0, e = p.text.length, max) => ({ page: doc.pageOf(p, s), quote: quote(p.text, s, e, max), at: [p.first, s] });
+  const MODERN = ['FUND-01', 'FUND-04', 'FUND-06', 'COI-01', 'VENUE-01', 'REP-01', 'ETH-01'];
+  if (doc.old) (stats.manual_not_run ||= []).push({ what: 'Statements on funding, interests, ethics, data and who did what, and the DOI', why: `The paper ${doc.old.year ? `is dated ${doc.old.year}` : 'comes from an archive of early journals'}. These were not usual then, so the tool does not report them as missing.` });
   const add = (id, tier, o) => {
+    if (doc.old && MODERN.includes(id)) return;
     const r = RULES[id], held = tier === 'A' && !gate.tierA;
     const occs = (o.occ || []).filter(Boolean);
     F.push({
@@ -56,7 +62,7 @@ export function runRules(ctx) {
 
   // ---------- 1. arithmetic ----------
   step?.('sums');
-  const groups = N.splits(doc, sample); stats.groups = [];
+  const groups = appendixGroups(N.splits(doc, sample), sample); stats.groups = [];
   const byKey = new Set();
   for (const g of groups) {
     const key = g.p.first + ':' + g.s + g.type; if (byKey.has(key)) continue; byKey.add(key);
@@ -80,7 +86,7 @@ export function runRules(ctx) {
   for (const c of cp.out) { const o = occ(c.p, c.s, c.e, 24); add('MATH-02', c.big ? 'A' : 'B', { occ: [o], gap: `The paper prints ${c.v}%. ${fmt(c.a)} divided by ${fmt(c.b)} is ${c.real}%.`, verify: `Search for "${find(c.p.text.slice(c.s, c.e))}"${P(o.page)} and divide ${c.a} by ${c.b}.` }); }
   const tt = N.tableTotals(doc); stats.tablesChecked = tt.checked;
   for (const t of tt.out.slice(0, 6)) add('MATH-03', 'B', { occ: [{ page: t.line.page, quote: quote(t.line.t), at: [t.line.i, 0] }], gap: `Column ${t.col} of the table: the ${t.rows} rows above "Total" add up to ${t.sum}, and the table prints ${t.total}.`, verify: `Open the table${P(t.line.page)} and add up column ${t.col}. Check whether any row is a subtotal.` });
-  const af = N.abstractFigures(doc);
+  const agree = runAgree({ doc, sample, add, occ, P, twice: N.sampleTwice(doc, sample) }), af = N.abstractFigures(doc).filter(a => !agree.covers(a));
   if (af.length) add('MATH-04', 'B', { occ: af.map(a => occ(a.p, a.s, a.e, 20)), gap: `${af.length === 1 ? 'This figure is' : 'These figures are'} in the abstract but not in the rest of the paper: ${uniq(af.map(a => a.text)).join('; ')}.`, verify: `Search the paper for "${af[0].text.split(' ')[0]}" and see whether it appears outside the abstract.` });
 
   // ---------- statistics ----------
@@ -91,7 +97,7 @@ export function runRules(ctx) {
   const s2 = N.sampleTwice(doc, sample);
   if (s2) add('MATH-05', 'B', { occ: [occ(s2.a.p, s2.a.s, s2.a.e, 24), occ(s2.b.p, s2.b.s, s2.b.e, 24)], gap: `The abstract gives the sample as ${fmt(s2.a.n)}. The ${s2.b.p.cat === 'methods' ? 'methods give' : 'body of the paper gives'} ${fmt(s2.b.n)}, and no reason for the difference was found.`, verify: `Search for "${s2.a.n}" and "${s2.b.n}", and look for people who were left out or added.` });
   const gr = N.grim(doc, sample); stats.grim = { checked: gr.checked, seen: gr.seen, failed: gr.out.length };
-  for (const r of gr.out) add('STAT-FOR-01', 'B', { occ: [occ(r.p, r.s, r.e, 26)], gap: `A mean of ${r.v} is not possible for ${r.n} whole-number answers. The nearest possible values are ${r.a} and ${r.b}.`, verify: `Multiply ${r.v} by ${r.n}. The result should be very close to a whole number. ${r.whole ? `The sentence gives no number of answers, so the full sample of ${r.n} was used. ` : ''}Check that ${r.n} is the number who answered this item.` });
+  for (const r of gr.out) if (!(r.whole && r.p.cat === 'appendix')) add('STAT-FOR-01', 'B', { occ: [occ(r.p, r.s, r.e, 26)], gap: `A mean of ${r.v} is not possible for ${r.n} whole-number answers. The nearest possible values are ${r.a} and ${r.b}.`, verify: `Multiply ${r.v} by ${r.n}. The result should be very close to a whole number. ${r.whole ? `The sentence gives no number of answers, so the full sample of ${r.n} was used. ` : ''}Check that ${r.n} is the number who answered this item.` });
   const pn = N.pCount(doc); stats.pCount = pn;
   if (pn >= 20 && !/\b(?:bonferroni|benjamini|holm|false discovery|multiple (?:comparisons?|testing|hypothes)|family-?wise|pre-?regist)/i.test(doc.mainText)) { const p = doc.prose.find(p => /(?<!\p{L})p\s*[<=]\s*0?\.\d/u.test(p.text)); add('STAT-FOR-04', 'C', { occ: p ? [occ(p, p.text.search(/(?<!\p{L})p\s*[<=]/u), p.text.search(/(?<!\p{L})p\s*[<=]/u) + 8)] : [], gap: `The paper prints ${pn} p-values and does not mention a correction for multiple tests or a pre-registered plan.`, verify: 'Search for "Bonferroni", "multiple" and "registered".' }); }
 
@@ -161,7 +167,7 @@ export function runRules(ctx) {
   const varRe = v => VARS[v] || new RegExp('\\b' + String(v).split('_').filter(w => w.length > 2).map(w => escRe(w.slice(0, 7))).join('.{0,80}\\b'), 'i');
   stats.datasets = []; const scopeSeen = new Set();
   for (const d of datasets) {
-    const r = rx(arx(d.aliases || [])); const dref = refs.list.filter(x => r.test(x.raw)); let used = 0;
+    const r = rx(arx(d.aliases || [])); const dref = match.mode === 'notes' ? [] : refs.list.filter(x => r.test(x.raw)); let used = 0;
     for (const p of doc.prose.concat(doc.paras.filter(x => x.small && !x.after))) for (const [a, b] of p.sents) {
       const t = p.text.slice(a, b), m = r.exec(t), cs = dref.flatMap(x => x.cites).filter(c => c.p === p && c.idx >= a && c.idx < b); if (!m && !cs.length) continue; used++;
       if (neg.test(t.replace(/\bNo\.\s*\d+/gi, ''))) continue;
@@ -174,13 +180,17 @@ export function runRules(ctx) {
     if (used || dref.length) stats.datasets.push({ id: d.id, name: d.title || d.aliases?.[0] || d.id, uses: used, unit: d.unit_of_observation || '', url: d.source_url || '' });
   }
 
+  // ---------- dates ----------
+  factChecks({ doc, refs, packs, canon, events: ctx.events, add, occ });
+
   // ---------- references ----------
   step?.('refs');
   const list = refs.list;
-  for (const r of list) Object.assign(r, { src: classify(r, registry) });
+  for (const r of list) Object.assign(r, { src: noteSource(r, classify(r, registry)) });
   const footnoted = !list.length || (match.mode === 'author' && match.total < 3 && list.length > 8);
   stats.refs = { mode: match.mode, count: list.length, coverage: match.coverage, route: list.length ? (match.coverage >= 0.55 || (match.mode === 'author' && list.length >= 2 && match.ok >= 1 && match.total <= 14 && match.total - match.ok <= 4) || match.mode === 'numbered' && match.coverage > 0.5 ? 'matched' : 'manual') : 'manual', footnotes: (doc.mainText.match(/\[\^\d/g) || []).length };
-  if (list.length && stats.refs.route === 'matched' && refs.quality >= 0.7) {
+  noteRules({ doc, refs, stats, add });
+  if (list.length && stats.refs.route === 'matched' && refs.quality >= 0.7 && match.mode !== 'notes') {
     const num = match.mode === 'numbered', sup = num && match.form !== 'bracket';
     for (const r of match.uncited) add('REF-01', sup ? 'B' : 'A', { occ: [{ page: r.page, quote: quote(r.raw, 0, r.raw.length, 26), at: [r.lines[0], 0] }], key: r.raw.slice(0, 60), title: 'Listed but never cited', gap: num ? `Entry [${r.num}] is in the list, but no citation in the text points to it.` : `${r.label} is in the reference list, but the name does not appear anywhere else in the paper.`, verify: num ? `Search for "[${r.num}]" and check any ranges, such as "[${Math.max(1, r.num - 2)}-${r.num + 1}]".` : `Search for "${r.first}". The only match should be in the reference list.` });
     // the same author is cited, but only for other works
@@ -208,14 +218,14 @@ export function runRules(ctx) {
   if (badDoi.length) add('DOI-01', 'B', { occ: badDoi, gap: `${plural(badDoi.length, 'DOI is', 'DOIs are')} printed with a gap or a missing part${badDoi.some(b => b.own) ? ', including the DOI of the paper itself' : ''}: ${badDoi.map(b => `"${b.quote}"`).slice(0, 5).join(', ')}.`, verify: 'Look at the page itself first. Then paste the DOI after https://doi.org/ and see if it opens.' });
   const URLS = [[/^https?:\/\/(?:[\w-]+\.)*(?:staging|stage|dev|test|preprod|uat|localhost|beta)[.-]/i, 'a test copy of a site'], [/[#?&](?:goog_rewarded|fbclid|gclid|utm_\w+|igshid|mc_cid)/i, 'a tracking tag'], [/ezproxy|\bproxy\.|\.proxy|libproxy|idm\.oclc/i, 'a library log-in'], [/(?:google\.[a-z.]+\/(?:search|url)|webcache\.googleusercontent|bing\.com\/search)/i, 'a search result page'], [/(?:drive\.google\.com|dropbox\.com|1drv\.ms|onedrive\.live|wetransfer)/i, 'a personal file share'], [/^https?:\/\/(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly)\//i, 'a short link'], [/^(?:https?:\/\/)?(?:localhost|127\.|192\.168\.|file:)/i, 'a private address']];
   const badUrl = []; const scanU = (t, page, at) => { for (const m of t.matchAll(/\bhttps?:\/\/[^\s<>"]+/gi)) for (const [re, why] of URLS) if (re.test(m[0])) { badUrl.push({ page, quote: m[0].replace(/[.,;)\]]+$/, ''), at, why }); break; } };
-  list.forEach(r => scanU(r.raw, r.page, [r.lines[0], 0])); for (const p of doc.paras) scanU(p.text, doc.pageOf(p, 0), [p.first, 0]);
+  if (!refs.fromNotes) list.forEach(r => scanU(r.raw, r.page, [r.lines[0], 0])); for (const p of doc.paras) scanU(p.text, doc.pageOf(p, 0), [p.first, 0]);
   if (badUrl.length) add('URL-01', 'B', { occ: badUrl, gap: `${plural(badUrl.length, 'link points', 'links point')} to ${uniq(badUrl.map(b => b.why)).join(', ')}.`, verify: 'Open each link in a private browser window, and look for the public address of the same page.' });
   if (!doc.doi) add('VENUE-01', 'C', { occ: [], gap: 'No DOI was found on the first two pages.', verify: 'Check the first page and the journal site for a DOI.' });
 
   // concentration, self-citation, second-hand, classics
   const counted = list.filter(r => r.cites?.length).sort((a, b) => b.cites.length - a.cites.length || a.n - b.n), total = list.reduce((a, r) => a + (r.cites?.length || 0), 0), top = counted.slice(0, 10), topN = top.reduce((a, r) => a + r.cites.length, 0);
   stats.concentration = { total, refs: list.length, top: top.map(r => ({ label: r.label, n: r.cites.length, ref: r.n })), topShare: total ? round(topN / total * 100, 1) : 0, topN, refShare: list.length ? round(top.length / list.length * 100, 1) : 0 };
-  if (list.length >= 25 && total >= 40 && topN / total >= 0.5) add('CITE-01', 'C', { occ: top.slice(0, 5).map(r => occ(r.cites[0].p, r.cites[0].idx, r.cites[0].end, 16)), key: 'top', gap: `Ten of the ${list.length} listed works take ${topN} of the ${total} citations (${round(topN / total * 100, 0)}%). The most used are ${top.slice(0, 4).map(r => `${r.label}, ${r.cites.length}`).join('; ')}.`, verify: `Search for "${top[0].first}" and count the citations.` });
+  if (list.length >= 25 && total >= 40 && topN / total >= 0.5 && match.mode !== 'notes') add('CITE-01', 'C', { occ: top.slice(0, 5).map(r => occ(r.cites[0].p, r.cites[0].idx, r.cites[0].end, 16)), key: 'top', gap: `Ten of the ${list.length} listed works take ${topN} of the ${total} citations (${round(topN / total * 100, 0)}%). The most used are ${top.slice(0, 4).map(r => `${r.label}, ${r.cites.length}`).join('; ')}.`, verify: `Search for "${top[0].first}" and count the citations.` });
   const au = uniq(doc.authors.map(a => fold(a.split(/\s+/).pop()))).filter(a => a.length > 2), self = list.filter(r => !r.corporate && r.keys.some(k => au.includes(k)));
   stats.self = { count: self.length, share: list.length ? round(self.length / list.length * 100, 1) : 0 };
   if (list.length >= 15 && self.length >= 4 && self.length / list.length >= 0.2) add('CITE-04', 'C', { occ: self.slice(0, 6).map(r => ({ page: r.page, quote: quote(r.raw, 0, r.raw.length, 16), at: [r.lines[0], 0] })), gap: `${self.length} of ${list.length} references (${stats.self.share}%) share a surname with the authors.`, verify: 'Look down the reference list for the authors\' names.' });
@@ -246,8 +256,9 @@ export function runRules(ctx) {
     const [a, b] = sentAt(c.p, c.idx), t = c.p.text.slice(a, b), info = claimInfo(t), mates = uniq(cit.cites.filter(x => inS(x, a, b, c.p) && x.ref && x.ref !== r).map(x => x.ref));
     c.info = info; if (match.mode === 'numbered') c.ref = r;
     if (ACADEMIC.has(r.src.cls)) continue;
-    const alone = !mates.some(m => m.src.cls !== r.src.cls && !['opinion', 'advocacy', 'social'].includes(m.src.cls));
+    const alone = match.mode !== 'notes' && !mates.some(m => m.src.cls !== r.src.cls && !['opinion', 'advocacy', 'social'].includes(m.src.cls));
     ledger.push({ ref: r.n, label: r.label, cls: r.src.cls, orientation: r.src.orientation, page: doc.pageOf(c.p, c.idx), claim: quote(c.p.text, a, b, 22), role: info.role, topic: info.topic, strong: info.strong, alone });
+    if (match.mode === 'notes') continue; // a note may hold more sources than were read, so "only source" is never said
     if (['opinion', 'advocacy', 'social'].includes(r.src.cls) && info.strong && info.role !== 'counter_perspective' && alone) genre.push({ r, o: occ(c.p, a, b, 28), info });
     else if (['opinion', 'advocacy', 'social'].includes(r.src.cls) && info.role !== 'counter_perspective' && !/\b(?:argu|claim|opin|call(?:s|ed) for|view|accord|write|wrote|allege|criticis)/i.test(t)) shared.push({ r, o: occ(c.p, a, b, 28) });
     if (['news', 'wire'].includes(r.src.cls) && info.role === 'primary_event_source' && !mates.length) single.push({ r, o: occ(c.p, a, b, 26) });

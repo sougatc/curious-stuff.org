@@ -83,12 +83,16 @@ async function recognise(s, g, w, h, b, o = {}) {
     const p = real[i - 1].c, q = real[i].c, r = run[i], sure = (/[,;]/.test(p) && /\p{L}/u.test(q)) || (/[)\]%?!]/.test(p) && /\p{L}/u.test(q) && i > 3 && !/[(\[]/.test(real[i - 2].c)) || (p === ';' && /\d/.test(q));
     if (sp.has(i)) { if (wide > 5 && r < wide * .4 && /\d/.test(p) && /\d/.test(q)) sp.delete(i); } else if (sure || (!(/[\d.,(\-–]/.test(p) && /\d/.test(q)) && !/[.,;:)\]%]/.test(q)) && (sp.size > 1 ? r > wide * .62 && r > usual * 1.25 && r > 4 : r > 14)) sp.add(i);
   }
+  // a double quotation mark with letters on both sides has lost its space: put it back on the wider side
+  for (let i = 1; i < real.length - 1; i++) if (real[i].c === '"' && !sp.has(i) && !sp.has(i + 1) && /[\p{L}.,;:!?)']/u.test(real[i - 1].c) && /\p{L}/u.test(real[i + 1].c)) sp.add(run[i] > run[i + 1] ? i : i + 1);
+  // the same for a closing single mark (human'is), but never inside don't, author's, O'Brien or l'homme
+  const str = real.map(k => k.c).join(''); for (const m of str.matchAll(/(?<=\p{L}{2}|[.,?!)])'(?=\p{Ll}{2})/gu)) { const i = m.index, rest = str.slice(i + 1).split(/[^\p{L}]/u)[0]; if (sp.has(i) || sp.has(i + 1) || /^(?:ll|re|ve|en|er)$/.test(rest.slice(0, [...sp].filter(k => k > i).sort((p, q) => p - q)[0] - i - 1 || 99))) continue; if (run[i + 1] > usual * 1.1 && run[i + 1] > 3) sp.add(i + 1); }
   const words = []; let cur = null; real.forEach((k, i) => { if (!cur || sp.has(i)) words.push(cur = { t: '', a: k.t, b: k.e, p: 1, s: 0 }); cur.t += k.c; cur.b = k.e; cur.p = Math.min(cur.p, k.p); cur.s += k.p; });
   const X = t => b.x0 + clamp(t / T, 0, 1) * len; return words.map(o => ({ t: digits(o.t), x: X(o.a - .3), x2: X(o.b + 1.3), low: o.p, conf: o.s / o.t.length }));
 }
 const conf = ws => ws.length ? ws.reduce((a, x) => a + x.conf * x.t.length, 0) / ws.reduce((a, x) => a + x.t.length, 0) : 0;
 // old typewriters had no key for 1 and typed a small l: inside a number it is a one, and a letter O is a nought
-const digits = t => /\d/.test(t) && /^[(\[£$₹"']*[\dlIO|][\dlIO|.,:\-–/]*[)\].,;:%"']*$/.test(t) && (t.match(/\d/g).length >= (t.match(/[lIO|]/g) || []).length) ? t.replace(/[lI|]/g, '1').replace(/O/g, '0') : t;
+const digits = t => /^[(\[]*\d+o[)\].,;:]*$/.test(t) ? t.replace('o', '0') : /^\d[lI]{1,3}$/.test(t) ? t[0] + '1'.repeat(t.length - 1) : /\d/.test(t) && /^[(\[£$₹"']*[\dlIO|][\dlIO|.,:\-–/]*[)\].,;:%"']*$/.test(t) && (t.match(/\d/g).length >= (t.match(/[lIO|]/g) || []).length) ? t.replace(/[lI|]/g, '1').replace(/O/g, '0') : t;
 // a line that reads badly is tried again from the untouched picture and with a looser crop; the surest reading wins
 async function readLine(s, img, raw, w, h, b) {
   let ws = await recognise(s, img, w, h, b), c = conf(ws); if (c > .93) return ws;

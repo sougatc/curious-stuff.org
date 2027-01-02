@@ -1,6 +1,6 @@
 // Reads scanned PDFs and photographs of pages. Everything happens on the reader's own device; the reading files come from this site and only when a scan needs them.
 import { pageLines } from '../engine/layout.js';
-import { make, whole } from './grade.js';
+import { make, whole, gothic } from './grade.js';
 export { grade, ERRORS } from './grade.js';
 import { FILES, SIZE, HASH } from './pack.js';
 export const OCR = { engine: 'PP-OCRv6 small', version: '1.0.0', runtime: 'onnxruntime-web 1.31.1', files: HASH };
@@ -53,7 +53,7 @@ export async function readScan(source, o = {}) {
         if (!o.all) { const tc = await p.getTextContent({ includeMarkedContent: false }), r = pageLines(tc.items, v.viewBox[2] - v.viewBox[0], v.viewBox[3] - v.viewBox[1], n); if (r.lines.reduce((a, l) => a + l.t.length, 0) >= 200) keep = { n, lines: r.lines, columns: r.columns, width: v.width, height: v.height }; }
         pages.push(keep);
       }
-      paint = async i => { const p = await pdf.getPage(i + 1), v1 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: SIDE / Math.max(v1.width, v1.height) }), w = Math.round(v.width), h = Math.round(v.height), [c, x] = sheet(w, h); await p.render({ canvasContext: x, canvas: c, viewport: v, background: '#fff' }).promise; const g = toGray(x, w, h); c.width = 0; p.cleanup(); return { g, w, h, width: v1.width, height: v1.height }; };
+      paint = async i => { const p = await pdf.getPage(i + 1), v1 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: SIDE / Math.max(v1.width, v1.height) }), w = Math.round(v.width), h = Math.round(v.height), [c, x] = sheet(w, h); await p.render({ canvasContext: x, canvas: c, viewport: v, background: '#fff' }).promise; const g = toGray(x, w, h); c.width = 0; p.cleanup(); const u = v1.width < 200 ? 595 / v1.width : 1; return { g, w, h, width: v1.width * u, height: v1.height * u }; };
     }
     const todo = pages.map((p, i) => p ? -1 : i).filter(i => i >= 0), stats = []; done = total - todo.length;
     if (todo.length) {
@@ -65,8 +65,8 @@ export async function readScan(source, o = {}) {
         while (next < todo.length) {
           check(); const i = todo[next++], pic = await paint(i); check();
           const r = await w.ask({ type: 'page', id: i, gray: pic.g.buffer, w: pic.w, h: pic.h, width: pic.width, height: pic.height, turnable: true }, [pic.g.buffer], m => { if (m.type === 'look' && !grade && m.look.probe) grade = make(Math.min(1, (1 - m.look.probe) * 5), m.look, { early: true }); say('read', total > 1 ? `${done} of ${total} pages read` : m.type === 'line' && m.n ? `Reading line ${m.i + 1} of ${m.n}` : 'Reading the page'); });
-          const q = pageLines(r.items, r.width, r.height, i + 1); pages[i] = { n: i + 1, lines: q.lines, columns: q.columns, width: r.width, height: r.height, ocr: { turned: r.turned, words: r.words, unsure: r.low, grade: r.words ? make(r.low / r.words, r.stat) : null } };
-          stats.push({ n: i + 1, words: r.words, low: r.low, stat: r.stat }); done++; grade = whole(stats); say('read', `${done} of ${total} ${total > 1 ? 'pages' : 'page'} read`);
+          const q = pageLines(r.items, r.width, r.height, i + 1); pages[i] = { n: i + 1, lines: q.lines, columns: q.columns, width: r.width, height: r.height, ocr: { turned: r.turned, words: r.words, unsure: r.low, grade: r.words ? make(r.low / r.words, r.stat, {}, gothic(r.items)) : null } };
+          stats.push({ n: i + 1, words: r.words, low: r.low, stat: r.stat, gothic: gothic(r.items) }); done++; grade = whole(stats); say('read', `${done} of ${total} ${total > 1 ? 'pages' : 'page'} read`);
         }
       };
       await Promise.all(Array.from({ length: Math.min(crew(), todo.length) }, run));
