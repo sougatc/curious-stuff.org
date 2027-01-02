@@ -144,3 +144,4 @@
 .pa .pa-skip { position: absolute; left: -9999px; } .pa .pa-skip:focus { position: static; display: inline-block; margin-bottom: 12px; }
 .pa-vb .mono { align-self: center; font-size: .8125rem; color: var(--ink-secondary); padding: 0 4px; white-space: nowrap; }
 @media (max-width: 900px) { .pa-side { position: sticky; top: var(--pa-stick, 0px); z-index: 40; background: var(--bg-canvas); mask-image: linear-gradient(to right, #000 calc(100% - 44px), rgba(0, 0, 0, .25)); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), rgba(0, 0, 0, .25)); } }
+@media (max-width: 900px) { .pa-toast { bottom: 72px; } }

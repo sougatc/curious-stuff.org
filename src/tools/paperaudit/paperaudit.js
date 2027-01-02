@@ -13,6 +13,7 @@ import { fkey, tier } from './ui/parts.js';
 import { feedbackLink } from './ui/feedback.js';
 import { mountJournal, journalReady } from './ui/journal.js';
 import { mountBatch, dropped } from './ui/batch.js';
+import { pageNav, leaving, forgetPlace } from './ui/pagenav.js';
 import { livePanel, sessionLine, textWarning, warnBox } from './ui/live.js';
 import { scanReader, isImage, ERRORS, correctText, canCorrect } from './ui/scan.js';
 import { grade } from './ocr/grade.js';
@@ -61,8 +62,8 @@ class Paper {
   setAnnex(v) { store.set('annex:' + this.id, v); }
   link(f) { return location.href.replace(/#.*$/, '') + '#' + this.res.result_id + (f ? '/' + f : ''); }
   async copy(text, say, msg) { try { await navigator.clipboard.writeText(text); say.textContent = msg; toast(msg); } catch { say.textContent = 'Copying is blocked in this browser. Select the text below.'; const t = h('textarea', { rows: 4, readonly: true }, text); say.after(t); t.select(); } }
-  go(tab, focus) { this.tab = tab; render(); if (focus === 'lookup') $('pa-lookup')?.scrollIntoView({ block: 'start' }); }
-  goFinding(id) { const f = this.res.findings.find(x => x.id === id); if (!f) return false; this.tab = 'overview'; this.open.add(id); render(false); const e = $('f-' + id.replace(/\W/g, '-')); e?.scrollIntoView({ block: 'center' }); e?.querySelector('.pa-row')?.focus({ preventScroll: true }); return true; }
+  go(tab, focus) { leaving(tab); this.tab = tab; render(); if (focus === 'lookup') $('pa-lookup')?.scrollIntoView({ block: 'start' }); }
+  goFinding(id) { const f = this.res.findings.find(x => x.id === id); if (!f) return false; leaving('overview'); this.tab = 'overview'; this.open.add(id); render(false); const e = $('f-' + id.replace(/\W/g, '-')); e?.scrollIntoView({ block: 'center' }); e?.querySelector('.pa-row')?.focus({ preventScroll: true }); return true; }
   offline() { this.res = this.off; render(); }
   async lookup(btn, key, say) {
     if (this.looking) return; const ctl = this.looking = new AbortController(); this.lookSay = say; btn.disabled = true; const stop = h('button', { type: 'button', class: 'btn-secondary', on: { click: () => ctl.abort() } }, 'Stop'); btn.after(stop);
@@ -143,15 +144,20 @@ function chips(all) {
 const here = () => location.pathname + location.search;
 let last = null, backTo = null;
 addEventListener('popstate', e => { if (e.state?.pa && last) { if (!cur) open(last, false); } else if (cur) home(); });
-function open(a, push = true) { last = a; if (push && !window.history.state?.pa) try { window.history.pushState({ pa: 1 }, '', here()); } catch { /* not allowed here */ } if (cur && cur !== a) cur.looking?.abort(); cur = a; a.tab = a.tab || 'overview'; $('pa-home').hidden = true; $('pa-app').hidden = false; if (want && want.id === a.res.result_id && want.f && a.goFinding(want.f)) { want = null; return; } render(); }
-function close() { if (window.history.state?.pa) window.history.back(); else home(); }
-function home() { cur?.looking?.abort(); cur = null; hideTip(); document.querySelectorAll('#paperaudit dialog[open]').forEach(d => d.close()); $('pa-app').hidden = true; $('pa-home').hidden = false; history(); const to = backTo; backTo = null; ($(to || 'ph-try') || root).scrollIntoView({ block: 'start' }); (to ? $(to).querySelector('h2') : $('pa-choose'))?.focus({ preventScroll: true }); }
+function open(a, push = true) { last = a; if (push && !window.history.state?.pa) try { window.history.scrollRestoration = 'manual'; window.history.pushState({ pa: 1 }, '', here()); } catch { /* not allowed here */ } if (cur && cur !== a) cur.looking?.abort(); if (cur !== a) forgetPlace(); cur = a; a.tab = a.tab || 'overview'; $('pa-home').hidden = true; $('pa-app').hidden = false; if (want && want.id === a.res.result_id && want.f && a.goFinding(want.f)) { want = null; return; } render(); }
+function close() { backTo ||= 'ph-try'; if (window.history.state?.pa) window.history.back(); else home(); }
+function home() { setTimeout(() => { if (!cur) try { window.history.scrollRestoration = 'auto'; } catch { /* older browser */ } }, 300); cur?.looking?.abort(); cur = null; hideTip(); document.querySelectorAll('#paperaudit dialog[open]').forEach(d => d.close()); $('pa-app').hidden = true; $('pa-home').hidden = false; history(); forgetPlace(); homeNav(); const from = backTo, to = from === 'ph-try' ? null : from; backTo = null;
+  const row = from !== 'ph-try' && [...$('pa-batch').querySelectorAll('.pb-row')].find(r => r.querySelector('.pb-id')?.textContent === last?.res.result_id); // back to the same line of a long list
+  if (row) { row.scrollIntoView({ block: 'center' }); row.querySelector('button')?.focus({ preventScroll: true }); return; }
+  ($(to || 'ph-try') || root).scrollIntoView({ block: 'start' }); (to ? $(to).querySelector('h2') : $('pa-choose').offsetParent ? $('pa-choose') : $('ph-try-h'))?.focus({ preventScroll: true }); }
+function homeNav() { pageNav({ page: 'home', box: $('pa-home'), first: n => $('pa-nav').after(n) }); }
 function render(top = true) {
   hideTip(); const a = cur, el = $('pa-app'); if (!a) return;
   const nav = h('nav', { class: 'pa-side', 'aria-label': 'Report sections' }, TABS.map(([k, l, d], i) => { const n = a.res.findings.filter(f => RULES[f.rule_id].tab === k).length; return h('button', { type: 'button', class: k === a.tab ? 'on' : '', 'aria-current': k === a.tab ? 'page' : null, tip: { title: l, meaning: d, calc: k === 'overview' ? 'The number on the other sections counts their findings. All of them are listed here.' : k === 'report' ? 'Made from fingerprints of the text, the rules and the packs.' : `The number beside the name is the count of findings in this section: ${n || 'none'} here.`, sure: k === 'overview' || k === 'report' ? '' : 'No number means that these rules raised nothing. It is not a certificate.' }, on: { click: () => a.go(k) } }, h('span', { class: 'mono' }, i + 1), h('span', { class: 'pa-nl' }, l), n ? h('span', { class: 'mono pa-nn', 'aria-label': plural(n, 'finding') }, n) : null); }), h('p', { class: 'meta-label', tip: 'device' }, '● On this device only'), h('p', { class: 'pa-sidenote' }, 'The paper never leaves your browser.'), h('p', { class: 'pa-sidenote' }, feedbackLink('Send feedback')));
   const main = h('div', { class: 'pa-main', id: 'pa-main' }, guide(a.tab, () => render(false)), a.tab === 'overview' && sessionLine(a), PAGES[a.tab](a), nextStep(a));
   const skip = a.tab === 'overview' && a.res.findings.length > 0 && h('button', { type: 'button', class: 'btn-secondary pa-skip', on: { click: () => { const r = main.querySelector('.pa-item .pa-row'); r?.scrollIntoView({ block: 'center' }); r?.focus({ preventScroll: true }); } } }, 'Skip to the findings'); if (skip) main.querySelector('h1')?.after(skip);
   fill(el, bar(a), h('div', { class: 'container pa-bench' }, nav, main));
+  pageNav({ page: a.tab, box: main, first: n => main.prepend(n), label: k => TABS.find(t => t[0] === k)?.[1] || 'the last section', open: k => a.go(k) });
   const jn = main.querySelector('#pa-journal'); if (jn) mountJournal(jn, a.res, { base: BASE });
   nav.querySelector('.on')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   if (top) { const y = el.getBoundingClientRect().top + scrollY - 70; if (scrollY > y) scrollTo(0, Math.max(0, y)); main.querySelector('h1')?.focus({ preventScroll: true }); }
@@ -242,6 +248,7 @@ const m = decodeURIComponent(location.hash).match(/^#(PA-\d{4}-\d{4}-[0-9A-F]{8}
 if (m) { try { window.history.replaceState(null, '', here()); } catch { /* not allowed here */ } want = { id: m[1], f: m[2] }; status(`This link is for result ${m[1]}${m[2] ? `, finding ${m[2]}` : ''}. Add the same paper to open it. PaperAudit has no copy, so a link cannot carry one.`); fetch(BASE + 'sample-id.json').then(r => r.json()).then(j => { if (j.result_id === m[1]) sample(); }).catch(() => {}); }
 else if (window.history.state?.pa) { try { window.history.replaceState(null, '', here()); } catch { /* not allowed here */ } status('The page was reloaded, so the open result was closed. Add the same paper again to get the same result and ID. Your reviews and notes are kept.'); // the browser puts the old scroll position back after loading, so the move to the message comes after that
   try { window.history.scrollRestoration = 'manual'; } catch { /* older browser */ } const show = () => setTimeout(() => { if (!cur) $('pa-status').scrollIntoView({ block: 'center', behavior: 'instant' }); try { window.history.scrollRestoration = 'auto'; } catch { /* older browser */ } }, 150); show(); if (document.readyState !== 'complete') addEventListener('load', show, { once: true }); }
+if (!cur) homeNav();
 root.dataset.ready = '1';
 // fetch the rules and the PDF reader early, so that the first audit also works without a connection
 if (!navigator.connection?.saveData) setTimeout(() => loadData().then(loadPdf).then(() => { root.dataset.offline = '1'; }).catch(() => {}), 600);

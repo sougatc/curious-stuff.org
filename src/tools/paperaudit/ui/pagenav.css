@@ -1,0 +1,39 @@
+/* "On this page" strip (ui/pagenav.js), and the report's side menu that stays in view. Site tokens only. */
+/* below the site header (40), the search results (60) and the tooltips (90), so it never covers them */
+.pa .pn { position: sticky; top: var(--pa-stick, 0px); z-index: 20; background: var(--bg-canvas); border-bottom: 1px solid var(--border-hairline); }
+.pn-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(92px, 1fr); align-items: center; padding: 7px 0; } .pn-home .pn-in { max-width: 1160px; margin: 0 auto; padding: 7px 24px; }
+.pn-strip { grid-column: 2; display: flex; list-style: none; padding: 0; margin: 0; border: 1px solid var(--border-strong); } .pn-strip li + li { border-left: 1px solid var(--border-hairline); }
+.pa .pn button { min-height: 44px; border: 0; background: var(--bg-canvas); color: var(--ink-primary); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.pa .pn-strip button { padding: 0 13px; } .pa .pn .on { background: var(--ink-primary); color: var(--bg-canvas); }
+.pa .pn button:focus-visible { outline-offset: -4px; } .pa .pn .on:focus-visible { outline-color: var(--bg-canvas); }
+.pn-back { grid-column: 3; justify-self: end; } .pa .pn-back button { display: inline-flex; align-items: center; gap: 4px; padding: 0 12px 0 8px; border: 1px solid var(--border-strong); } .pn-back .pa-ic { width: 18px; height: 18px; }
+.pn-pick { grid-column: 2; display: flex; position: relative; border: 1px solid var(--border-strong); min-width: 320px; } .pa .pn .pn-up { width: 46px; flex: none; border-right: 1px solid var(--border-hairline); }
+.pa .pn .pn-now { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 14px; } .pn-name { overflow: hidden; text-overflow: ellipsis; } .pa .pn-of { margin-left: auto; font-size: .8125rem; font-weight: 400; color: var(--ink-secondary); }
+.pn-list { position: absolute; left: -1px; right: -1px; top: calc(100% + 1px); background: var(--bg-canvas); border: 1px solid var(--border-strong); max-height: min(60vh, 480px); overflow-y: auto; overscroll-behavior: contain; }
+.pa .pn-list button { display: block; width: 100%; padding: 10px 14px; text-align: left; white-space: normal; font-weight: 400; } .pa .pn-list button + button { border-top: 1px solid var(--border-hairline); } .pa .pn-list .on { font-weight: 600; }
+@media (hover: hover) { .pa .pn button:not(.on):hover { background: var(--bg-surface); } }
+/* panels sit side by side, so the one that was asked for is outlined for a moment */
+.pa .pa-panel.pn-hit { outline: 2px solid var(--ink-primary); outline-offset: -2px; }
+/* jumps and keyboard focus stop clear of the strip */
+#paperaudit :is(#pa-main, #pa-home) :is(section, h1, h2, h3, button, a, input, select, textarea, summary, [tabindex], .pa-item, .pa-sh) { scroll-margin-top: var(--pa-off, 80px); scroll-margin-bottom: var(--pa-below, 12px); }
+#paperaudit #pa-lookup { scroll-margin-top: var(--pa-off, 80px); }
+#paperaudit :is(#pa-main, #pa-home) .pn :is(button, ul, div) { scroll-margin: 0; }
+.pa .pa-main { padding-top: 0; } .pa-main > .pn { margin-bottom: 18px; }
+@media (min-width: 821px) {
+  .pa .pa-side { position: sticky; top: var(--pa-stick, 0px); z-index: 10; align-self: start; max-height: calc(100vh - var(--pa-stick, 0px)); overflow-y: auto; scrollbar-width: thin; border-right: 0; -webkit-mask-image: none; mask-image: none; } .pa .pa-side button:focus-visible { outline-offset: -3px; }
+  .pa .pa-bench { gap: 0; } .pa .pa-main { border-left: 1px solid var(--border-hairline); padding-left: 32px; } .pa .pa-side { padding-right: 20px; }
+}
+@media (max-width: 820px) {
+  /* the fade at the end of the section tabs is drawn over them, so the page below does not show through */
+  .pa .pa-side { -webkit-mask-image: none; mask-image: none; } .pa-side::after { content: ""; flex: 0 0 36px; position: sticky; right: 0; background: linear-gradient(to right, transparent, var(--bg-canvas)); pointer-events: none; }
+  .pa .pa-main { padding-top: 22px; padding-bottom: 0; }
+  .pa .pn { top: auto; bottom: 0; z-index: 20; border: 0; border-top: 1px solid var(--border-strong); padding-bottom: env(safe-area-inset-bottom); } .pa .pa-main > .pn { margin: 28px -16px 0; }
+  .pn-in, .pn-home .pn-in { display: flex; padding: 0; } .pn-pick { flex: 1; min-width: 0; border: 0; position: static; } .pa .pn button { min-height: 48px; } .pa .pn-back button { border: 0; border-left: 1px solid var(--border-hairline); padding-right: 16px; }
+  .pn-list { left: 0; right: 0; top: auto; bottom: 100%; border-width: 1px 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .16); }
+  .pa .pa-toast { bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+/* the site's own up and down buttons would sit on top of the phone bar and the review column; the strip already has Top */
+body:has(#paperaudit) .scroll-jump { display: none; }
+@media print { .pa .pn { display: none !important; } }
+/* holds the strip's place on the home page until the script has drawn it, so nothing below moves */
+#pa-nav { height: 61px; } #pa-nav:has(+ .pn) { display: none; } @media (max-width: 820px) { #pa-nav { display: none; } }
