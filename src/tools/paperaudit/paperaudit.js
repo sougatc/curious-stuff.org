@@ -11,6 +11,9 @@ import { guide, nextStep } from './ui/guide.js';
 import { fkey, tier } from './ui/parts.js';
 import { feedbackLink } from './ui/feedback.js';
 import { mountJournal } from './ui/journal.js';
+import { mountBatch, dropped } from './ui/batch.js';
+import { livePanel, sessionLine, textWarning, warnBox } from './ui/live.js';
+const readScan = null; // the scan reader goes here: readScan(file, { signal, onProgress(page, total, info) })
 
 const root = document.getElementById('paperaudit'), $ = id => document.getElementById(id);
 const url = (a, d) => new URL(root.dataset[a] || d, document.baseURI).href.replace(/\/?$/, '/');
@@ -97,30 +100,27 @@ async function readText(text, packs) { const d = await loadData(), input = textT
 // ---------- upload page ----------
 let cur = null, batch = [], auto = true, busy = false; const chosen = new Set();
 const packsNow = () => auto ? null : [...chosen];
+const live = livePanel($('pa-live'));
 async function run(files, sample) {
-  if (busy || !files.length) return; busy = true; $('pa-error').hidden = true; batch = []; const bad = [];
-  for (const [i, f] of files.entries()) {
-    const lead = files.length > 1 ? `Paper ${i + 1} of ${files.length}. ` : '';
-    try {
-      status(`${lead}Opening ${f.name}…`, 3);
-      const d = await loadData(), p = packsNow(), packs = p && [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))];
-      const a = await readFile(f, { sample, packs, onProgress: (x, y) => status(`${lead}Reading page ${x} of ${y}…`, 5 + 75 * x / y), onCheck: () => status(`${lead}Running the twelve checks…`, 88) });
-      batch.push(a); if (!sample) remember(a);
-    } catch (e) { if (!e.code) console.error(e); bad.push([f.name, e.code || 'other']); }
-  }
-  busy = false; status('');
-  if (files.length === 1) { if (bad.length) fail(bad[0][1]); else open(batch[0]); } else drawBatch(bad);
-}
-function drawBatch(bad) {
-  const b = $('pa-batch'); b.hidden = false;
-  fill(b, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif', tabindex: -1 }, `${plural(batch.length, 'paper')} checked`), h('span', { class: 'meta-label' }, 'Kept until you close this tab')), h('div', { class: 'pa-table' }, batch.map(a => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'mono pa-rule' }, a.res.result_id), h('span', { class: 'pa-obs' }, a.res.paper.title || a.name), h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(t => h('span', { class: 'pa-tier t' + t }, `${t} ${a.res.counts[t]}`))), h('button', { type: 'button', class: 'btn-secondary', on: { click: () => open(a) } }, 'Open'))), bad.map(([n, c]) => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'pa-rule' }, 'Not checked'), h('span', { class: 'pa-obs' }, n, h('span', { class: 'pa-muted' }, '. ' + (ERR[c] || ERR.other)[0] + '. ' + (ERR[c] || ERR.other)[1]))))));
-  b.scrollIntoView({ block: 'start' }); b.querySelector('h2').focus({ preventScroll: true });
+  if (files.length > 1) { mode('many'); many.add(files); return; } if (busy || !files.length) return;
+  busy = true; $('pa-error').hidden = true; batch = []; status(''); const f = files[0], ctl = new AbortController(), halt = () => { if (ctl.signal.aborted) throw Object.assign(new Error(), { code: 'abort' }); };
+  live.start(f, () => ctl.abort()); $('pa-live').scrollIntoView({ block: 'nearest' });
+  try {
+    const d = await loadData(), p = packsNow(), packs = p && [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))]; let a;
+    try { a = await readFile(f, { sample, packs, onProgress: (x, y) => { halt(); live.page(x, y); }, onCheck: () => { halt(); live.check(); } }); }
+    catch (e) { // a scan: read it with text recognition, if that is available
+      if (e.code !== 'no_text' || !readScan) throw e;
+      const input = await readScan(f, { signal: ctl.signal, onProgress: (x, y, i) => live.scan(x, y, i) }); halt(); live.check(); await breathe();
+      const bytes = new Uint8Array(await f.arrayBuffer()); a = new Paper({ input, pdf: null, data: d, res: audit(input, d, packs ? { packs } : {}), name: f.name, fileHash: sha256Bytes(bytes), bytes: bytes.length, when: Date.now(), sample: !!sample });
+    }
+    halt(); a.session = live.end(a); batch = [a]; if (!sample) remember(a); open(a);
+  } catch (e) { const c = e.code || 'other'; if (!e.code) console.error(e); if (ctl.signal.aborted || c === 'abort') { live.hide(); status('Stopped. Nothing was checked.'); } else { live.fail(c); fail(c); } } finally { busy = false; }
 }
 const bits = (a, b) => { let d = 0; for (let v = BigInt('0x' + a) ^ BigInt('0x' + b); v; v >>= 1n) if (v & 1n) d++; return d; };
 function remember(a) { if (a.sample) return; const p = a.res.paper, all = store.get('history', []), L = all.filter(x => x.id !== a.res.result_id); if (!a.twin) a.twin = all.find(x => x.sim && p.simhash && x.txt !== a.id && bits(x.sim, p.simhash) <= 6) || null; L.unshift({ id: a.res.result_id, sim: p.simhash, txt: a.id, title: short(a.res.paper.title || a.name, 140), when: a.when, counts: a.res.counts }); store.set('history', L.slice(0, 20)); }
 function history() {
   const L = store.get('history', []), el = $('pa-history'); el.hidden = !L.length; if (!L.length) return;
-  fill(el, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif' }, 'Earlier audits on this device ', info('history', 'earlier audits')), h('button', { type: 'button', class: 'btn-secondary', on: { click: () => { store.clear(); history(); } } }, 'Forget all')), h('p', { class: 'pa-muted pa-small' }, 'The papers themselves are not kept. Upload a paper again to open its result; it gets the same ID.'), h('div', { class: 'pa-table' }, L.map(x => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'mono pa-rule' }, x.id), h('span', { class: 'pa-obs' }, x.title), h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(t => h('span', { class: 'pa-tier t' + t }, `${t} ${x.counts?.[t] ?? 0}`))), h('span', { class: 'mono pa-small' }, ist(x.when))))));
+  fill(el, h('div', { class: 'pa-sh' }, h('h2', { class: 'serif' }, 'Earlier audits on this device ', info('history', 'earlier audits')), h('button', { type: 'button', class: 'btn-secondary', on: { click: () => { store.clear(); history(); many.clear(); } } }, 'Forget all')), h('p', { class: 'pa-muted pa-small' }, 'This list does not keep the papers. Add a paper again to open its result; it gets the same ID.'), h('div', { class: 'pa-table' }, L.map(x => h('div', { class: 'pa-row pa-hist' }, h('span', { class: 'mono pa-rule' }, x.id), h('span', { class: 'pa-obs' }, x.title), h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(t => h('span', { class: 'pa-tier t' + t }, `${t} ${x.counts?.[t] ?? 0}`))), h('span', { class: 'mono pa-small' }, ist(x.when))))));
 }
 function chips(all) {
   const el = $('pa-chips'), C = (label, on, f, tip, dis) => h('button', { type: 'button', class: 'pa-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), tip, disabled: dis, on: { click: f } }, on ? '✓ ' : '', label);
@@ -131,15 +131,15 @@ function chips(all) {
 // ---------- the audit screen ----------
 // The result ID is never written to the address bar, so it cannot end up in visitor statistics. Opening an audit adds one step, so Back returns to the start page.
 const here = () => location.pathname + location.search;
-let last = null;
+let last = null, backTo = null;
 addEventListener('popstate', e => { if (e.state?.pa && last) { if (!cur) open(last, false); } else if (cur) home(); });
 function open(a, push = true) { last = a; if (push && !window.history.state?.pa) try { window.history.pushState({ pa: 1 }, '', here()); } catch { /* not allowed here */ } cur = a; a.tab = a.tab || 'overview'; $('pa-home').hidden = true; $('pa-app').hidden = false; if (want && want.id === a.res.result_id && want.f && a.goFinding(want.f)) { want = null; return; } render(); }
 function close() { if (window.history.state?.pa) window.history.back(); else home(); }
-function home() { cur = null; hideTip(); document.querySelectorAll('#paperaudit dialog[open]').forEach(d => d.close()); $('pa-app').hidden = true; $('pa-home').hidden = false; history(); ($('ph-try') || root).scrollIntoView({ block: 'start' }); $('pa-choose').focus({ preventScroll: true }); }
+function home() { cur = null; hideTip(); document.querySelectorAll('#paperaudit dialog[open]').forEach(d => d.close()); $('pa-app').hidden = true; $('pa-home').hidden = false; history(); const to = backTo; backTo = null; ($(to || 'ph-try') || root).scrollIntoView({ block: 'start' }); (to ? $(to).querySelector('h2') : $('pa-choose'))?.focus({ preventScroll: true }); }
 function render(top = true) {
   hideTip(); const a = cur, el = $('pa-app'); if (!a) return;
   const nav = h('nav', { class: 'pa-side', 'aria-label': 'Audit sections' }, TABS.map(([k, l, d], i) => { const n = a.res.findings.filter(f => RULES[f.rule_id].tab === k).length; return h('button', { type: 'button', class: k === a.tab ? 'on' : '', 'aria-current': k === a.tab ? 'page' : null, tip: { title: l, meaning: d, calc: k === 'overview' ? 'The number on the other sections counts their findings. All of them are listed here.' : k === 'report' ? 'Made from fingerprints of the text, the rules and the packs.' : `The number beside the name is the count of findings in this section: ${n || 'none'} here.`, sure: k === 'overview' || k === 'report' ? '' : 'No number means that these rules raised nothing. It is not a certificate.' }, on: { click: () => a.go(k) } }, h('span', { class: 'mono' }, i + 1), h('span', { class: 'pa-nl' }, l), n ? h('span', { class: 'mono pa-nn', 'aria-label': plural(n, 'finding') }, n) : null); }), h('p', { class: 'meta-label', tip: 'device' }, '● On this device only'), h('p', { class: 'pa-sidenote' }, 'The paper never leaves your browser.'), h('p', { class: 'pa-sidenote' }, feedbackLink('Send feedback')));
-  const main = h('div', { class: 'pa-main', id: 'pa-main' }, guide(a.tab, () => render(false)), PAGES[a.tab](a), nextStep(a));
+  const main = h('div', { class: 'pa-main', id: 'pa-main' }, guide(a.tab, () => render(false)), a.tab === 'overview' && sessionLine(a), PAGES[a.tab](a), nextStep(a));
   fill(el, bar(a), h('div', { class: 'container pa-bench' }, nav, main));
   const jn = main.querySelector('#pa-journal'); if (jn) mountJournal(jn, a.res, { base: BASE });
   nav.querySelector('.on')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
@@ -150,7 +150,7 @@ function bar(a) {
   const menu = h('div', { class: 'pa-menu', hidden: true }, [['pdf', 'PDF report', 'Every finding, with page numbers and the result ID'], ['md', 'Text report (Markdown)', 'To edit or paste elsewhere'], ['json', 'Data file (JSON)', 'For records and for checking later'], ['print', 'Print this audit', 'All screens on paper'], ['ai', 'Prompt for an AI tool', 'Copied to your clipboard']].map(([k, l, d]) => h('button', { type: 'button', on: { click: () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (k === 'ai') a.copy(aiPrompt(a), say, 'Prompt copied.'); else { a.exportAs(k); if (k !== 'print') say.textContent = 'Saved to your downloads.'; } btn.focus(); } } }, h('b', null, l), h('span', null, d)))), say = h('span', { class: 'sr-only', role: 'status' });
   const btn = h('button', { type: 'button', class: 'btn-primary', 'aria-expanded': 'false', tip: 'export', on: { click: () => { hideTip(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) menu.querySelector('button').focus(); } } }, icon('down'), 'Export');
   menu.addEventListener('keydown', e => { const b = [...menu.children], i = b.indexOf(document.activeElement); if (e.key === 'Escape') { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); b[(i + 1) % b.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); b[(i + b.length - 1) % b.length].focus(); } });
-  return h('div', { class: 'pa-toolbar' }, h('div', { class: 'container pa-tb' }, h('button', { type: 'button', class: 'pa-tname serif', tip: { title: 'Back to the start', meaning: 'Check another paper. This result stays open only until you leave.', calc: 'Papers are not stored. Add the same paper again to get the same result and ID.' }, on: { click: close } }, 'PaperAudit'), h('button', { type: 'button', class: 'mono pa-rid', tip: 'resultId', 'aria-label': 'Result ID ' + a.res.result_id, on: { click: () => a.go('report') } }, a.res.result_id), h('span', { class: 'mono pa-lock', tip: 'locked' }, icon('lock'), 'Locked'), h('div', { class: 'pa-search' }, icon('search'), inp, info('search', 'search'), out), h('span', { class: 'mono pa-when', tip: 'when' }, ist(a.when)), batch.length > 1 && h('label', { class: 'pa-switch' }, h('span', { class: 'sr-only' }, 'Switch paper'), h('select', { on: { change: e => open(batch[Number(e.target.value)]) } }, batch.map((b, i) => h('option', { value: i, selected: b === a }, short(b.res.paper.title || b.name, 40))))), h('div', { class: 'pa-exp' }, btn, menu), h('button', { type: 'button', class: 'btn-secondary pa-new', on: { click: close } }, 'New paper'), say));
+  return h('div', { class: 'pa-toolbar' }, h('div', { class: 'container pa-tb' }, h('button', { type: 'button', class: 'pa-tname serif', tip: { title: 'Back to the start', meaning: 'Check another paper. This result stays open only until you leave.', calc: 'PDFs are not stored. Add the same paper again to get the same result and ID.' }, on: { click: close } }, 'PaperAudit'), h('button', { type: 'button', class: 'mono pa-rid', tip: 'resultId', 'aria-label': 'Result ID ' + a.res.result_id, on: { click: () => a.go('report') } }, a.res.result_id), h('span', { class: 'mono pa-lock', tip: 'locked' }, icon('lock'), 'Locked'), h('div', { class: 'pa-search' }, icon('search'), inp, info('search', 'search'), out), h('span', { class: 'mono pa-when', tip: 'when' }, ist(a.when)), many.nav(a), h('div', { class: 'pa-exp' }, btn, menu), h('button', { type: 'button', class: 'btn-secondary pa-new', on: { click: close } }, 'New paper'), say));
 }
 function hits(a, q, out) {
   q = q.trim().toLowerCase(); if (!q) { out.hidden = true; return; } const R = [], doc = a.res._x.doc, pg = q.match(/^(?:p{1,2}\.?|page)\s*(\d+)$/) || q.match(/^(\d{1,4})$/);
@@ -201,9 +201,17 @@ $('pa-choose').addEventListener('click', () => fileIn.click());
 fileIn.addEventListener('change', () => { const f = [...fileIn.files]; fileIn.value = ''; run(f); });
 for (const e of ['dragenter', 'dragover']) drop.addEventListener(e, x => { x.preventDefault(); drop.classList.add('over'); });
 for (const e of ['dragleave', 'drop']) drop.addEventListener(e, x => { x.preventDefault(); drop.classList.remove('over'); });
-drop.addEventListener('drop', e => run([...e.dataTransfer.files]));
-const mode = t => { for (const [b, on] of [[$('pa-tab-file'), !t], [$('pa-tab-text'), t]]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } drop.hidden = t; $('pa-paste').hidden = !t; $('pa-error').hidden = true; };
-$('pa-tab-file').addEventListener('click', () => mode(false)); $('pa-tab-text').addEventListener('click', () => mode(true));
+drop.addEventListener('drop', async e => run(await dropped(e.dataTransfer)));
+const mode = t => { for (const [b, on] of [[$('pa-tab-file'), t === 'one'], [$('pa-tab-many'), t === 'many']]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } drop.hidden = t !== 'one'; $('pa-many').hidden = t !== 'many'; $('pa-paste').hidden = t !== 'text'; $('pa-pasteline').hidden = t === 'text'; $('pa-error').hidden = true; if (t === 'text') $('pa-text').focus(); };
+$('pa-tab-file').addEventListener('click', () => mode('one')); $('pa-tab-many').addEventListener('click', () => mode('many')); $('pa-tab-text').addEventListener('click', () => mode('text'));
+// several papers: ui/batch.js does the work in background workers and hands a finished paper back here to be shown
+const many = mountBatch({
+  into: $('pa-many'), out: $('pa-batch'), base: BASE, vendor: VENDOR, errors: ERR, loadPdf, save, readScan,
+  packs: async () => { const d = await loadData().catch(() => null), p = packsNow(); return p && d ? [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))] : null; },
+  makePaper: async x => { const d = await loadData(); await breathe(); return new Paper({ input: x.input, pdf: x.pdf, data: d, res: audit(x.input, d, x.packs ? { packs: x.packs } : {}), name: x.name, fileHash: x.fileHash, bytes: x.bytes, when: x.when }); },
+  files: a => [{ name: a.res.result_id + '-report.pdf', data: reportPdf(a, journalRows(a.res)) }, { name: a.res.result_id + '-report.md', data: toMarkdown(a) }, { name: a.res.result_id + '-data.json', data: toJson(a) }],
+  open: a => { remember(a); open(a); }, back: () => { backTo = 'pa-batch'; close(); }
+});
 $('pa-run-text').addEventListener('click', async () => { if (busy) return; busy = true; $('pa-error').hidden = true; status('Running the twelve checks…', 70); try { const d = await loadData(), p = packsNow(); const a = await readText($('pa-text').value, p && [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))]); batch = [a]; remember(a); status(''); open(a); } catch (e) { if (!e.code) console.error(e); fail(e.code || 'other'); } finally { busy = false; } });
 async function sample() { if (busy) return; status('Opening the sample…', 5); try { const r = await fetch(BASE + 'sample-paper.pdf'); if (!r.ok) throw 0; await run([new File([await r.arrayBuffer()], 'sample-paper.pdf', { type: 'application/pdf' })], true); } catch { fail('load'); } }
 $('pa-sample').addEventListener('click', sample);
@@ -216,7 +224,7 @@ chips([['in-v0.2', 'India'], ['us-v0.2', 'United States'], ['uk-v0.2', 'United K
 loadData().then(d => chips(d.packs.filter(p => !/^global/.test(p.pack_id)).map(p => [p.pack_id, packName(p.pack_id)]).sort((a, b) => (b[1] === 'India') - (a[1] === 'India') || (a[1] < b[1] ? -1 : 1)))).catch(() => {});
 history();
 const m = decodeURIComponent(location.hash).match(/^#(PA-\d{4}-\d{4}-[0-9A-F]{8})(?:\/([A-Z]+(?:-[A-Z]+)*-\d+\.\d+))?$/);
-if (m) { try { window.history.replaceState(null, '', here()); } catch { /* not allowed here */ } want = { id: m[1], f: m[2] }; status(`This link is for result ${m[1]}${m[2] ? `, finding ${m[2]}` : ''}. Add the same paper to open it. Papers are not stored, so a link cannot carry one.`); fetch(BASE + 'sample-id.json').then(r => r.json()).then(j => { if (j.result_id === m[1]) sample(); }).catch(() => {}); }
+if (m) { try { window.history.replaceState(null, '', here()); } catch { /* not allowed here */ } want = { id: m[1], f: m[2] }; status(`This link is for result ${m[1]}${m[2] ? `, finding ${m[2]}` : ''}. Add the same paper to open it. PaperAudit has no copy, so a link cannot carry one.`); fetch(BASE + 'sample-id.json').then(r => r.json()).then(j => { if (j.result_id === m[1]) sample(); }).catch(() => {}); }
 root.dataset.ready = '1';
 // fetch the rules and the PDF reader early, so that the first audit also works without a connection
 if (!navigator.connection?.saveData) setTimeout(() => loadData().then(loadPdf).then(() => { root.dataset.offline = '1'; }).catch(() => {}), 600);

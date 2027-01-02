@@ -43,7 +43,7 @@
           <p class="pa-muted">Your file opens inside this page. No copy reaches us, and there is no server to keep one.</p>
         </div>
         <div class="pa-up">
-          <div class="pa-uptabs" role="group" aria-label="How to add a paper"><button type="button" class="on" aria-pressed="true" id="pa-tab-file">Open a PDF</button><button type="button" aria-pressed="false" id="pa-tab-text">Paste text</button></div>
+          <div class="pa-uptabs" role="group" aria-label="How to add a paper"><button type="button" class="on" aria-pressed="true" id="pa-tab-file">One paper</button><button type="button" aria-pressed="false" id="pa-tab-many">Several papers</button></div>
           <div class="pa-drop" id="pa-drop">
             <svg class="pa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>
             <p class="serif">Drop a paper here</p>
@@ -51,11 +51,14 @@
             <input type="file" id="pa-file" class="sr-only" accept="application/pdf,.pdf,.txt,text/plain" multiple tabindex="-1" aria-label="Choose papers to check">
             <button type="button" class="btn-primary" id="pa-choose">Choose a file</button>
           </div>
+          <div id="pa-many" hidden></div>
           <div class="pa-paste" id="pa-paste" hidden>
             <label class="pa-lab" for="pa-text">Paste the whole paper, with its reference list</label>
             <textarea id="pa-text" rows="8" spellcheck="false"></textarea>
             <button type="button" class="btn-primary" id="pa-run-text">Check this text</button>
           </div>
+          <p class="pb-paste" id="pa-pasteline"><button type="button" class="pa-link" id="pa-tab-text">PDF will not read? Paste its text</button></p>
+          <div class="pl" id="pa-live" hidden></div>
           <p class="pa-status" id="pa-status" role="status" aria-live="polite"></p>
           <progress class="pa-prog" id="pa-prog" max="100" value="0" hidden aria-label="Progress"></progress>
           <div class="pa-error" id="pa-error" role="alert" hidden></div>
