@@ -11,7 +11,7 @@ const ONE = [['wrong', 'The finding is wrong'], ['tier', 'Right, but too strong 
 const ANY = [['missed', 'It missed something'], ['broken', 'Something did not work'], ['idea', 'An idea or a request'], ['other', 'Something else']];
 const ASK = {
   wrong: ['Why is it wrong?', 'For example: the other three people are counted in the next sentence.'],
-  tier: ['What would be fairer?', 'For example: this is a question, not a hard defect.'],
+  tier: ['What would be fairer?', 'For example: this is a question, not a clear mismatch.'],
   page: ['What does the page show?', 'For example: the table on that page has two header rows.'],
   unclear: ['Which part is unclear?', 'For example: I do not know what this term means.'],
   missed: ['What should it have found?', 'Describe the kind of gap. You do not have to name the paper.'],

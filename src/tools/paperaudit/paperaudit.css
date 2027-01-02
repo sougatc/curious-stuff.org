@@ -30,11 +30,12 @@
 
 /* tooltip */
 .pa-tip { position: fixed; z-index: 90; width: min(320px, calc(100vw - 20px)); background: var(--bg-canvas); color: var(--ink-primary); border: 1px solid var(--ink-primary); box-shadow: 0 8px 28px rgba(0, 0, 0, .16); padding: 13px 15px; font: 400 .875rem/1.5 var(--font-sans); text-align: left; letter-spacing: 0; text-transform: none; white-space: normal; max-height: min(60vh, 420px); overflow: auto; }
+.pa-tip:not(.pin):not(.sheet) { pointer-events: none; }
 .pa-tip.few { width: max-content; max-width: min(260px, calc(100vw - 20px)); padding: 9px 12px; }
 .pa-tip strong { display: block; font-size: .9375rem; line-height: 1.35; margin-bottom: 4px; padding-right: 22px; } .pa-tip p { margin: 0; overflow-wrap: anywhere; }
 .pa-tr { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border-hairline); } .pa-tr b { display: block; font-weight: 600; font-size: .8125rem; color: var(--ink-secondary); } .pa-tr span { overflow-wrap: anywhere; }
 .pa-tip .pa-tmore { margin-top: 9px; font-size: .8125rem; color: var(--ink-secondary); }
-.pa .pa-tx { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; background: none; font-size: 1.25rem; line-height: 1; color: var(--ink-primary); }
+.pa .pa-tx { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 1.25rem; line-height: 1; color: var(--ink-primary); }
 @media (prefers-reduced-motion: no-preference) { .pa-tip { animation: pa-tipin .12s ease-out; } @keyframes pa-tipin { from { opacity: 0; } } }
 .pa-tip.sheet { border-width: 2px 0 0; max-width: none; left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-height: 70vh; padding: 18px 20px max(22px, env(safe-area-inset-bottom)); font-size: .95rem; }
 
@@ -136,3 +137,10 @@
 @media (max-width: 1180px) { .pa .pa-srcrow { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 0; } .pa-srcrow .pa-obs { flex: 1 1 100%; } .pa .pa-srcrow.pa-th { display: none; } }
 @media (max-width: 700px) { .pa-guide { grid-template-columns: minmax(0, 1fr); gap: 10px; } .pa-next button { flex: 1 1 100%; } .pa-tall { display: block; max-width: 340px; } .pa-tall p { margin: 4px 0 0; } .pa-wide { display: none; } .pa-facts b { overflow-wrap: break-word; }  }
 @media print { @page { margin: 14mm; } .pa-printall .pa-track i, .pa-printall .pa-track u { animation: none !important; } .pa-printing body * { visibility: hidden; } .pa-printing #pa-home, .pa-printing #pa-app { display: none !important; } .pa-printing .pa-printall, .pa-printing .pa-printall * { visibility: visible; } .pa-printing .pa-printall { display: block; position: absolute; left: 0; top: 0; width: 100%; font-size: 13px; } .pa-printall .pa-i, .pa-printall .pa-drawer .pa-link, .pa-printall #pa-lookup, .pa-printall .pa-ledger select, .pa-printall .pa-more, .pa-printall .pa-acts, .pa-printall .pa-tabs, .pa-printall button.btn-primary, .pa-printall button.btn-secondary, .pa-printall textarea { display: none !important; } .pa-printall .pa-panel, .pa-printall .pa-pair > div, .pa-printall .pa-row, .pa-printall .pa-check { break-inside: avoid; } .pa-printall .pa-row, .pa-printall h2 { break-after: avoid; } .pa-printall .pa-track i, .pa-printall .pa-track u, .pa-printall .pa-tier, .pa-printall .pa-matrix > div { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+/* a short message after saving or copying */
+.pa-toast { position: fixed; z-index: 95; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink-primary); color: var(--bg-canvas); padding: 12px 18px; font-size: .9375rem; max-width: calc(100vw - 32px); }
+.pa-ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pa .pa-skip { position: absolute; left: -9999px; } .pa .pa-skip:focus { position: static; display: inline-block; margin-bottom: 12px; }
+.pa-vb .mono { align-self: center; font-size: .8125rem; color: var(--ink-secondary); padding: 0 4px; white-space: nowrap; }
+@media (max-width: 900px) { .pa-side { position: sticky; top: var(--pa-stick, 0px); z-index: 40; background: var(--bg-canvas); mask-image: linear-gradient(to right, #000 calc(100% - 44px), rgba(0, 0, 0, .25)); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), rgba(0, 0, 0, .25)); } }

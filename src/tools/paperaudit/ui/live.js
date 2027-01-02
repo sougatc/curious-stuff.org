@@ -4,7 +4,7 @@ export const size = b => b < 1e6 ? `${num(Math.max(1, Math.round(b / 1e3)))} KB`
 export const secs = ms => ms < 950 ? 'under a second' : ms < 90e3 ? plural(Math.round(ms / 1e3), 'second') : plural(Math.round(ms / 6e4), 'minute');
 export const words = r => (r._x?.doc.mainText.match(/\S+/g) || []).length;
 // a warning shown beside a paper whose text came out badly: from the scan reader, or from the score of the text itself
-export const textWarning = (grade, parser) => grade && /^(?:fair|poor|unreadable)$/.test(grade.level) ? { label: grade.label, text: grade.text } : !grade && parser && !parser.tier_a_allowed ? { label: `Only partly read (${parser.confidence_pct}%).`, text: `${(parser.notes || []).join(' ')} Hard defects are held back as Tier B, so compare each finding with the page.`.trim() } : null;
+export const textWarning = (grade, parser) => grade && /^(?:fair|poor|unreadable)$/.test(grade.level) ? { label: grade.label, text: grade.text } : !grade && parser && !parser.tier_a_allowed ? { label: `Only partly read (${parser.confidence_pct}%).`, text: `${(parser.notes || []).join(' ')} Clear mismatches are held back as Tier B, so compare each finding with the page.`.trim() } : null;
 export const warnBox = w => w && h('p', { class: 'pl-warn' }, h('b', null, w.label), ' ', w.text);
 
 const STEPS = [['open', 'Open the file'], ['read', 'Read the pages'], ['check', 'Run the twelve checks'], ['done', 'Open the report']];

@@ -25,8 +25,8 @@ export function startTips(root) {
     box.style.setProperty('--at', Math.max(16, Math.min(lim - 16, mid)) + 'px');
   };
   const show = (el, pin) => {
-    const t = getTip(el.dataset.tip); if (!t || !el.isConnected) return; clearTimeout(timer); if (cur && cur !== el) cur.removeAttribute('aria-describedby');
-    cur = el; pinned = !!pin; el.setAttribute('aria-describedby', 'pa-tip'); const few = brief(el) && !pinned, rows = ROWS.filter(([k]) => t[k] && (few ? k === 'meaning' : pinned || k === 'meaning' || k === 'calc')), more = !pinned && !few && (t.sure || t.verify);
+    const t = getTip(el.dataset.tip); if (!t || !el.isConnected || el.getAttribute('aria-expanded') === 'true' && brief(el)) return; clearTimeout(timer); if (cur && cur !== el) cur.removeAttribute('aria-describedby');
+    cur = el; pinned = !!pin; el.setAttribute('aria-describedby', 'pa-tip'); const few = brief(el) && !pinned, rows = ROWS.filter(([k]) => t[k] && (few ? k === 'meaning' : pinned || k === 'meaning' || k === 'calc')), more = !pinned && !few && (t.sure || t.verify) && (isInfo(el) || el.tabIndex === 0) && !el.closest('button:not(.pa-i),a,summary');
     fill(box, h('strong', null, t.title), t.text && h('p', null, t.text), rows.map(([k, l]) => k === 'meaning' ? h('p', null, t[k]) : h('div', { class: 'pa-tr' }, h('b', null, l), h('span', null, t[k]))), more && h('p', { class: 'pa-tmore' }, 'Click for how sure we are and how to check'), pinned && h('button', { type: 'button', class: 'pa-tx', 'aria-label': 'Close this note', on: { click: () => { const c = cur; hide(); c?.focus?.({ preventScroll: true }); } } }, '×'));
     (el.closest('dialog') || root).append(box); box.style.cssText = ''; box.hidden = false; box.classList.toggle('sheet', sheet()); box.classList.toggle('pin', pinned); box.classList.toggle('few', few);
     if (!sheet()) place(el);
@@ -34,7 +34,7 @@ export function startTips(root) {
   const hide = () => { clearTimeout(timer); if (!cur) return; cur.removeAttribute('aria-describedby'); cur = null; pinned = false; box.hidden = true; };
   const of = e => e.target.closest?.('[data-tip]');
   root.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return; last = [e.clientX, e.clientY]; if (pinned || box.contains(e.target)) { clearTimeout(timer); return; }
+    if (e.pointerType === 'touch') return; last = [e.clientX, e.clientY]; if (pinned) { clearTimeout(timer); return; }
     const el = of(e); if (muted && el !== muted) muted = null;
     if (el === cur && cur) { clearTimeout(timer); return; }
     clearTimeout(timer); if (cur) { timer = setTimeout(() => { hide(); if (el && el !== muted) timer = setTimeout(() => show(el), REST); }, 140); return; }

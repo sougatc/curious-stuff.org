@@ -26,6 +26,10 @@ const markup = source
   import '../../../tools/paperaudit/paperaudit.js';
   import '../../../tools/paperaudit/home.js';
 
+  // The site header stays at the top of the screen, so the report's own section strip sits just below it.
+  const header = document.querySelector<HTMLElement>('.site-header'), tool = document.getElementById('paperaudit');
+  if (header && tool) new ResizeObserver(() => tool.style.setProperty('--pa-stick', `${header.offsetHeight}px`)).observe(header);
+
   // Google Analytics can record the full address of a clicked outside link. Here that address may be a paper's DOI or the
   // text of a feedback message, so the link is opened by this script, and its address is hidden while the click is handled.
   const openPrivately = (e: MouseEvent) => {
@@ -41,3 +45,7 @@ const markup = source
   addEventListener('click', openPrivately, true);
   addEventListener('auxclick', openPrivately, true);
 </script>
+<style is:global>
+  /* Below the site header (z-index 40), so the open phone menu covers the strip. */
+  @media (max-width: 900px) { #paperaudit .pa-side { z-index: 30; } }
+</style>

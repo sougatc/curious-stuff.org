@@ -2,15 +2,15 @@
 import { reportButton, feedbackLink } from './feedback.js';
 import { h, s, info, num, big, plural, pageList, ext, short } from './dom.js';
 import { RULES } from '../engine/audit.js';
-export const TIER_NAME = { A: 'Hard defect', B: 'Transparency gap', C: 'Review prompt' };
+export const TIER_NAME = { A: 'Clear mismatch', B: 'Missing detail', C: 'Question to consider' };
 export const tier = t => h('span', { class: `pa-tier t${t}`, tip: 'tier' + t }, 'Tier ' + t);
-export const BASIS = { deterministic: 'Exact', schema_match: 'Pack match', review_prompt: 'Prompt', needs_check: 'Needs a check', parser_degraded: 'Held back', live_record: 'DOI record' };
+export const BASIS = { deterministic: 'Exact', schema_match: 'Pack match', review_prompt: 'Wording', needs_check: 'Needs a check', parser_degraded: 'Held back', live_record: 'DOI record' };
 export const ruleTip = (id, verify) => { const r = RULES[id]; return { title: `${id}: ${r.title}`, meaning: r.meaning, calc: r.calculation, sure: r.accuracy_and_limits, verify }; };
 export const panel = (title, tip, ...kids) => h('section', { class: 'pa-panel' }, h('div', { class: 'pa-ph' }, h('h2', { class: 'serif' }, title), tip && info(tip, title.toLowerCase())), ...kids);
 export const heads = list => list.map(([x, tip]) => h('span', null, h('span', { class: 'pa-ht', tip }, x)));
 export const none = t => h('p', { class: 'pa-none' }, t);
 export const fkey = f => `${f.rule_id}|${(f.snippet_verbatim || f.observed_gap).slice(0, 70)}`;
-export const pageBtn = (app, page, quote, label) => page == null ? h('span', { class: 'pa-loc' }, '') : h('button', { type: 'button', class: 'pa-link mono', on: { click: () => app.openPage(page, quote) }, tip: label ? 'seePage' : null, 'aria-label': label ? `${label}, page ${app.lab(page)}` : `Open page ${app.lab(page)}` }, label || 'p. ' + app.lab(page));
+export const pageBtn = (app, page, quote, label) => page == null ? h('span', { class: 'pa-loc' }, '') : h('button', { type: 'button', class: 'pa-link mono', on: { click: () => app.openPage(page, quote) }, tip: label ? 'seePage' : null, 'aria-label': label ? `${label}, page ${app.lab(page)}` : `p. ${app.lab(page)}, open this page` }, label || 'p. ' + app.lab(page));
 
 export function findings(app, list, { tabs = true, title = 'Findings', tip = 'findings', empty = 'The rules found nothing to raise here. That is not a certificate; it only means these checks did not fire.' } = {}) {
   let mode = 'all'; const wrap = h('section', { class: 'pa-ledger' });

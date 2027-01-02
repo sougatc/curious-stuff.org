@@ -1,16 +1,16 @@
-// PaperAudit landing page: the page you can audit by dragging, the four-step walkthrough and the two buttons. The tool itself is in paperaudit.js.
+// PaperAudit landing page: the page you can check by dragging, the four-step walkthrough and the two buttons. The tool itself is in paperaudit.js.
 import { feedbackLink } from './ui/feedback.js';
 const $ = id => document.getElementById(id), home = $('pa-home'), root = $('paperaudit');
 const still = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- drag to audit the page ----------
+// ---------- drag to check the page ----------
 const NOTES = [
-  ['Tier A, hard defect.', 'The three groups make 95.8%, not 100%. Two of the 48 people are missing.'],
-  ['Tier A, hard defect.', 'The six cities add up to 43 students. The sample is 48.'],
-  ['Tier A, hard defect.', 'These figures give p = 0.162, not .03. Most studies ask for less than 0.05, so this could easily be chance.'],
-  ['Tier A, hard defect.', '31 out of 48 is 64.6%, not 72%.'],
+  ['Tier A, clear mismatch.', 'The three groups make 95.8%, not 100%. Two of the 48 people are missing.'],
+  ['Tier A, clear mismatch.', 'The six cities add up to 43 students. The sample is 48.'],
+  ['Tier A, clear mismatch.', 'These figures give p = 0.162, not .03. Most studies ask for less than 0.05, so this could easily be chance.'],
+  ['Tier A, clear mismatch.', '31 out of 48 is 64.6%, not 72%.'],
   ['Tier C, a question for you.', 'A survey can show a link. Can this one show a cause?'],
-  ['Tier A, hard defect.', 'No Lindqvist appears in the reference list.']
+  ['Tier A, clear mismatch.', 'No Lindqvist appears in the reference list.']
 ];
 const range = $('ph-range'), page = $('ph-page');
 if (range && page) {

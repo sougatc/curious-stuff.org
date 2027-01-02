@@ -262,6 +262,9 @@ export function buildDocument(input) {
 }
 
 function front(doc, rawFront, rawAll, isPdf, firstBig) {
+  // the reference list is about other works: nothing in it may be read as this paper's own journal, DOI or year
+  const rs = doc.refSection, listed = rs ? rs.paras.map(p => p.text).join(' ').toLowerCase().replace(/\s+/g, '') : '', full = rawFront;
+  if (rs?.title && rs.title.length > 3) { const i = rawFront.split('\n').findIndex(t => t.replace(/^[#\s\d.]+/, '').trim().toLowerCase() === rs.title.replace(/^[#\s\d.]+/, '').trim().toLowerCase()); if (i > 0) rawFront = rawFront.split('\n').slice(0, i).join('\n'); }
   const { lines } = doc, one = lines.filter(l => l.page === doc.firstPage || !isPdf);
   let title = '';
   if (isPdf) {
@@ -277,11 +280,12 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   const stop = lines.findIndex(l => l.i > doc.titleEnd && ((l.head && l.head !== 'other') || (l.head && l.i > doc.titleEnd + 12) || RUNIN.some(([, re]) => re.test(l.t))));
   const between = lines.slice(doc.titleEnd + 1, stop > 0 ? Math.min(stop, doc.titleEnd + 26) : doc.titleEnd + 8);
   const INST = /\b(?:universit|institut|college|school|department|dept|centre|center|faculty|academy|laborator|email|e-mail|@|https?:|received|accepted|published|volume|vol\.|(?:issue|journal|abstract|corresponding|orcid|keywords|doi|working paper|draft|version|invented|sample(?! author)|editors?|article)\b)/i;
-  const NAME = /^(?:(?:Dr|Prof|Mr|Ms|Mrs)\.?\s+)?[A-Z\u00c0-\u00de][\p{L}'.-]*(?:\s+(?:(?:de|van|von|der|den|di|da|la|bin|ibn|al|el|dos|del)\s+)*[A-Z\u00c0-\u00de][\p{L}'.-]*){1,4}$/u;
+  const NAME = /^(?:(?:Dr|Prof|Mr|Ms|Mrs)\.?\s+)?[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019.-]*(?:\s+(?:(?:de|van|von|der|den|di|da|la|bin|ibn|al|el|dos|del)\s+)*[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019.-]*){1,4}$/u;
+  const INST2 = /विश्वविद्यालय|संस्थान|महाविद्यालय|विभाग|सारांश|ανεπιστ|τμήμα/i; // university, institute, department, abstract in Hindi and Greek
   const names = [];
   const join2 = []; for (const l of between) { const q = join2[join2.length - 1]; if (q && /(?:,|\band|&|\band \p{Lu}\p{L}+|, \p{Lu}\p{L}+)$/u.test(q.t) && !INST.test(l.t) && /^\p{Lu}/u.test(l.t) && l.t.length < 80) q.t += ' ' + l.t; else join2.push({ t: l.t }); }
   for (const l of join2) {
-    if (INST.test(l.t) || l.t.length > 220) { if (names.length) break; continue; }
+    if (INST.test(l.t) || INST2.test(l.t) || l.t.length > 220) { if (names.length) break; continue; }
     const parts = l.t.replace(/^by\s+/i, '').replace(/\[\^[^\]]*\]/g, ' ').replace(/\s\*\s*(?=,|$)/g, '').replace(/(\p{Ll})[\d*\u2020\u2021,]+(?=\s|,|$)/gu, '$1,').replace(/[*\u2020\u2021\u00a7\d]/g, ' ').split(/\s*(?:,|;|&|\band\b|\u00b7|\||\u2022)\s*/).map(s => s.trim()).filter(Boolean);
     const ok = parts.filter(s => NAME.test(s));
     if (ok.length && ok.length >= parts.length * 0.6) names.push(...ok); else if (names.length) break;
@@ -298,10 +302,10 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
   const wrapped = sp && /\n/.test(sp[0]); // a line break is layout, not a printing error
   doc.doiPrinted = wrapped ? sp[0].replace(/\s/g, '') : sp ? sp[0] : d ? d[0].replace(/[.)\]]+$/, '') : null;
   doc.doi = doc.doiPrinted ? doc.doiPrinted.replace(/\s/g, '').replace(/[.)\]]+$/, '').toLowerCase() : null;
-  const ys = [...rawFront.slice(0, 4000).matchAll(/(?:\u00a9|\(c\)|copyright|published(?: online)?|accepted|received|vol(?:ume|\.)?|issue|,|\(|\/)[^\n]{0,40}?\b(19[5-9]\d|20[0-4]\d)\b/gi)].map(m => Number(m[1]));
+  const ys = [...full.slice(0, 4000).matchAll(/(?:\u00a9|\(c\)|copyright|published(?: online)?|accepted|received|vol(?:ume|\.)?|issue|,|\(|\/)[^\n]{0,40}?\b(19[5-9]\d|20[0-4]\d)\b/gi)].map(m => Number(m[1]));
   const refYears = [...(doc.refSection?.paras.map(p => p.text).join(' ') || '').matchAll(/\b(19[5-9]\d|20[0-4]\d)\b/g)].map(m => Number(m[1]));
   doc.year = ys.length ? Math.max(...ys) : refYears.length ? Math.max(...refYears) : null;
-  const jl = rawFront.split('\n').find(l => /\b(?:journal|quarterly|review|studies|bulletin|proceedings|annals|economic and political weekly|working paper)\b/i.test(l) && l.length < 130 && !/^\(|^[a-z]|\(e\.g\.|et al|[a-z] \d{4}[,;)]/.test(l.trim()) && !doc.title.includes(l) && /\b(?:vol|no\.|\d{1,3}\s*\(|issn|\d{4})/i.test(l));
+  const jl = rawFront.split('\n').find(l => /\b(?:journal|quarterly|review|studies|bulletin|proceedings|annals|economic and political weekly|working paper)\b/i.test(l) && l.length < 130 && !/^\(|^[a-z]|\(e\.g\.|et al|[a-z] \d{4}[,;)]/.test(l.trim()) && !doc.title.includes(l) && /\b(?:vol|no\.|\d{1,3}\s*\(|issn|\d{4})/i.test(l) && !/^(?:\[?\d+[\].]\s*)?\p{Lu}[\p{L}'\u2019-]+(?: [\p{Lu}][\p{L}'\u2019-]+)?, (?:\p{Lu}\.|\p{Lu}\p{Ll}+).*\(?\d{4}/u.test(l.trim()));
   doc.journal = jl ? jl.replace(/\s+/g, ' ').trim().slice(0, 130) : null;
   const kw = doc.paras.find(p => p.cat === 'keywords');
   doc.keywords = kw ? kw.text.split(/\s*[;,|\u00b7\u2022]\s*/).map(s => s.replace(/\.$/, '').trim()).filter(s => s.length > 2 && s.length < 60).slice(0, 15) : [];
