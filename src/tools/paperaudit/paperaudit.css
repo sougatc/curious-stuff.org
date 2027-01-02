@@ -145,3 +145,9 @@
 .pa-vb .mono { align-self: center; font-size: .8125rem; color: var(--ink-secondary); padding: 0 4px; white-space: nowrap; }
 @media (max-width: 900px) { .pa-side { position: sticky; top: var(--pa-stick, 0px); z-index: 40; background: var(--bg-canvas); mask-image: linear-gradient(to right, #000 calc(100% - 44px), rgba(0, 0, 0, .25)); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), rgba(0, 0, 0, .25)); } }
 @media (max-width: 900px) { .pa-toast { bottom: 72px; } }
+
+/* needs a person to check: a dashed edge, so it does not look like a finding */
+.pa-man { border: 1px dashed var(--border-strong); padding: 16px 20px; } .pa-man > .pa-plain { font-size: 1rem; margin-bottom: 8px; } .pa-toman { margin: -6px 0 18px; font-size: .95rem; }
+.pa-mang { border-top: 1px solid var(--border-hairline); font-size: .95rem; } .pa-mang > summary { display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 48px; cursor: pointer; list-style: none; } .pa-mang > summary::-webkit-details-marker { display: none; } .pa-mang > summary b { flex: 1; font-weight: 600; } .pa-mang > summary::after { content: "+"; font: 400 1.25rem/1 var(--font-mono); width: 14px; text-align: right; } .pa-mang[open] > summary::after { content: "\2212"; }
+.pa-mang p { margin: 0 0 10px; max-width: 46rem; } .pa-mang ul { list-style: none; padding: 0; margin: 0 0 10px; } .pa-mang li { border-top: 1px solid var(--border-hairline); padding: 9px 0; overflow-wrap: anywhere; } .pa-mang li .serif { font-size: 1.0625rem; } .pa-mang li .pa-link { margin-left: 6px; }
+@media (max-width: 620px) { .pa-man { padding: 14px; } }

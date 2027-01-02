@@ -73,3 +73,5 @@
 @media (max-width: 599px) { .ph-jcols { grid-template-columns: minmax(0, 1fr); } .ph-jcols > div { padding: 18px; } .ph-jcols > div + div { border-left: 0; border-top: 1px solid var(--border-strong); } .ph-note { min-height: 4.6em; } }
 @media (prefers-reduced-motion: reduce) { .ph-m { transition: none !important; } }
 html[data-motion="off"] .ph-m { transition: none !important; }
+
+.ph-faq details ul { margin: 0 0 12px; padding-left: 20px; list-style: disc; max-width: 62ch; } .ph-faq details li { padding: 3px 0; }

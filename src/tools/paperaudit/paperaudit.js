@@ -212,6 +212,7 @@ function printAll(a) {
   hideTip(); const all = h('div', { class: 'pa-printall' }), keep = new Set(a.open); a.open = new Set(a.res.findings.map(f => f.id));
   all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), ...Object.values(PAGES).map(f => f(a)));
   for (const l of [...all.querySelectorAll('.pa-ledger')].slice(1)) l.remove(); // each finding once
+  for (const d of all.querySelectorAll('.pa-mang')) d.open = true;
   a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const de = document.documentElement, was = de.dataset.theme; if (was === 'dark') de.dataset.theme = 'light'; const end = () => { all.remove(); if (was) de.dataset.theme = was; document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); try { const c = new CSSStyleSheet(); c.replaceSync(`@page { @bottom-left { content: "PaperAudit | ${a.res.result_id}"; font: 9pt sans-serif; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt sans-serif; } }`); document.adoptedStyleSheets = [...document.adoptedStyleSheets, c]; addEventListener('afterprint', () => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(x => x !== c); }, { once: true }); } catch { /* an older browser prints without them */ }
   return end;
 }
