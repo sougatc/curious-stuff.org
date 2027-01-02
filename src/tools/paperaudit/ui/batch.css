@@ -14,3 +14,4 @@
 .pa .pl .pl-bar { width: 100%; margin: 0 0 12px; } .pl-warn { border: 1px solid var(--border-strong); border-left-width: 5px; padding: 8px 12px; margin: 0 0 12px; font-size: .9rem; } .pb-row .pl-warn { margin: 8px 0 2px; font-size: .875rem; } .pl-line { font-size: .9rem; color: var(--ink-secondary); border-bottom: 1px solid var(--border-hairline); padding-bottom: 12px; margin-bottom: 16px; overflow-wrap: anywhere; } .pl-line b { color: var(--ink-primary); font-weight: 600; }
 .pb-now { font-size: .9rem; margin-bottom: 8px; }
 .pa-tb:has(.pb-nav) .pa-when, .pa-tb:has(.pb-nav) .pa-lock { display: none; } .pa-tb .btn-secondary { white-space: nowrap; }
+.pl-read { margin-bottom: 16px; } .pl-read > p:last-child:not(.pl-warn) { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }

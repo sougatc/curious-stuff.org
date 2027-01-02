@@ -1,5 +1,5 @@
 // The journal card: what the paper prints, then what open records add when the reader asks. Context only; it never raises a finding.
-import { h, fill, info, ext, num } from './dom.js';
+import { h, fill, info, ext, num, short } from './dom.js';
 import { readJournal, lookupJournal, journalRows, makeTable, issnOk, nameKey } from '../journal/journal.js';
 const mem = new WeakMap(); let table = null, loading = null;
 const loadTable = base => (loading ||= fetch(new URL('journals.json', new URL(base.replace(/\/?$/, '/'), document.baseURI))).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(j => (table = makeTable(j))).catch(() => { loading = null; return null; }));
@@ -68,7 +68,7 @@ export function mountJournal(el, res, { base = 'data/', fetchImpl } = {}) {
     st.el?.dispatchEvent(new CustomEvent('pj-change', { bubbles: true }));
   };
   // whichever copy of the card is on screen gets the redraw, and keyboard focus stays on the button
-  st.el = el; st.redraw = () => { const had = el.contains(document.activeElement); say.textContent = st.say || ''; draw(); if (had) el.querySelector('.pj-act button')?.focus({ preventScroll: true }); };
+  st.el = el; st.redraw = () => { const had = el.contains(document.activeElement); say.textContent = st.say || ''; draw(); st.name?.(); if (had) el.querySelector('.pj-act button')?.focus({ preventScroll: true }); };
   draw();
   // the 400 KB ranking table is fetched only when the card is about to be seen and the paper names a journal it could match
   if (!table && worth(st.facts) && typeof IntersectionObserver === 'function') { const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); loadTable(base).then(t => { if (t && st.el === el) st.redraw(); }); }, { rootMargin: '200px' }); io.observe(el); }
@@ -76,6 +76,13 @@ export function mountJournal(el, res, { base = 'data/', fetchImpl } = {}) {
 const worth = f => !/^10\.5555\//.test(f.doi || '') && !!(f.name || f.issn?.length); // 10.5555 is the prefix for invented test papers
 // Await this before writing a report, so the quartile is in it even if the reader never scrolled to the card.
 export async function journalReady(res, base = 'data/') { const st = stateOf(res); if (st && !table && (worth(st.facts) || st.rec)) await loadTable(base); }
+// The journal's name for the line under the title, with a link down to the card. It only scrolls; nothing is sent until the card's own button is pressed.
+export function journalLink(res) {
+  const st = stateOf(res); if (!st) return null;
+  const el = h('span', { class: 'pj-line' }), go = () => { const c = document.getElementById('pa-journal'); if (!c) return; c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (c.querySelector('.pj-in') || c.querySelector('.pj-act button'))?.focus({ preventScroll: true }); };
+  st.name = () => { const r = journalRows(st.facts, st.rec, table).find(x => x.key === 'name'), had = el.contains(document.activeElement); fill(el, r.state !== 'none' && short(r.value, matchMedia('(max-width: 620px)').matches ? 34 : 60) + ' \u00b7 ', h('button', { type: 'button', class: 'pj-jump', on: { click: go } }, st.rec ? 'Journal details \u2193' : 'Look up this journal \u2193')); if (had) el.querySelector('button').focus({ preventScroll: true }); };
+  st.name(); return el;
+}
 // For the report and the data file: [label, value, source] rows, plus when the records were read.
 export function journalForReport(res) {
   const st = stateOf(res); if (!st) return null;

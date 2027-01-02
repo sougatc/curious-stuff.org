@@ -64,9 +64,9 @@ export async function readScan(source, o = {}) {
         const w = new Worker1(base + 'ocr/'); team.push(w); await w.ask({ type: 'start', wasm: f.wasm, det: f.det, rec: f.rec, chars: f.chars });
         while (next < todo.length) {
           check(); const i = todo[next++], pic = await paint(i); check();
-          const r = await w.ask({ type: 'page', id: i, gray: pic.g.buffer, w: pic.w, h: pic.h, width: pic.width, height: pic.height, turnable: true }, [pic.g.buffer], m => { if (m.type === 'look' && !grade && m.look.probe) grade = make(Math.min(1, (1 - m.look.probe) * 5), m.look, { early: true }); say('read', m.type === 'line' && m.n ? `Reading page ${i + 1} of ${total}, line ${m.i + 1} of ${m.n}` : `Reading page ${i + 1} of ${total}`); });
+          const r = await w.ask({ type: 'page', id: i, gray: pic.g.buffer, w: pic.w, h: pic.h, width: pic.width, height: pic.height, turnable: true }, [pic.g.buffer], m => { if (m.type === 'look' && !grade && m.look.probe) grade = make(Math.min(1, (1 - m.look.probe) * 5), m.look, { early: true }); say('read', total > 1 ? `${done} of ${total} pages read` : m.type === 'line' && m.n ? `Reading line ${m.i + 1} of ${m.n}` : 'Reading the page'); });
           const q = pageLines(r.items, r.width, r.height, i + 1); pages[i] = { n: i + 1, lines: q.lines, columns: q.columns, width: r.width, height: r.height, ocr: { turned: r.turned, words: r.words, unsure: r.low, grade: r.words ? make(r.low / r.words, r.stat) : null } };
-          stats.push({ n: i + 1, words: r.words, low: r.low, stat: r.stat }); done++; grade = whole(stats); say('read', `Read page ${i + 1} of ${total}`);
+          stats.push({ n: i + 1, words: r.words, low: r.low, stat: r.stat }); done++; grade = whole(stats); say('read', `${done} of ${total} ${total > 1 ? 'pages' : 'page'} read`);
         }
       };
       await Promise.all(Array.from({ length: Math.min(crew(), todo.length) }, run));
@@ -77,4 +77,12 @@ export async function readScan(source, o = {}) {
     if (!pages.some(p => p.lines.length)) throw bad('no_text'); return input;
   } catch (e) { if (pdf) pdf.destroy?.(); if (signal?.aborted) throw bad('abort'); throw e.code && typeof e.code === 'string' ? e : bad('ocr', String(e?.message || e)); }
   finally { signal?.removeEventListener('abort', stop); stop(); }
+}
+
+// Reads single pictures, such as a chart cut from a page. const r = await openReader(vendor); await r.read(canvas) gives { items, grade }; r.close() gives the memory back.
+// Words lying on their side in an upright picture are not found: read a turned copy for those.
+export async function openReader(vendor, o = {}) {
+  const base = new URL(vendor.replace(/\/?$/, '/'), document.baseURI).href, f = await load(base + 'ocr/', o.onLoad || (() => {}), o.signal), w = new Worker1(base + 'ocr/'); await w.ask({ type: 'start', wasm: f.wasm, det: f.det, rec: f.rec, chars: f.chars }); let line = Promise.resolve();
+  const one = async c => { const g = toGray(c.getContext('2d'), c.width, c.height), r = await w.ask({ type: 'page', id: 0, gray: g.buffer, w: c.width, h: c.height, width: c.width, height: c.height }, [g.buffer]); return { items: r.items, width: r.width, height: r.height, turned: r.turned, grade: r.words ? make(r.low / r.words, r.stat) : null }; };
+  return { read: c => line = line.catch(() => {}).then(() => one(c)), close: () => w.stop() };
 }

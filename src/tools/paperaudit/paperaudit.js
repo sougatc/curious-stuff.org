@@ -13,14 +13,15 @@ import { feedbackLink } from './ui/feedback.js';
 import { mountJournal, journalReady } from './ui/journal.js';
 import { mountBatch, dropped } from './ui/batch.js';
 import { livePanel, sessionLine, textWarning, warnBox } from './ui/live.js';
-const readScan = null; // the scan reader goes here: readScan(file, { signal, onProgress(page, total, info) })
+import { scanReader, isImage, ERRORS, correctText, canCorrect } from './ui/scan.js';
+import { grade } from './ocr/grade.js';
 
 const root = document.getElementById('paperaudit'), $ = id => document.getElementById(id);
 const url = (a, d) => new URL(root.dataset[a] || d, document.baseURI).href.replace(/\/?$/, '/');
 const BASE = url('base', 'data/'), VENDOR = url('vendor', 'vendor/');
 const PAGES = { overview, data: dataTab, rep, fund, refs, source, words, reach, report };
 const ERR = {
-  no_text: ['This PDF has little or no text to read', 'It may be a scan: pictures of pages, not words. Run text recognition (OCR) on it, or paste the text. We have not checked anything, so this is not a clean result.'],
+  no_text: ['This PDF has little or no text to read', 'You can paste the text instead. We have not checked anything, so this is not a clean result.'],
   password: ['This PDF is locked', 'Open it with its password, save a copy without one, and try again. Nothing was checked.'],
   corrupt: ['This file could not be opened', 'It is damaged or is not a PDF. Download it again and retry. Nothing was checked.'],
   empty: ['There is not enough text here', 'Add the whole paper, with its reference list. Nothing was checked.'],
@@ -102,20 +103,22 @@ async function readText(text, packs) { const d = await loadData(), input = textT
 // ---------- upload page ----------
 let cur = null, batch = [], auto = true, busy = false; const chosen = new Set();
 const packsNow = () => auto ? null : [...chosen];
-const live = livePanel($('pa-live'));
-async function run(files, sample) {
+Object.assign(ERR, ERRORS); const readScan = scanReader(VENDOR), live = livePanel($('pa-live'));
+// a paper read from a scan can be corrected by the reader and checked again
+function correctable(a) { if (canCorrect(a)) a.correct = () => correctText({ input: a.input, pdf: a.pdf, file: a.file, label: a.lab, onSave: async next => { await breathe(); const n = correctable(new Paper({ input: next, pdf: a.pdf, file: a.file, grade: a.grade, data: a.data, res: audit(next, a.data, { packs: a.res.packs.active }), name: a.name, fileHash: a.fileHash, bytes: a.bytes, when: Date.now(), sample: a.sample })); batch = [n]; remember(n); open(n); } }); return a; }
+async function run(files, sample, again) {
   if (files.length > 1) { mode('many'); many.add(files); return; } if (busy || !files.length) return;
   busy = true; $('pa-error').hidden = true; batch = []; status(''); const f = files[0], ctl = new AbortController(), halt = () => { if (ctl.signal.aborted) throw Object.assign(new Error(), { code: 'abort' }); };
   live.start(f, () => ctl.abort()); $('pa-live').scrollIntoView({ block: 'nearest' });
   try {
     const d = await loadData(), p = packsNow(), packs = p && [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))]; let a;
-    try { a = await readFile(f, { sample, packs, onProgress: (x, y) => { halt(); live.page(x, y); }, onCheck: () => { halt(); live.check(); } }); }
+    try { if (again || isImage(f)) throw Object.assign(new Error(), { code: 'no_text' }); a = await readFile(f, { sample, packs, onProgress: (x, y) => { halt(); live.page(x, y); }, onCheck: () => { halt(); live.check(); } }); a.grade = a.pdf ? grade(a.input) : null; if (a.grade?.oldText) a.reread = () => { close(); run([f], sample, true); }; }
     catch (e) { // a scan: read it with text recognition, if that is available
-      if (e.code !== 'no_text' || !readScan) throw e;
-      const input = await readScan(f, { signal: ctl.signal, onProgress: (x, y, i) => live.scan(x, y, i) }); halt(); live.check(); await breathe();
-      const bytes = new Uint8Array(await f.arrayBuffer()); a = new Paper({ input, pdf: null, data: d, res: audit(input, d, packs ? { packs } : {}), name: f.name, fileHash: sha256Bytes(bytes), bytes: bytes.length, when: Date.now(), sample: !!sample });
+      if (e.code !== 'no_text') throw e;
+      const { input, pdf, grade: g } = await readScan(f, { signal: ctl.signal, all: !!again, onProgress: (x, y, i) => live.scan(x, y, i) }); halt(); live.check(); await breathe();
+      const bytes = new Uint8Array(await f.arrayBuffer()); a = new Paper({ input, pdf, file: f, grade: g, data: d, res: audit(input, d, packs ? { packs } : {}), name: f.name, fileHash: sha256Bytes(bytes), bytes: bytes.length, when: Date.now(), sample: !!sample });
     }
-    halt(); a.session = live.end(a); batch = [a]; if (!sample) remember(a); open(a);
+    halt(); a.session = live.end(a); batch = [a]; correctable(a); if (!sample) remember(a); open(a);
   } catch (e) { const c = e.code || 'other'; if (!e.code) console.error(e); if (ctl.signal.aborted || c === 'abort') { live.hide(); status('Stopped. Nothing was checked.'); } else { live.fail(c); fail(c); } } finally { busy = false; }
 }
 const bits = (a, b) => { let d = 0; for (let v = BigInt('0x' + a) ^ BigInt('0x' + b); v; v >>= 1n) if (v & 1n) d++; return d; };
@@ -217,7 +220,7 @@ const mode = t => { for (const [b, on] of [[$('pa-tab-file'), t === 'one'], [$('
 $('pa-tab-file').addEventListener('click', () => mode('one')); $('pa-tab-many').addEventListener('click', () => mode('many')); $('pa-tab-text').addEventListener('click', () => mode('text'));
 // several papers: ui/batch.js does the work in background workers and hands a finished paper back here to be shown
 const many = mountBatch({
-  into: $('pa-many'), out: $('pa-batch'), base: BASE, vendor: VENDOR, errors: ERR, loadPdf, save, readScan,
+  into: $('pa-many'), out: $('pa-batch'), base: BASE, vendor: VENDOR, errors: ERR, loadPdf, save, readScan, isImage,
   packs: async () => { const d = await loadData().catch(() => null), p = packsNow(); return p && d ? [...p, ...d.packs.map(x => x.pack_id).filter(x => /^global/.test(x))] : null; },
   makePaper: async x => { const d = await loadData(); await breathe(); return new Paper({ input: x.input, pdf: x.pdf, data: d, res: audit(x.input, d, x.packs ? { packs: x.packs } : {}), name: x.name, fileHash: x.fileHash, bytes: x.bytes, when: x.when }); },
   files: async a => { await journalReady(a.res, BASE).catch(() => {}); return [{ name: a.res.result_id + '-report.pdf', data: reportPdf(a, journalRows(a.res)) }, { name: a.res.result_id + '-report.md', data: toMarkdown(a) }, { name: a.res.result_id + '-data.json', data: toJson(a) }]; },

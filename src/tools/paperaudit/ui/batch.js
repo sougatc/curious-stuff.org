@@ -5,6 +5,7 @@ import { RULES, sha256Bytes } from '../engine/audit.js';
 import { store } from './batch-store.js';
 import { reader, summary, pack, unpack } from './batch-job.js';
 import { zip } from './zip.js';
+import { correctText, canCorrect } from './scan.js';
 import { size, secs, textWarning, warnBox } from './live.js';
 
 export const MAX = 100;
@@ -22,13 +23,15 @@ export function lanes(n = navigator) {
   return phone ? (cores >= 6 && mem >= 4 ? 2 : 1) : Math.max(1, Math.min(4, cores - 1, Math.floor(mem / 1.5)));
 }
 
-// readScan(file, { onProgress, signal }) is optional: scans wait until the ordinary papers are finished, then run one at a time.
+// readScan(file, { onProgress, signal, all }) is optional and gives { input, pdf, grade }: scans wait until the ordinary papers are finished, then run one at a time.
 // o: { into, out, base, vendor, errors, packs(), loadPdf(), makePaper(x), files(paper), open(paper), back(), save(name, blob) }
 export function mountBatch(o) {
   const items = [], pool = new Set(), W = { base: o.base, vendor: o.vendor }; let paused = false, failed = false, seq = 0, cur = null, token = 0, tick = 0, wake = null, sort = 'added', local = null, zipping = false, packs = null;
   const why = c => MORE[c] || o.errors[c] || o.errors.other, has = s => items.filter(i => i.state === s), live = () => items.some(i => /^(?:run|wait|scan)$/.test(i.state));
 
   // ---------- queue ----------
+  // pictures, and papers the reader wants read again, go straight to the scan line
+  const lane = it => o.readScan && (it.all || o.isImage?.(it.file)) ? 'scan' : 'wait';
   async function add(files) {
     files = [...files]; if (!files.length) return;
     const room = MAX - items.length, over = files.length - room; note(over > 0 ? `${plural(MAX, 'paper')} is the most for one batch, so ${plural(over, 'file was', 'files were')} left out.` : '');
@@ -36,7 +39,7 @@ export function mountBatch(o) {
     for (const f of files.slice(0, Math.max(0, room))) {
       let it = items.find(i => i.state === 'fail' && /^(?:lost|gone)$/.test(i.code) && i.name === f.name);
       if (!it) { it = { id: crypto.randomUUID?.() || String(Math.random()), n: ++seq, name: f.name }; items.push(it); }
-      Object.assign(it, { file: f, size: f.size, state: 'wait', code: null, tries: 0, packs, pct: 0 }); keep(it);
+      Object.assign(it, { file: f, size: f.size, code: null, tries: 0, packs, pct: 0, all: false, grade: null, scanned: false }); it.state = lane(it); keep(it);
     }
     paused = false; mark(); draw(); out.scrollIntoView({ block: 'start' }); out.querySelector('h2')?.focus({ preventScroll: true }); next();
   }
@@ -70,19 +73,22 @@ export function mountBatch(o) {
   async function scan(it) {
     const t = it.turn = {}; it.ctl = new AbortController(); Object.assign(it, { state: 'run', quiet: 0, pct: 2, step: 'Reading a scan' }); row(it);
     try {
-      const input = await o.readScan(it.file, { signal: it.ctl.signal, onProgress: (a, b, i) => { if (it.turn === t) { it.quiet = 0; if (i?.grade && i.grade.text !== it.grade?.text) { it.grade = i.grade; row(it); } progress(it, 'scan', a, b, i?.text); } } }); if (it.turn !== t) return;
+      const { input, pdf, grade } = await o.readScan(it.file, { signal: it.ctl.signal, all: it.all, onProgress: (a, b, i) => { if (it.turn === t) { it.quiet = 0; if (i?.grade && i.grade.text !== it.grade?.text) { it.grade = i.grade; row(it); } progress(it, 'scan', a, b, i?.text); } } }); pdf?.loadingTask?.destroy(); if (it.turn !== t) return; if (grade) it.grade = grade;
       const fileHash = it.fileHash || sha256Bytes(new Uint8Array(await it.file.arrayBuffer())), p = await o.makePaper({ input, pdf: null, name: it.name, fileHash, bytes: it.size, when: Date.now(), packs: it.packs }), text = await pack(input);
-      if (it.turn === t) { it.scanned = true; done(it, { row: summary(p.res), fileHash, bytes: it.size, text }); }
+      if (it.turn === t) { it.scanned = true; done(it, { row: summary(p.res), fileHash, bytes: it.size, text, grade: it.grade }); }
     } catch (e) { if (it.turn === t) end(it, typeof e?.code === 'string' ? e.code : 'other'); }
   }
-  function progress(it, k, a, b, t) { it.step = k === 'check' ? t || 'Running the checks' : t || `Reading page ${a} of ${b}`; it.pct = k === 'check' ? 86 + (b ? 13 * a / b : 0) : b ? 5 + 80 * a / b : it.pct; row(it, true); }
+  function progress(it, k, a, b, t) { it.step = k === 'check' ? t || 'Running the checks' : t || `Reading page ${a} of ${b}`; it.pct = k === 'check' ? 86 + (b ? 13 * a / b : 0) : b ? Math.max(k === 'scan' ? it.pct : 0, 5 + 80 * a / b) : it.pct; row(it, true); }
   function free(it, kill) { it.turn = null; it.ctl?.abort(); it.ctl = null; const w = it.w; it.w = null; if (!w) return; w.job = null; if (kill || ++w.count >= RECYCLE) { w.terminate(); pool.delete(w); } }
   function end(it, code, kill) {
     if (code === 'no_text' && o.readScan && !it.ctl) { free(it); it.state = 'scan'; row(it); next(); return; }
-    free(it, kill); Object.assign(it, { state: 'fail', code, pct: 0 }); keep(it); row(it); next(); }
-  async function done(it, r) { free(it); Object.assign(it, { state: 'done', row: r.row, fileHash: r.fileHash, bytes: r.bytes, when: Date.now(), pct: 100 }); row(it); twins(); next(); await keep(it, r.text); it.kept = true; foot(); }
-  function stop() { paused = true; for (const it of has('run')) { free(it, true); it.state = 'wait'; row(it); } next(); }
-  function retry(it) { if (!it.file) { pick.click(); return; } Object.assign(it, { state: 'wait', code: null, tries: 0 }); paused = false; row(it); next(); }
+    free(it, kill); if (it.was) { undo(it); note(`${short(it.row.title || it.name, 60)}: ${why(code).join('. ')} The first report is unchanged.`); next(); return; } Object.assign(it, { state: 'fail', code, pct: 0 }); keep(it); row(it); next(); }
+  async function done(it, r) { free(it); Object.assign(it, { state: 'done', was: null, grade: r.grade || null, row: r.row, fileHash: r.fileHash, bytes: r.bytes, when: Date.now(), pct: 100 }); row(it); twins(); next(); await keep(it, r.text); it.kept = true; foot(); }
+  function stop() { paused = true; for (const it of has('run')) { free(it, true); if (it.was) undo(it); else { it.state = lane(it); row(it); } } for (const it of has('scan')) if (it.was) undo(it); next(); }
+  // a second reading from the pictures of the pages. If it is stopped or fails, the first report comes back
+  function again(it) { if (!it.file || !o.readScan) return; it.was = { grade: it.grade, scanned: it.scanned }; it.all = true; it.grade = null; it.state = 'scan'; paused = false; mark(); row(it); next(); }
+  function undo(it) { Object.assign(it, it.was, { was: null, all: false, state: 'done', pct: 100 }); row(it); }
+  function retry(it) { if (!it.file) { pick.click(); return; } Object.assign(it, { state: lane(it), code: null, tries: 0 }); paused = false; row(it); next(); }
   async function clear() { token++; stop(); paused = false; const ids = items.map(i => i.id); items.length = 0; seq = 0; cur = null; draw(); await store.drop(ids); }
 
   // ---------- opening one report: the same rules run again on the saved text, which gives the same report and ID ----------
@@ -90,7 +96,7 @@ export function mountBatch(o) {
     const input = await unpack(await store.text(it.id));
     const p = await o.makePaper({ input, pdf: null, name: it.name, fileHash: it.fileHash, bytes: it.bytes, when: it.when, packs: it.packs });
     if (p.res.result_id !== it.row.result_id) { it.row = summary(p.res); keep(it); row(it); } // the rules were updated after this paper was checked
-    p.session = null; return p;
+    p.session = null; p.grade = it.grade; p.reread = it.grade?.oldText && it.file && o.readScan ? () => { o.back(); again(it); } : null; return p;
   }
   async function pdfOf(it) { // only for showing pages; the report does not depend on it
     if (!it.file || !/\.pdf$/i.test(it.name) && it.file.type !== 'application/pdf') return null;
@@ -98,8 +104,13 @@ export function mountBatch(o) {
   }
   async function show(it) {
     const me = ++token; note(`Opening ${short(it.row.title || it.name, 60)}…`);
-    try { const p = await paper(it), pdf = await pdfOf(it); if (me !== token) { pdf?.loadingTask.destroy(); return; } cur?.p.pdf?.loadingTask?.destroy(); p.pdf = pdf; cur = { it, p }; note(''); o.open(p); }
+    try { const p = await paper(it), pdf = await pdfOf(it); if (me !== token) { pdf?.loadingTask.destroy(); return; } cur?.p.pdf?.loadingTask?.destroy(); p.pdf = pdf; p.file = it.file; cur = { it, p }; if (canCorrect(p)) p.correct = () => correctText({ input: p.input, pdf, file: it.file, label: p.lab, onSave: next => corrected(it, next) }); note(''); o.open(p); }
     catch (e) { if (me === token) { console.error(e); note('This report could not be opened. Add the paper again.'); } }
+  }
+  // the reader put misread words right: check again, keep the new text and show the new report
+  async function corrected(it, next) {
+    const r = await o.makePaper({ input: next, pdf: null, name: it.name, fileHash: it.fileHash, bytes: it.bytes, when: Date.now(), packs: it.packs });
+    it.row = summary(r.res); it.when = Date.now(); await keep(it, await pack(next)); row(it); twins(); foot(); show(it);
   }
   // for the bar above an open report
   function nav(p) {
@@ -122,7 +133,7 @@ export function mountBatch(o) {
   }
 
   // ---------- screen ----------
-  const out = o.out, pick = h('input', { type: 'file', class: 'sr-only', multiple: true, accept: 'application/pdf,.pdf,.txt,text/plain', tabindex: -1, 'aria-label': 'Choose papers to check', on: { change: () => { const f = [...pick.files]; pick.value = ''; add(f); } } });
+  const out = o.out, pick = h('input', { type: 'file', class: 'sr-only', multiple: true, accept: 'application/pdf,.pdf,.txt,text/plain' + (o.readScan ? ',image/jpeg,image/png,image/webp' : ''), tabindex: -1, 'aria-label': 'Choose papers to check', on: { change: () => { const f = [...pick.files]; pick.value = ''; add(f); } } });
   const box = h('div', { class: 'pa-drop pb-drop' }, icon('file'), h('p', { class: 'serif' }, 'Drop your papers here'), h('p', { class: 'pa-muted' }, `Up to ${MAX} PDFs, or a whole folder. They are checked a few at a time, and each gets its own report.`), pick, h('button', { type: 'button', class: 'btn-primary', on: { click: () => pick.click() } }, 'Choose files'));
   const catchDrop = el => { for (const e of ['dragenter', 'dragover']) el.addEventListener(e, x => { x.preventDefault(); box.classList.add('over'); }); for (const e of ['dragleave', 'drop']) el.addEventListener(e, x => { x.preventDefault(); box.classList.remove('over'); }); el.addEventListener('drop', async e => add(await dropped(e.dataTransfer))); };
   const sayer = h('p', { class: 'pb-note', role: 'status' }), heading = h('h2', { class: 'serif', tabindex: -1 }), nowLine = h('p', { class: 'pb-now' }), bar = h('progress', { class: 'pb-prog', max: 100, value: 0, 'aria-label': 'Progress of the whole batch' }), btns = h('div', { class: 'pa-acts pb-acts' }), list = h('div', { class: 'pa-table', role: 'list' }), under = h('div'), tools = h('div', { class: 'pb-tools' });
@@ -141,7 +152,7 @@ export function mountBatch(o) {
     const key = [d, f, w, r, T, paused, zipping].join(); if (key === hk) return; hk = key;
     heading.textContent = live() ? paused ? `Stopped at ${num(d + f)} of ${plural(T, 'paper')}` : `Checking ${num(Math.min(d + f + r, T))} of ${plural(T, 'paper')}` : `${plural(d, 'paper')} checked${f ? `, ${num(f)} not checked` : ''}`;
     bar.hidden = !live(); bar.value = T ? 100 * (d + f) / T : 0; const at = [...btns.children].find(b => b === document.activeElement)?.textContent;
-    fill(btns, live() && (paused ? btn('Continue', () => { paused = false; mark(); next(); }, 'btn-primary') : btn('Stop', stop)), d > 0 && h('button', { type: 'button', class: live() ? 'btn-secondary' : 'btn-primary', disabled: zipping, on: { click: all } }, icon('down'), `Download ${d === T ? 'all' : num(d)} reports`), btn('Add more', () => pick.click(), 'btn-secondary', T >= MAX), btn('Clear', clear));
+    fill(btns, live() && (paused ? btn('Continue', () => { paused = false; mark(); next(); }, 'btn-primary') : btn('Stop', stop)), d > 0 && h('button', { type: 'button', class: live() ? 'btn-secondary' : 'btn-primary', disabled: zipping, on: { click: all } }, icon('down'), d === T && T > 1 ? 'Download all reports' : `Download ${plural(d, 'report')}`), btn('Add more', () => pick.click(), 'btn-secondary', T >= MAX), btn('Clear', clear));
     if (at) [...btns.children].find(b => b.textContent === at)?.focus(); foot();
   }
   function foot() {
@@ -150,14 +161,14 @@ export function mountBatch(o) {
     const top = [...c].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 5);
     fill(under, top.length > 0 && h('div', { class: 'pa-panel pb-top' }, h('h3', null, 'What comes up most in this batch ', info({ title: 'What comes up most', meaning: 'The checks that raised something in the largest number of these papers.', calc: 'Each paper counts once for each check, however often the check raised something. Copies of the same paper count once.' }, 'what comes up most')), top.map(([r, n]) => h('p', null, h('span', null, RULES[r]?.title || r), h('b', { class: 'mono' }, `${n} of ${D.length}`)))), keepLine());
   }
-  const keepLine = () => h('p', { class: 'pa-muted pa-small' }, 'Counts help you find your way. They do not rank papers or authors. ', store.saved ? 'The results and the text that was read stay in this browser, so a refresh does not lose them. Press Clear to remove them. They are also removed if you come back after 24 hours. Your PDFs are not stored.' : 'This browser does not allow saving, so the results are kept only until you close or refresh this page.');
+  const keepLine = () => h('p', { class: 'pa-muted pa-small' }, 'Counts help you find your way. They do not rank papers or authors. ', store.saved ? 'The results and the text that was read stay in this browser, so a refresh does not lose them. Press Clear to remove them. They are also removed if you come back after 24 hours. Your files are not stored.' : 'This browser does not allow saving, so the results are kept only until you close or refresh this page.');
   function twins() { const seen = new Map(); for (const i of items) { const was = i.twin; i.twin = null; if (i.state === 'done') { if (seen.has(i.row.text)) i.twin = seen.get(i.row.text); else seen.set(i.row.text, i); } if (was !== i.twin) row(i); } }
   function row(it, quick) {
     if (!it.el) return; if (quick && it.bar) { it.bar.value = it.pct; it.lab.textContent = it.step; return; } it.bar = null;
     const held = it.el.contains(document.activeElement), t = it.row?.title || it.name, mid = it.state === 'done' ? h('span', { class: 'pa-marks' }, ['A', 'B', 'C'].map(k => h('span', { class: 'pa-tier t' + k, 'aria-label': `Tier ${k}: ${it.row.counts[k]}` }, `${k} ${it.row.counts[k]}`))) : it.state === 'run' ? h('span', { class: 'pb-run' }, it.bar = h('progress', { max: 100, value: it.pct, 'aria-label': 'Progress of ' + it.name }), it.lab = h('span', { class: 'mono' }, it.step)) : h('span', { class: 'pa-muted' }, it.state === 'wait' ? 'Waiting' : it.state === 'scan' ? 'A scan: waiting for its turn' : 'Not checked');
-    const sub = it.state === 'fail' ? why(it.code).join('. ') : it.state === 'done' ? [it.row.title && it.name, it.row.pages && plural(it.row.pages, 'page'), plural(it.row.words, 'word'), it.scanned && 'Read from a scan', it.twin && `Same text as no. ${it.twin.n}`].filter(Boolean).join(' · ') : size(it.size);
-    fill(it.el, h('span', { class: 'mono pb-n' }, it.n), h('span', { class: 'pa-obs' }, h('b', null, short(t, 160)), it.state === 'done' && h('span', { class: 'mono pb-id' }, it.row.result_id), sub && h('span', { class: 'pa-muted pb-sub' }, sub), warnBox(textWarning(it.grade, it.row?.parser))), mid, it.state === 'done' ? h('button', { type: 'button', class: 'btn-secondary', 'aria-label': `Open the report for ${t}`, on: { click: () => show(it) } }, 'Open') : it.state === 'fail' ? h('button', { type: 'button', class: 'btn-secondary', 'aria-label': `${it.file ? 'Try again' : 'Add again'}: ${it.name}`, on: { click: () => retry(it) } }, it.file ? 'Try again' : 'Add again') : h('span'));
-    if (held) it.el.querySelector('button')?.focus();
+    const sub = it.state === 'fail' ? why(it.code).join('. ') : it.state === 'done' ? [it.row.title && it.name, it.row.pages && plural(it.row.pages, 'page'), plural(it.row.words, 'word'), it.scanned && 'Read from a scan' + (it.grade?.expected ? ': expect ' + it.grade.expected : ''), it.twin && `Same text as no. ${it.twin.n}`].filter(Boolean).join(' · ') : size(it.size);
+    fill(it.el, h('span', { class: 'mono pb-n' }, it.n), h('span', { class: 'pa-obs' }, h('b', null, short(t, 160)), it.state === 'done' && h('span', { class: 'mono pb-id' }, it.row.result_id), sub && h('span', { class: 'pa-muted pb-sub' }, sub), warnBox(textWarning(it.grade, it.state === 'done' ? it.row?.parser : null)), it.state === 'done' && it.grade?.oldText && it.file && o.readScan && h('button', { type: 'button', class: 'pa-link', on: { click: () => again(it) } }, 'Read it again from the page pictures')), mid, it.state === 'done' ? h('button', { type: 'button', class: 'btn-secondary', 'aria-label': `Open the report for ${t}`, on: { click: () => show(it) } }, 'Open') : it.state === 'fail' ? h('button', { type: 'button', class: 'btn-secondary', 'aria-label': `${it.file ? 'Try again' : 'Add again'}: ${it.name}`, on: { click: () => retry(it) } }, it.file ? 'Try again' : 'Add again') : h('span'));
+    if (held) [...it.el.querySelectorAll('button')].pop()?.focus();
   }
   function draw() {
     out.hidden = !items.length; hk = ''; if (!items.length) { fill(out); return; }

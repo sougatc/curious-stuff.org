@@ -3,7 +3,7 @@ import { pageLines } from './layout.js';
 import { PaperError } from './audit.js';
 export async function readPdf(pdfjs, bytes, opts = {}) {
   let doc;
-  try { doc = await pdfjs.getDocument({ data: bytes, isEvalSupported: false, disableFontFace: false, useSystemFonts: false, cMapUrl: opts.cMapUrl, cMapPacked: true, standardFontDataUrl: opts.fontUrl, stopAtErrors: false, verbosity: 0 }).promise; }
+  try { doc = await pdfjs.getDocument({ data: bytes, isEvalSupported: false, disableFontFace: false, useSystemFonts: false, cMapUrl: opts.cMapUrl, cMapPacked: true, standardFontDataUrl: opts.fontUrl, wasmUrl: opts.wasmUrl || opts.cMapUrl?.replace(/cmaps\/$/, 'wasm/'), stopAtErrors: false, verbosity: 0 }).promise; }
   catch (e) { if (e?.name === 'PasswordException') throw new PaperError('password', 'This PDF is locked with a password.'); throw new PaperError('corrupt', 'This file could not be opened as a PDF.'); }
   const pages = [];
   for (let n = 1; n <= doc.numPages; n++) {

@@ -3,6 +3,7 @@
 import { audit, textToPages, sha256Bytes } from '../engine/audit.js';
 import { readPdf } from '../engine/pdf.js';
 import { words } from './live.js';
+import { grade } from '../ocr/grade.js';
 const bad = code => Object.assign(new Error(code), { code });
 
 export function reader({ base, vendor, worker }) {
@@ -24,14 +25,14 @@ export function reader({ base, vendor, worker }) {
     let bytes; try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { throw bad('gone'); }
     const sig = String.fromCharCode(...bytes.slice(0, 1024)).includes('%PDF-');
     if (!isPdf && !isTxt && !sig) throw bad('type'); if (isPdf && !sig) throw bad('corrupt');
-    const fileHash = sha256Bytes(bytes), size = bytes.length, d = await loadData(); let input;
+    const fileHash = sha256Bytes(bytes), size = bytes.length, d = await loadData(); let input, mark = null;
     if (sig) {
       const r = await readPdf(await loadPdf(), bytes, { cMapUrl: vendor + 'pdfjs/cmaps/', fontUrl: vendor + 'pdfjs/standard_fonts/', onProgress: (a, b) => say('page', a, b) });
-      input = r.input; await r.pdf.loadingTask.destroy(); // give the memory back before the next paper
+      input = r.input; mark = grade(input); await r.pdf.loadingTask.destroy(); // give the memory back before the next paper
     } else input = textToPages(new TextDecoder('utf-8').decode(bytes));
     bytes = null; say('check');
     const r = audit(input, d, { ...(packs ? { packs } : {}), onStep: x => say('check', x.n, x.of, x.label) });
-    return { row: summary(r), fileHash, bytes: size, text: await pack(input) };
+    return { row: summary(r), fileHash, bytes: size, grade: mark, text: await pack(input) };
   };
 }
 export const summary = r => ({ result_id: r.result_id, title: r.paper.title || '', pages: r.paper.pages || null, counts: { ...r.counts }, text: r.paper.canonical_text_sha256, findings: r.findings_sha256, rules: [...new Set(r.findings.map(f => f.rule_id))], words: words(r), parser: { confidence_pct: r.parser.confidence_pct, tier_a_allowed: r.parser.tier_a_allowed, notes: r.parser.notes } });

@@ -225,7 +225,7 @@ export function buildDocument(input) {
   }
   close('b'); close('s');
 
-  const doc = { kind: input.kind, lines, sections, pages, bodySize, offset: furn.offset, stamps: furn.stamps.length, rawFront };
+  const doc = { kind: input.kind, scan: !!input.ocr, lines, sections, pages, bodySize, offset: furn.offset, stamps: furn.stamps.length, rawFront };
   doc.pageOf = (para, idx) => { if (!isPdf && !input.paged) return null; let k = para.map[0]?.[1]; for (const [s, li] of para.map) { if (s <= idx) k = li; else break; } return lines[k]?.page ?? null; };
   doc.label = n => n == null ? null : n + doc.offset;
   doc.refSection = sections.findLast(s => s.cat === 'references') || null;
@@ -271,7 +271,9 @@ function front(doc, rawFront, rawAll, isPdf, firstBig) {
     const upTo = one.findIndex(l => l.head && l.head !== 'other'), zone = (upTo > 0 ? one.slice(0, upTo) : one.slice(0, 40)).filter(l => !/^(?:https?:|doi|issn|www\.|vol|research article|original (?:article|research)|article(?: in press)?|open access|review)\b/i.test(l.t));
     const sizes = uniq(zone.filter(l => l.t.length > 6 && /[a-z]/i.test(l.t)).map(l => l.size)).sort((a, b) => b - a);
     for (const sz of sizes) {
-      const run = []; for (const l of zone) { if (Math.abs(l.size - sz) < 0.6) run.push(l); else if (run.length && l.t.length > 2) break; }
+      const run = []; for (const l of zone) { if (Math.abs(l.size - sz) < 0.6 && !(doc.scan && run.length)) run.push(l); else if (run.length && l.t.length > 2) break; }
+      // on a scan the measured letter sizes wobble, so a long first line goes on into the next one when that sits closer than the line after it
+      if (doc.scan && run.length) for (let k = zone.indexOf(run[run.length - 1]); run.length < 4 && zone[k + 2]; k++) { const [u, v, w] = [zone[k], zone[k + 1], zone[k + 2]]; if (u.x2 < 0.75 * (u.pw || 595) || !(u.y - v.y < 0.8 * (v.y - w.y)) || u.y - v.y > 2 * u.size) break; run.push(v); }
       const t = run.map(l => l.t).join(' ').replace(/\[\^[^\]]*\]/g, '');
       if (t.split(/\s+/).length >= 3) { title = t; doc.titleEnd = run[run.length - 1].i; break; }
     }

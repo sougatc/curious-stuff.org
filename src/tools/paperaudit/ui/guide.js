@@ -12,7 +12,8 @@ const G = {
   reach: ['How far the claims go beyond the people who were studied.', 'The ruler goes up ten times at each step. A wide gap between the sample and the group is context, not a fault.', 'Read the phrases listed below it, such as "every" or "nationwide", and ask whether the sample supports them.'],
   report: ['Your copy of this report, and the ID that lets anyone repeat it.', 'The same paper and the same rules always give the same ID. Change one word, and the ID changes.', 'Download the PDF report to read or share. Keep the data file if someone may need to check it later.']
 };
-const off = () => { try { return localStorage.getItem('paperaudit:guide') === 'off'; } catch { return false; } };
+// on a phone the guide starts closed, so the result itself is on the first screen
+const off = () => { const small = matchMedia('(max-width: 620px)').matches; try { const v = localStorage.getItem('paperaudit:guide'); return v ? v === 'off' : small; } catch { return small; } };
 const set = v => { try { localStorage.setItem('paperaudit:guide', v); } catch { /* private window */ } };
 export function guide(tab, redraw) {
   const g = G[tab]; if (!g) return null;

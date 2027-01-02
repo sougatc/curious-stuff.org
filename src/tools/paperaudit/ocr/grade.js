@@ -1,7 +1,7 @@
 // How far to trust the text of a page. The grade comes from the page itself: the share of words holding at least one letter the reader was unsure of.
 // The bands are tied to measured errors on pages whose true text was known; the figures are in tests/ocr-results.json.
 export const LEVELS = {
-  good: { label: 'Reads clearly', expected: 'about 1 word in 100 misread', text: 'The scan is clear. Expect about 1 word in 100 to be misread.' },
+  good: { label: 'Reads clearly', expected: 'about 1 word in 50 misread, or fewer', text: 'The scan is clear. Expect about 1 word in 50 to be misread, or fewer.' },
   fair: { label: 'Mostly clear', expected: 'up to about 1 word in 10 misread', text: 'Parts of the scan are faint or rough. Up to about 1 word in 10 may be misread, so check figures against the page.' },
   poor: { label: 'Poor scan', expected: 'between 1 word in 8 and half the words misread', text: 'The scan is hard to read. Between 1 word in 8 and half the words may be wrong, and figures too. Treat every result as a hint, not a finding.' },
   unreadable: { label: 'Too poor to check', expected: 'more than half the words misread', text: 'Most words could not be read with any confidence, so a check would mean little. Try a better scan: 300 dots per inch, flat, in even light.' }
