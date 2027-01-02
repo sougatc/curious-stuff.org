@@ -1,4 +1,5 @@
 // Shared pieces: tiers, findings list, bars, ruler, matrix.
+import { reportButton, feedbackLink } from './feedback.js';
 import { h, s, info, num, big, plural, pageList, ext, short } from './dom.js';
 import { RULES } from '../engine/audit.js';
 export const TIER_NAME = { A: 'Hard defect', B: 'Transparency gap', C: 'Review prompt' };
@@ -21,7 +22,7 @@ export function findings(app, list, { tabs = true, title = 'Findings', tip = 'fi
       h('div', { class: 'pa-sh' }, h('h2', { class: 'serif' }, title, ' ', info(tip, title.toLowerCase())), tabs && list.length ? h('div', { class: 'pa-tabs', role: 'group', 'aria-label': 'Filter findings' }, tab('all', 'All', count.all, 'findings'), tab('A', 'Tier A', count.A, 'tierA'), tab('B', 'Tier B', count.B, 'tierB'), tab('C', 'Tier C', count.C, 'tierC'), tab('pending', 'Pending', pend, 'review')) : null),
       !list.length ? none(empty) : h('div', { class: 'pa-table' },
         h('div', { class: 'pa-row pa-th meta-label', role: 'group', 'aria-label': 'Column headings' }, ...heads([['Rule', 'colRule'], ['Tier', 'colTier'], ['Where', 'colWhere'], ['What we found', 'colFound'], ['Basis', 'basis'], ['Your review', 'review']])),
-        show.length ? show.map(f => row(app, f, draw)) : none('Nothing in this group.')));
+        show.length ? show.map(f => row(app, f, draw)) : none('Nothing in this group.')), h('p', { class: 'pa-missed' }, feedbackLink('Did it miss something? Tell us', { result_id: app.res.result_id }, 'missed')));
   };
   wrap.redraw = draw; draw(); return wrap;
 }
@@ -54,7 +55,7 @@ function drawer(app, f, id, redraw) {
     h('div', null, h('div', { class: 'meta-label' }, f.confidence === 'schema_match' ? 'What the record says' : f.confidence === 'live_record' ? 'What the DOI record says' : 'Why it was raised'), h('p', null, headline(f) !== f.observed_gap ? f.observed_gap : RULES[f.rule_id].meaning),
       f.held_from_tier_a && h('p', { class: 'pa-muted' }, 'This would be Tier A, but the text was read poorly, so it is held back.'),
       h('p', { class: 'pa-muted' }, h('b', null, 'What would pass: '), f.schema_comparison), f.source?.url && h('p', null, ext(f.source.url, 'Open the official source')), f.source && h('p', { class: 'pa-muted pa-small' }, f.source.label.replace(/^([a-z-]+?)-v[\d.]+/, (m, k) => ({ in: 'India pack', us: 'United States pack', uk: 'United Kingdom pack', eu: 'European Union pack', 'global-base': 'Global pack' }[k] || m))))),
-    h('div', { class: 'pa-acts' }, h('button', { type: 'button', class: rev === 'ok' ? 'btn-primary' : 'btn-secondary', 'aria-pressed': String(rev === 'ok'), tip: 'review', on: { click: () => set('ok') } }, rev === 'ok' ? '✓ Confirmed' : 'Confirm'), h('button', { type: 'button', class: rev === 'no' ? 'btn-primary' : 'btn-secondary', 'aria-pressed': String(rev === 'no'), tip: 'review', on: { click: () => set('no') } }, rev === 'no' ? '✕ False alarm' : 'Mark as false alarm'),
+    h('div', { class: 'pa-acts' }, h('button', { type: 'button', class: rev === 'ok' ? 'btn-primary' : 'btn-secondary', 'aria-pressed': String(rev === 'ok'), tip: 'review', on: { click: () => set('ok') } }, rev === 'ok' ? '✓ Confirmed' : 'Confirm'), h('button', { type: 'button', class: rev === 'no' ? 'btn-primary' : 'btn-secondary', 'aria-pressed': String(rev === 'no'), tip: 'review', on: { click: () => set('no') } }, rev === 'no' ? '✕ False alarm' : 'Mark as false alarm'), reportButton({ result_id: app.res.result_id, rule_id: f.rule_id, tier: f.tier, page: f.page_labels.join(', '), gap: f.observed_gap, quote: f.snippet_verbatim }),
       h('button', { type: 'button', class: 'btn-secondary', on: { click: () => app.copy(app.link(f.id), say, 'Link copied. It opens this finding for anyone who has the same paper.') } }, 'Copy link to this finding'), info(ruleTip(f.rule_id, f.verify_step), 'rule ' + f.rule_id), say),
     h('p', { class: 'pa-check' }, h('b', null, 'Check it yourself: '), f.verify_step),
     h('details', { class: 'pa-more' }, h('summary', null, note ? 'Note or author\'s reply (saved)' : 'Add a note or the author\'s reply'), h('label', { class: 'pa-lab' }, h('span', { class: 'pa-small pa-muted' }, 'Kept in this browser and added to your downloads. It never changes the result.'), h('textarea', { rows: 3, on: { change: e => app.setNote(fkey(f), e.target.value) } }, note || ''))));

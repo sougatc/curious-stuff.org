@@ -5,13 +5,16 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import source from '../../../tools/paperaudit/paperaudit.markup.html?raw';
 import '../../../tools/paperaudit/paperaudit.css';
+import '../../../tools/paperaudit/ui/feedback.css';
+import '../../../tools/paperaudit/journal.css';
+import '../../../tools/paperaudit/home.css';
 const markup = source
   .replace('data-base="data/"', 'data-base="/data/paperaudit/"')
   .replace('data-vendor="vendor/"', 'data-vendor="/vendor/paperaudit/"');
 ---
 <BaseLayout
-  title="PaperAudit: check a research paper, line by line"
-  description="PaperAudit reads a humanities or social science paper in your browser and lists the gaps anyone can check: sums, sources, data, funding and scope. Papers never leave your device."
+  title="PaperAudit: see what doesn't add up in a research paper"
+  description="PaperAudit runs twelve checks on a social science or humanities paper, inside your browser. Every gap comes with the page, the exact words and a way to check it."
   image="/images/og/paperaudit.jpg"
   imageAlt="PaperAudit: check a research paper's evidence, line by line"
   bleed
@@ -20,4 +23,5 @@ const markup = source
 </BaseLayout>
 <script>
   import '../../../tools/paperaudit/paperaudit.js';
+  import '../../../tools/paperaudit/home.js';
 </script>

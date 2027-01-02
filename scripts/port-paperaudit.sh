@@ -10,11 +10,13 @@ done
 TOOL="$ROOT/src/tools/paperaudit"; DATA="$ROOT/public/data/paperaudit"; VENDOR="$ROOT/public/vendor/paperaudit"
 rm -rf "$TOOL" "$DATA" "$VENDOR"
 mkdir -p "$TOOL/vendor" "$DATA" "$VENDOR"
-cp "$SRC"/paperaudit.markup.html "$SRC"/paperaudit.css "$SRC"/paperaudit.js "$TOOL/"
-cp -r "$SRC/ui" "$SRC/engine" "$TOOL/"
+cp "$SRC"/paperaudit.markup.html "$SRC"/*.css "$SRC"/*.js "$TOOL/"
+rm -f "$TOOL"/standalone.*
+for d in ui engine journal; do [ ! -d "$SRC/$d" ] || cp -r "$SRC/$d" "$TOOL/"; done
 cp "$SRC/vendor/qrcode.mjs" "$TOOL/vendor/"
-cp "$SRC"/data/bundle.json "$SRC"/data/sample-paper.pdf "$SRC"/data/sample-id.json "$DATA/"
+# Only data files and the invented sample paper: never another PDF that happens to sit in the build folder.
+cp "$SRC"/data/*.json "$SRC"/data/sample-paper.pdf "$DATA/"
 cp -r "$SRC/vendor/pdfjs" "$VENDOR/"
 # House style: no text under 13px, printed report included.
-sed -i 's/font-size: 12px/font-size: 13px/g' "$TOOL/paperaudit.css"
+find "$TOOL" -name '*.css' -exec sed -i 's/font-size: 12px/font-size: 13px/g' {} +
 echo "PaperAudit copied from $SRC"

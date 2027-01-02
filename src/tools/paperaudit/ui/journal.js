@@ -1,0 +1,66 @@
+// The journal card: what the paper prints, then what open records add when the reader asks. Context only; it never raises a finding.
+import { h, fill, info, ext, num } from './dom.js';
+import { readJournal, lookupJournal, journalRows, makeTable, issnOk, nameKey } from '../journal/journal.js';
+const mem = new WeakMap(); let table = null, loading = null;
+const loadTable = base => (loading ||= fetch(new URL('journals.json', new URL(base.replace(/\/?$/, '/'), document.baseURI))).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(j => (table = makeTable(j))).catch(() => { loading = null; return null; }));
+const stateOf = res => { const d = res?._x?.doc; if (!d) return null; if (!mem.has(d)) mem.set(d, { facts: readJournal(d), rec: null }); return mem.get(d); };
+
+const TIP = {
+  card: ['The journal', 'Where and when the paper came out, and what open records say about the journal.', 'Read from the paper first. Open records are asked only when you press the button.'],
+  volume: ['Volume', 'The yearly or running set that this paper belongs to.', 'Read from the title page or the running head. Papers published online early often have none yet.'],
+  issue: ['Issue (edition)', 'The single edition of the journal within that volume.', 'Read from the title page or the running head.'],
+  received: ['Submitted', 'The day the journal first received the paper.', 'Read from a "Received" or "Submitted" line, or from the date the publisher gave Crossref.'],
+  accepted: ['Accepted', 'The day the editors agreed to publish it.', 'Read from an "Accepted" line, or from the date the publisher gave Crossref.'],
+  online: ['Published online', 'The day the paper first appeared on the web.', 'Read from a "Published online" line, or from Crossref.'],
+  wait: ['Submission to acceptance', 'How long the journal took to accept the paper. Fields and journals differ widely, so it is not a verdict.', 'The days between the two dates above.'],
+  chief: ['Editor-in-chief', 'The person who leads the journal.', 'Shown only when the paper names them. Open records do not hold this reliably, so we link to the journal and never guess.'],
+  age: ['Age of the journal', 'Roughly how long the journal has been publishing.', 'This year minus the year of its first paper in OpenAlex. Older issues may be missing from that record.'],
+  quartile: ['Quartile, our calculation', 'Q1 is the most-cited quarter of journals in a subject and Q4 the least. It is not the Scimago or Clarivate quartile.', 'ScholarSky ranks the journals most active in each subject by OpenAlex citations per paper over two years, then splits them into four equal groups.'],
+  official: ['Official Scimago quartile', 'The quartile most universities quote. Scimago owns it, so we link to it and do not copy it.', 'Opens a search for this journal\u2019s ISSN on scimagojr.com.'],
+  c2: ['Citations per paper, 2 years', 'How often the journal\u2019s recent papers are cited, on average. It is close to an impact factor but is not the official one.', 'OpenAlex\u2019s figure on the day shown. It can jump in January, when a new year starts to count.'],
+  h: ['h-index', 'A journal with an h-index of 50 has 50 papers cited at least 50 times each. Older and bigger journals score higher.', 'Calculated by OpenAlex.'],
+  lists: ['Listed in', 'Open lists and national registers that include this journal. Being absent proves nothing.', 'From the journal\u2019s OpenAlex record.'],
+  issn: ['ISSN', 'The journal\u2019s own number, like an ISBN for a book.', 'Read from the paper and checked with its last digit.']
+};
+const tip = k => { const t = TIP[k]; return t && { title: t[0], meaning: t[1], calc: t[2] }; };
+
+const source = r => r.source && h('span', { class: 'pj-src' }, r.quote ? h('span', { class: 'pa-ht', tip: { title: 'Printed in the paper', meaning: '\u201c' + r.quote + '\u201d', calc: 'These words were read from the paper on this device.' } }, r.source.label) : r.source.url ? ext(r.source.url, r.source.label) : r.source.label, r.also && `, and ${r.also} agrees`);
+function value(r) {
+  if (r.quartiles) return h('div', { class: 'pj-qs' }, r.quartiles.slice(0, 4).map(q => h('div', { class: 'pj-q' }, h('b', { class: 'mono' }, q.q), h('span', null, q.subject, h('small', null, `${num(q.rank)} of ${num(q.of)}`)))), r.quartiles.length > 4 && h('p', { class: 'pa-muted' }, `and ${r.quartiles.length - 4} more subjects in the report`));
+  const v = r.link && r.key !== 'chief' ? ext(/^https?:/i.test(r.link) ? r.link : 'https://' + r.link, r.key === 'homepage' ? r.value.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/$/, '') : r.value) : r.value;
+  return h('span', { class: r.state === 'none' ? 'pj-none' : null }, v);
+}
+const row = r => h('div', { class: 'pj-row' }, h('dt', null, TIP[r.key] ? h('span', { class: 'pa-ht', tip: tip(r.key) }, r.label) : r.label), h('dd', null, value(r), source(r),
+  r.other && h('span', { class: 'pj-src' }, `The record says ${r.other.value} (`, r.other.source.url ? ext(r.other.source.url, r.other.source.label) : r.other.source.label, ')'),
+  r.note && h('span', { class: 'pj-src' }, r.note), r.key === 'chief' && r.link && h('span', { class: 'pj-src' }, ext(r.link, 'Editorial board'))));
+
+export function mountJournal(el, res, { base = 'data/', fetchImpl } = {}) {
+  const st = stateOf(res); if (!el || !st) return; el.classList.add('pj');
+  const say = h('p', { class: 'pj-say pa-muted', role: 'status', 'aria-live': 'polite' }); let busy = null;
+  const draw = () => {
+    const rows = journalRows(st.facts, st.rec, table), groups = ['This paper', 'The journal', 'Standing'], can = st.facts.doi || st.facts.issn?.length;
+    const box = h('input', { type: 'text', class: 'pj-in', 'aria-label': 'ISSN or DOI', placeholder: 'ISSN or DOI, such as 1234-5679', autocomplete: 'off', spellcheck: 'false' });
+    const btn = h('button', { type: 'button', class: 'btn-secondary', disabled: !!busy, on: { click: () => go(box) } }, busy ? 'Looking it up\u2026' : st.rec ? 'Look it up again' : 'Look up this journal');
+    fill(el, h('div', { class: 'pj-head' }, h('h2', { class: 'serif' }, 'The journal ', info(tip('card'), 'the journal')), h('div', { class: 'pj-act' }, !can && !st.rec && box, btn)),
+      h('p', { class: 'pj-lead pa-muted' }, can || st.rec ? 'The button sends only the DOI and the ISSN to Crossref, OpenAlex and DOAJ. The paper itself stays on this device.' : 'We could not read a DOI or an ISSN in this paper. Type one to look up the journal.'), say,
+      h('div', { class: 'pj-grid' }, groups.map(g => h('section', null, h('h3', { class: 'meta-label' }, g), h('dl', null, rows.filter(r => r.group === g).map(row))))),
+      h('p', { class: 'pj-foot pa-muted' }, 'This is background. A journal\u2019s rank does not show whether a paper is sound, so nothing here adds a finding or changes the result ID.'));
+  };
+  const go = async box => {
+    if (busy) return; const t = box.value.trim(), f = { ...st.facts };
+    if (!f.doi && !f.issn?.length && !st.rec) { const d = t.match(/10\.\d{4,9}\/\S+/), i = t.toUpperCase().match(/\b(\d{4})-?(\d{3}[\dX])\b/); if (d) st.facts.doi = f.doi = d[0].toLowerCase(); else if (i && issnOk(i[1] + '-' + i[2])) { f.issn = [{ v: i[1] + '-' + i[2], kind: '', quote: '' }]; st.typed = f.issn[0].v; } else { say.textContent = 'That is not a valid ISSN or DOI. An ISSN has eight characters, such as 1234-5679.'; box.focus(); return; } }
+    else if (st.typed && !f.issn?.length) f.issn = [{ v: st.typed, kind: '', quote: '' }];
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000); busy = ctl; say.textContent = 'Asking Crossref, OpenAlex and DOAJ\u2026'; draw();
+    await loadTable(base); const hit = f.name && table?.nm.get(nameKey(f.name.v)) || null;
+    const rec = await lookupJournal(f, { signal: ctl.signal, ...(fetchImpl ? { fetchImpl } : {}), issnHint: hit?.[3] || null }); clearTimeout(timer); busy = null;
+    if (rec.ok) { st.rec = rec; const miss = [...new Set(rec.log.filter(l => l.state === 'no answer').map(l => l.who))]; say.textContent = miss.length ? `Done. ${miss.join(' and ')} did not answer, so some lines may be missing.` : 'Done. Each line shows where it came from.'; }
+    else say.textContent = rec.reached ? 'None of the three records knows this journal. What the paper prints is unchanged.' : 'The records could not be reached. Check your connection and try again.';
+    draw(); el.querySelector('button.btn-secondary')?.focus({ preventScroll: true }); el.dispatchEvent(new CustomEvent('pj-change', { bubbles: true }));
+  };
+  draw(); if (!table) loadTable(base).then(t => { if (t && !busy) draw(); });
+}
+// For the report and the data file: [label, value, source] rows, plus when the records were read.
+export function journalForReport(res) {
+  const st = stateOf(res); if (!st) return null;
+  return { note: 'Background only. Not part of the result ID, and never a finding.', looked_up_at: st.rec?.asked_at || null, rows: journalRows(st.facts, st.rec, table).map(r => [r.label, r.value + (r.other ? ` (the record says ${r.other.value}, ${r.other.source.label})` : ''), r.source?.label || (r.link && r.key === 'official' ? r.link : '')]) };
+}

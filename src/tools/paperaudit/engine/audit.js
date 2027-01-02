@@ -79,14 +79,14 @@ export function finish(x) {
   const paper = { title: doc.title, authors: doc.authors, affiliations: doc.affiliations, journal: doc.journal, year: doc.year, doi: doc.doi, doi_printed: doc.doiPrinted, pages: doc.pageCount, page_labels: doc.pageCount ? [doc.label(1), doc.label(doc.pageCount)] : null, reference_count: refs.list.length, reference_style: refs.style, canonical_text_sha256: doc.canonical_text_sha256, layout_sha256: doc.layout_sha256, simhash: doc.simhash, characters: doc.chars, decimal_comma: doc.commaDecimal };
   const reflist = refs.list.map(r => ({ n: r.n, num: r.num ?? null, label: r.label, title: r.title, year: r.year, doi: r.doi, ...(r.doi_alt ? { doi_alt: r.doi_alt } : {}), url: r.url, page: r.page, cites: r.cites?.length || 0, pages: uniq((r.cites || []).map(c => doc.pageOf(c.p, c.idx)).filter(v => v != null)), cls: r.src?.cls, orientation: r.src?.orientation, why: r.src?.why, basis: r.src?.basis || '', text: r.raw.slice(0, 400), live: meta?.byRef?.[r.n] || null }));
   const locked = { paper, parser: { confidence_pct: gate.score, tier_a_allowed: gate.tierA, notes: gate.notes, footnote_route: gate.footnotes, chars_per_page: doc.charsPerPage }, findings, counts, dimensions: dims };
-  return { schema: 'paperaudit-receipt/1', result_id, audit_key, revision: meta ? 2 : 1, findings_sha256: sha256(stableJson(locked)), manifest, packs: { active, detected, coverage: active.some(a => !/^global/.test(a)) ? 'country_pack' : 'global_only' }, ...locked, stats: clean(stats), references: reflist, network: meta?.network || null, _x: x };
+  return { schema: 'paperaudit-report/1', result_id, audit_key, revision: meta ? 2 : 1, findings_sha256: sha256(stableJson(locked)), manifest, packs: { active, detected, coverage: active.some(a => !/^global/.test(a)) ? 'country_pack' : 'global_only' }, ...locked, stats: clean(stats), references: reflist, network: meta?.network || null, _x: x };
 }
 const clean = s => JSON.parse(JSON.stringify(s, (k, v) => k === 'at' || k === 'p' ? undefined : v));
-export function receiptJson(res, extra = {}) { const { _x, ...r } = res; return { ...r, ...extra }; }
+export function reportJson(res, extra = {}) { const { _x, ...r } = res; return { ...r, ...extra }; }
 export { textToPages, RULES, DIMENSIONS, stableJson, sha256, sha256Bytes };
-// Recomputes the fingerprints inside a downloaded receipt, so a changed receipt shows itself.
-export function verifyReceipt(r) {
-  const m = r?.manifest, p = r?.paper; if (r?.schema !== 'paperaudit-receipt/1' || !m || !p) return { ok: false, readable: false };
+// Recomputes the fingerprints inside a downloaded report, so a changed report shows itself.
+export function verifyReport(r) {
+  const m = r?.manifest, p = r?.paper; if (!/^paperaudit-(?:report|receipt)\/1$/.test(r?.schema) || !m || !p) return { ok: false, readable: false };
   const key = sha256([p.canonical_text_sha256, p.layout_sha256, m.engine_ver, m.engine_sha256, m.core_rules_ver, m.core_sha256, (m.active_packs || []).join(','), m.source_reg_ver, m.source_reg_sha256, m.canon_ver, m.canon_sha256, m.pdf_reader, m.ref_cache_sha256].join('|'));
   const key_ok = key === r.audit_key && String(r.result_id).endsWith(key.slice(0, 8).toUpperCase());
   const findings_ok = sha256(stableJson({ paper: r.paper, parser: r.parser, findings: r.findings, counts: r.counts, dimensions: r.dimensions })) === r.findings_sha256;

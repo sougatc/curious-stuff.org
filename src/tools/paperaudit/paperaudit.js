@@ -5,13 +5,17 @@ import { h, fill, icon, info, ist, num, plural, setTips, short, tipId } from './
 import { TIPS } from './ui/tips.js';
 import { startTips } from './ui/tip.js';
 import { TABS, overview, data as dataTab, rep, fund, refs, source, words, reach } from './ui/sections.js';
-import { receipt, checkReceipt, toJson, toMarkdown, aiPrompt, packName } from './ui/receipt.js';
+import { report, journalRows, checkReport, toJson, toMarkdown, aiPrompt, packName } from './ui/report.js';
+import { reportPdf } from './ui/pdfreport.js';
+import { guide, nextStep } from './ui/guide.js';
 import { fkey, tier } from './ui/parts.js';
+import { feedbackLink } from './ui/feedback.js';
+import { mountJournal } from './ui/journal.js';
 
 const root = document.getElementById('paperaudit'), $ = id => document.getElementById(id);
 const url = (a, d) => new URL(root.dataset[a] || d, document.baseURI).href.replace(/\/?$/, '/');
 const BASE = url('base', 'data/'), VENDOR = url('vendor', 'vendor/');
-const PAGES = { overview, data: dataTab, rep, fund, refs, source, words, reach, receipt };
+const PAGES = { overview, data: dataTab, rep, fund, refs, source, words, reach, report };
 const ERR = {
   no_text: ['This PDF has little or no text to read', 'It may be a scan: pictures of pages, not words. Run text recognition (OCR) on it, or paste the text. We have not checked anything, so this is not a clean result.'],
   password: ['This PDF is locked', 'Open it with its password, save a copy without one, and try again. Nothing was checked.'],
@@ -69,12 +73,12 @@ class Paper {
   async compare(file, say) { try { say.textContent = 'Reading…'; const q = await readFile(file, {}); const a = this.res.paper.simhash, b = q.res.paper.simhash; this.second = { name: q.name, when: q.when, fileHash: q.fileHash, res: q.res, offId: q.res.result_id, close: near(a, b) }; render(false); } catch (e) { say.textContent = (ERR[e.code] || ERR.other).join('. '); } }
   exportAs(k) {
     const base = this.res.result_id;
-    if (k === 'json') save(base + '-receipt.json', toJson(this), 'application/json'); else if (k === 'md') save(base + '-report.md', toMarkdown(this), 'text/markdown'); else if (k === 'print') printAll(this);
+    if (k === 'json') save(base + '-data.json', toJson(this), 'application/json'); else if (k === 'pdf') save(base + '-report.pdf', reportPdf(this, journalRows(this.res)), 'application/pdf'); else if (k === 'md') save(base + '-report.md', toMarkdown(this), 'text/markdown'); else if (k === 'print') printAll(this);
   }
   async openPage(page, quote) { viewer(this, page, quote); }
 }
 const near = (a, b) => { if (!a || !b) return 0; let d = 0; const x = BigInt('0x' + a) ^ BigInt('0x' + b); for (let v = x; v; v >>= 1n) if (v & 1n) d++; const bits = a.length * 4; return Math.max(0, Math.round((1 - 2 * d / bits) * 100)); };
-function save(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' })), a = h('a', { href: u, download: name }); root.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+function save(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type: /pdf/.test(type) ? type : type + ';charset=utf-8' })), a = h('a', { href: u, download: name }); root.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 
 async function readFile(file, opts) {
   const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf', isTxt = /\.(?:txt|md)$/i.test(file.name) || /^text\/plain/.test(file.type);
@@ -120,7 +124,7 @@ function history() {
 }
 function chips(all) {
   const el = $('pa-chips'), C = (label, on, f, tip, dis) => h('button', { type: 'button', class: 'pa-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), tip, disabled: dis, on: { click: f } }, on ? '✓ ' : '', label);
-  fill(el, C('Choose for me', auto, () => { auto = true; chosen.clear(); chips(all); el.querySelector('button').focus(); }, { title: 'Choose for me', meaning: 'We look for strong signs of a country in the text, such as names of laws and public bodies, and add its pack.', calc: 'Each sign adds points. A pack is used once its country has enough of them.', verify: 'The packs used are listed in the receipt, and you can change them there.' }),
+  fill(el, C('Choose for me', auto, () => { auto = true; chosen.clear(); chips(all); el.querySelector('button').focus(); }, { title: 'Choose for me', meaning: 'We look for strong signs of a country in the text, such as names of laws and public bodies, and add its pack.', calc: 'Each sign adds points. A pack is used once its country has enough of them.', verify: 'The packs used are listed in the report, and you can change them there.' }),
     all.map(([id, l]) => C(l, !auto && chosen.has(id), () => { auto = false; chosen.has(id) ? chosen.delete(id) : chosen.add(id); if (!chosen.size) auto = true; chips(all); [...el.children].find(b => b.textContent.includes(l))?.focus(); }, { title: l + ' pack', meaning: `Laws, official surveys and population figures for ${/United|European/.test(l) ? 'the ' : ''}${l}.`, calc: 'Press to use this pack and not our choice. You can pick more than one.', sure: 'Most entries were confirmed in public sources. The rest are marked and never used for a hard defect.' })));
 }
 
@@ -129,19 +133,20 @@ function open(a) { cur = a; a.tab = a.tab || 'overview'; $('pa-home').hidden = t
 function close() { cur = null; $('pa-app').hidden = true; $('pa-home').hidden = false; history(); try { window.history.replaceState(null, '', location.pathname + location.search); } catch { /* not allowed here */ } scrollTo(0, 0); $('pa-choose').focus({ preventScroll: true }); }
 function render(top = true) {
   hideTip(); const a = cur, el = $('pa-app'); if (!a) return;
-  const nav = h('nav', { class: 'pa-side', 'aria-label': 'Audit sections' }, TABS.map(([k, l, d], i) => { const n = a.res.findings.filter(f => RULES[f.rule_id].tab === k).length; return h('button', { type: 'button', class: k === a.tab ? 'on' : '', 'aria-current': k === a.tab ? 'page' : null, tip: { title: l, meaning: d, calc: k === 'overview' ? 'The number on the other sections counts their findings. All of them are listed here.' : k === 'receipt' ? 'Made from fingerprints of the text, the rules and the packs.' : `The number beside the name is the count of findings in this section: ${n || 'none'} here.`, sure: k === 'overview' || k === 'receipt' ? '' : 'No number means that these rules raised nothing. It is not a certificate.' }, on: { click: () => a.go(k) } }, h('span', { class: 'mono' }, i + 1), h('span', { class: 'pa-nl' }, l), n ? h('span', { class: 'mono pa-nn', 'aria-label': plural(n, 'finding') }, n) : null); }), h('p', { class: 'meta-label', tip: 'device' }, '● On this device only'), h('p', { class: 'pa-sidenote' }, 'The paper never leaves your browser.'));
-  const main = h('div', { class: 'pa-main', id: 'pa-main' }, PAGES[a.tab](a));
+  const nav = h('nav', { class: 'pa-side', 'aria-label': 'Audit sections' }, TABS.map(([k, l, d], i) => { const n = a.res.findings.filter(f => RULES[f.rule_id].tab === k).length; return h('button', { type: 'button', class: k === a.tab ? 'on' : '', 'aria-current': k === a.tab ? 'page' : null, tip: { title: l, meaning: d, calc: k === 'overview' ? 'The number on the other sections counts their findings. All of them are listed here.' : k === 'report' ? 'Made from fingerprints of the text, the rules and the packs.' : `The number beside the name is the count of findings in this section: ${n || 'none'} here.`, sure: k === 'overview' || k === 'report' ? '' : 'No number means that these rules raised nothing. It is not a certificate.' }, on: { click: () => a.go(k) } }, h('span', { class: 'mono' }, i + 1), h('span', { class: 'pa-nl' }, l), n ? h('span', { class: 'mono pa-nn', 'aria-label': plural(n, 'finding') }, n) : null); }), h('p', { class: 'meta-label', tip: 'device' }, '● On this device only'), h('p', { class: 'pa-sidenote' }, 'The paper never leaves your browser.'), h('p', { class: 'pa-sidenote' }, feedbackLink('Send feedback')));
+  const main = h('div', { class: 'pa-main', id: 'pa-main' }, guide(a.tab, () => render(false)), PAGES[a.tab](a), nextStep(a));
   fill(el, bar(a), h('div', { class: 'container pa-bench' }, nav, main));
+  const jn = main.querySelector('#pa-journal'); if (jn) mountJournal(jn, a.res, { base: BASE });
   nav.querySelector('.on')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   if (top) { const y = el.getBoundingClientRect().top + scrollY - 70; if (scrollY > y) scrollTo(0, Math.max(0, y)); main.querySelector('h1')?.focus({ preventScroll: true }); }
   try { window.history.replaceState(null, '', '#' + a.res.result_id); } catch { /* not allowed here */ }
 }
 function bar(a) {
   const out = h('div', { class: 'pa-hits', id: 'pa-hits', hidden: true }), inp = h('input', { type: 'search', id: 'pa-search', placeholder: 'Jump to a rule, citation or page', 'aria-label': 'Jump to a rule, citation or page', autocomplete: 'off', on: { input: e => hits(a, e.target.value, out), keydown: e => { if (e.key === 'ArrowDown') { e.preventDefault(); out.querySelector('button')?.focus(); } else if (e.key === 'Enter') out.querySelector('button')?.click(); else if (e.key === 'Escape') { out.hidden = true; } } } });
-  const menu = h('div', { class: 'pa-menu', hidden: true }, [['json', 'Receipt (JSON)', 'For records and for checking later'], ['md', 'Report (Markdown)', 'To read, edit or share'], ['print', 'Print or save as PDF', 'Every section on paper'], ['ai', 'Prompt for an AI tool', 'Copied to your clipboard']].map(([k, l, d]) => h('button', { type: 'button', on: { click: () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (k === 'ai') a.copy(aiPrompt(a), say, 'Prompt copied.'); else { a.exportAs(k); if (k !== 'print') say.textContent = 'Saved to your downloads.'; } btn.focus(); } } }, h('b', null, l), h('span', null, d)))), say = h('span', { class: 'sr-only', role: 'status' });
+  const menu = h('div', { class: 'pa-menu', hidden: true }, [['pdf', 'PDF report', 'Every finding, with page numbers and the result ID'], ['md', 'Text report (Markdown)', 'To edit or paste elsewhere'], ['json', 'Data file (JSON)', 'For records, and to prove it was not changed'], ['print', 'Print this audit', 'All screens on paper'], ['ai', 'Prompt for an AI tool', 'Copied to your clipboard']].map(([k, l, d]) => h('button', { type: 'button', on: { click: () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (k === 'ai') a.copy(aiPrompt(a), say, 'Prompt copied.'); else { a.exportAs(k); if (k !== 'print') say.textContent = 'Saved to your downloads.'; } btn.focus(); } } }, h('b', null, l), h('span', null, d)))), say = h('span', { class: 'sr-only', role: 'status' });
   const btn = h('button', { type: 'button', class: 'btn-primary', 'aria-expanded': 'false', tip: 'export', on: { click: () => { hideTip(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) menu.querySelector('button').focus(); } } }, icon('down'), 'Export');
   menu.addEventListener('keydown', e => { const b = [...menu.children], i = b.indexOf(document.activeElement); if (e.key === 'Escape') { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); b[(i + 1) % b.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); b[(i + b.length - 1) % b.length].focus(); } });
-  return h('div', { class: 'pa-toolbar' }, h('div', { class: 'container pa-tb' }, h('button', { type: 'button', class: 'pa-tname serif', tip: { title: 'Back to the start', meaning: 'Check another paper. This result stays open only until you leave.', calc: 'Papers are not stored. Add the same paper again to get the same result and ID.' }, on: { click: close } }, 'PaperAudit'), h('button', { type: 'button', class: 'mono pa-rid', tip: 'resultId', 'aria-label': 'Result ID ' + a.res.result_id, on: { click: () => a.go('receipt') } }, a.res.result_id), h('span', { class: 'mono pa-lock', tip: 'locked' }, icon('lock'), 'Locked'), h('div', { class: 'pa-search' }, icon('search'), inp, info('search', 'search'), out), h('span', { class: 'mono pa-when', tip: 'when' }, ist(a.when)), batch.length > 1 && h('label', { class: 'pa-switch' }, h('span', { class: 'sr-only' }, 'Switch paper'), h('select', { on: { change: e => open(batch[Number(e.target.value)]) } }, batch.map((b, i) => h('option', { value: i, selected: b === a }, short(b.res.paper.title || b.name, 40))))), h('div', { class: 'pa-exp' }, btn, menu), h('button', { type: 'button', class: 'btn-secondary pa-new', on: { click: close } }, 'New paper'), say));
+  return h('div', { class: 'pa-toolbar' }, h('div', { class: 'container pa-tb' }, h('button', { type: 'button', class: 'pa-tname serif', tip: { title: 'Back to the start', meaning: 'Check another paper. This result stays open only until you leave.', calc: 'Papers are not stored. Add the same paper again to get the same result and ID.' }, on: { click: close } }, 'PaperAudit'), h('button', { type: 'button', class: 'mono pa-rid', tip: 'resultId', 'aria-label': 'Result ID ' + a.res.result_id, on: { click: () => a.go('report') } }, a.res.result_id), h('span', { class: 'mono pa-lock', tip: 'locked' }, icon('lock'), 'Locked'), h('div', { class: 'pa-search' }, icon('search'), inp, info('search', 'search'), out), h('span', { class: 'mono pa-when', tip: 'when' }, ist(a.when)), batch.length > 1 && h('label', { class: 'pa-switch' }, h('span', { class: 'sr-only' }, 'Switch paper'), h('select', { on: { change: e => open(batch[Number(e.target.value)]) } }, batch.map((b, i) => h('option', { value: i, selected: b === a }, short(b.res.paper.title || b.name, 40))))), h('div', { class: 'pa-exp' }, btn, menu), h('button', { type: 'button', class: 'btn-secondary pa-new', on: { click: close } }, 'New paper'), say));
 }
 function hits(a, q, out) {
   q = q.trim().toLowerCase(); if (!q) { out.hidden = true; return; } const R = [], doc = a.res._x.doc, pg = q.match(/^(?:p{1,2}\.?|page)\s*(\d+)$/) || q.match(/^(\d{1,4})$/);
@@ -180,9 +185,10 @@ async function viewer(a, page, quote) {
 }
 function printAll(a) {
   hideTip(); const all = h('div', { class: 'pa-printall' }), keep = new Set(a.open); a.open = new Set(a.res.findings.map(f => f.id));
-  all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), overview(a), dataTab(a), rep(a), fund(a), refs(a), source(a), words(a), reach(a), receipt(a));
+  all.append(h('p', { class: 'mono' }, `PaperAudit · ${a.res.result_id} · revision ${a.res.revision} · ${ist(a.when)}`), overview(a), dataTab(a), rep(a), fund(a), refs(a), source(a), words(a), reach(a), report(a));
   for (const l of [...all.querySelectorAll('.pa-ledger')].slice(1)) l.remove(); // each finding once
-  a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const de = document.documentElement, was = de.dataset.theme; if (was === 'dark') de.dataset.theme = 'light'; const end = () => { all.remove(); if (was) de.dataset.theme = was; document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); setTimeout(() => print(), 50);
+  a.open = keep; root.append(all); document.documentElement.classList.add('pa-printing'); const de = document.documentElement, was = de.dataset.theme; if (was === 'dark') de.dataset.theme = 'light'; const end = () => { all.remove(); if (was) de.dataset.theme = was; document.documentElement.classList.remove('pa-printing'); }; addEventListener('afterprint', end, { once: true }); try { const c = new CSSStyleSheet(); c.replaceSync(`@page { @bottom-left { content: "PaperAudit | ${a.res.result_id}"; font: 9pt sans-serif; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt sans-serif; } }`); document.adoptedStyleSheets = [...document.adoptedStyleSheets, c]; addEventListener('afterprint', () => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(x => x !== c); }, { once: true }); } catch { /* an older browser prints without them */ }
+  setTimeout(() => print(), 50);
 }
 
 // ---------- wiring ----------
@@ -198,7 +204,7 @@ $('pa-run-text').addEventListener('click', async () => { if (busy) return; busy 
 async function sample() { if (busy) return; status('Opening the sample…', 5); try { const r = await fetch(BASE + 'sample-paper.pdf'); if (!r.ok) throw 0; await run([new File([await r.arrayBuffer()], 'sample-paper.pdf', { type: 'application/pdf' })], true); } catch { fail('load'); } }
 $('pa-sample').addEventListener('click', sample);
 $('pa-check').addEventListener('click', () => $('pa-check-file').click());
-$('pa-check-file').addEventListener('change', e => { if (e.target.files[0]) checkReceipt(e.target.files[0], $('pa-check-out')); e.target.value = ''; });
+$('pa-check-file').addEventListener('change', e => { if (e.target.files[0]) checkReport(e.target.files[0], $('pa-check-out')); e.target.value = ''; });
 document.addEventListener('keydown', e => { if (e.key === '/' && cur && !/^(?:INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !root.querySelector('dialog[open]')) { e.preventDefault(); $('pa-search')?.focus(); } });
 document.addEventListener('click', e => { for (const m of root.querySelectorAll('.pa-menu:not([hidden])')) if (!m.parentNode.contains(e.target)) { m.hidden = true; m.previousSibling.setAttribute('aria-expanded', 'false'); } const o = $('pa-hits'); if (o && !o.parentNode.contains(e.target)) o.hidden = true; });
 [...$('pa-twelve').children].forEach((li, i) => { const rs = Object.values(RULES).filter(r => r.dim === i + 1); li.tabIndex = 0; li.dataset.tip = tipId({ title: DIMENSIONS[i].name, meaning: rs.map(r => r.title).join('. ') + '.', calc: `${plural(rs.length, 'fixed rule')}, the same for every paper and every country.` }); });

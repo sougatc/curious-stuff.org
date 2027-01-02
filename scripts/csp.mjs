@@ -29,7 +29,7 @@ const HOSTS = {
   // OpenAlex free API (no key): ScholarSky looks up searches its own files cannot answer.
   openalex: ['https://api.openalex.org'],
   // PaperAudit: optional live check of a paper's DOIs (also uses OpenAlex). Runs only when the reader asks.
-  paperaudit: ['https://api.crossref.org'],
+  paperaudit: ['https://api.crossref.org', 'https://doaj.org'],
 };
 
 function walk(dir) {

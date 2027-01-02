@@ -7,7 +7,7 @@
     "statusShape": "○",
     "license": "MIT · rule packs CC BY 4.0",
     "version": "v0.1.0 draft",
-    "summary": "Checks a humanities or social science paper for gaps anyone can verify: sums that do not add up, missing sources and data, undeclared funding, and claims that go further than the sample. Every finding shows the page, the quote and how to check it. Papers are read in your browser and never uploaded.",
+    "summary": "See what doesn't add up in a research paper. Twelve checks on the sums, statistics, references, funding and claims, each with the page and a way to check it yourself. Free, no account, and the paper never leaves your device.",
     "toolUrl": "/resources/paperaudit/"
   },
   {
