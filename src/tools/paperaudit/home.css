@@ -73,4 +73,5 @@
   .ph-checks { grid-template-columns: minmax(0, 1fr); } .ph-q { font-size: 1.25rem; } .ph-a { padding-right: 0; } .ph-tiers > div { border-left: 0; border-top: 1px solid var(--border-hairline); padding: 20px 18px; } .ph-tiers > div:first-child { border-top: 0; } .ph-who { gap: 24px; }
 }
 @media (max-width: 599px) { .ph-jcols { grid-template-columns: minmax(0, 1fr); } .ph-jcols > div { padding: 18px; } .ph-jcols > div + div { border-left: 0; border-top: 1px solid var(--border-strong); } .ph-note { min-height: 4.6em; } }
-@media (prefers-reduced-motion: reduce) { .ph-m, 
+@media (prefers-reduced-motion: reduce) { .ph-m { transition: none !important; } }
+html[data-motion="off"] .ph-m { transition: none !important; }
